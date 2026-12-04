@@ -624,14 +624,14 @@
     "customXp": 500
   },
   {
-    "id": "new-celebrity",
+    "id": "blg-bin",
     "rarity": "S",
     "name": "陈泽彬",
     "originalName": "Chen Zebin",
     "gender": "男",
     "era": "当代",
-    "civilization": "未知",
-    "occupation": "历史人物",
+    "civilization": "中国",
+    "occupation": "职业选手",
     "shortBio": "灭烛见真火，忘剑得神兵",
     "domainName": "英雄联盟",
     "domainRank": 9,
