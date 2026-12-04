@@ -730,5 +730,46 @@
     "totalScore": 92,
     "customXp": 500,
     "portraitVersion": "13fe4cd7"
+  },
+  {
+    "id": "thanos",
+    "rarity": "F",
+    "name": "灭霸",
+    "originalName": "Thanos",
+    "gender": "永恒族",
+    "era": "现代",
+    "civilization": "泰坦星",
+    "occupation": "扎啤",
+    "shortBio": "地球上的水循环了几十亿年，我淋的雨会不会有一滴是你的泪",
+    "birthDate": "7891年13月",
+    "deathDate": "9178年13月",
+    "ageDisplay": "67岁",
+    "remainingLifespan": "剩余91年",
+    "stats": {
+      "physique": 75,
+      "intellect": 66,
+      "appearance": 92,
+      "wealth": 75,
+      "fame": 108,
+      "luck": 65
+    },
+    "talents": [
+      {
+        "name": "扎啤",
+        "grade": "F"
+      },
+      {
+        "name": "扎啤",
+        "grade": "F"
+      },
+      {
+        "name": "新天赋",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 13,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "3e613489"
   }
 ]
