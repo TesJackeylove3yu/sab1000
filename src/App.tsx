@@ -27,17 +27,50 @@ export function App() {
 
   useEffect(() => {
     let active = true;
+    let lastFetchAt = 0;
+    const POOL_SYNC_COOLDOWN_MS = 10_000;
+
+    const refreshCelebrityPool = (force = false) => {
+      const now = Date.now();
+      if (!force && now - lastFetchAt < POOL_SYNC_COOLDOWN_MS) {
+        return;
+      }
+      lastFetchAt = now;
+      loadCelebrityTemplates()
+        .then((loaded) => {
+          if (!active || loaded.length === 0) return;
+          setCelebrities(loaded);
+        })
+        .catch(() => {
+          // 离线或测试环境无静态服务时保留内置名人兜底
+        });
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
+      refreshCelebrityPool(false);
+    };
+
     void hydrateFromStorage();
-    loadCelebrityTemplates()
-      .then((loaded) => {
-        if (!active || loaded.length === 0) return;
-        setCelebrities(loaded);
-      })
-      .catch(() => {
-        // 离线或测试环境无静态服务时保留内置名人兜底
-      });
+    refreshCelebrityPool(true);
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleVisibilityOrFocus);
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    }
+
     return () => {
       active = false;
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+      }
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      }
     };
   }, [hydrateFromStorage, setCelebrities]);
 

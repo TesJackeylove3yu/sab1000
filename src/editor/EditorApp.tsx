@@ -5,6 +5,7 @@ import {
   ExternalLink,
   RefreshCw,
   Save,
+  UploadCloud,
 } from 'lucide-react';
 import { FullscreenCardView } from '../components/card/FullscreenCardView';
 import { RadarZoomModal } from '../components/card/RadarZoomModal';
@@ -26,14 +27,18 @@ import { CardPreviewPane } from './CardPreviewPane';
 import { CelebrityForm } from './CelebrityForm';
 import { CelebrityListSidebar } from './CelebrityListSidebar';
 import {
+  extractImageFileFromClipboardData,
+  readImageFileFromNavigatorClipboard,
+} from './clipboardImage';
+import {
   EditorApiError,
   fetchEditorState,
   saveCelebritiesToDisk,
   uploadPortraitWebp,
 } from './editorApi';
 import { EditorCardEntry } from './editorTypes';
+import { GitPublishModal } from './GitPublishModal';
 import { PortraitCropperModal } from './PortraitCropperModal';
-import { SandboxDrawModal } from './SandboxDrawModal';
 
 function makeLocalKey(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -61,7 +66,8 @@ export function EditorApp() {
   const [toast, setToast] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
 
   const [cropperOpen, setCropperOpen] = useState(false);
-  const [sandboxOpen, setSandboxOpen] = useState(false);
+  const [pastedPortraitFile, setPastedPortraitFile] = useState<File | null>(null);
+  const [gitPublishOpen, setGitPublishOpen] = useState(false);
   const [openGameConfirmOpen, setOpenGameConfirmOpen] = useState(false);
   const [zoomedCard, setZoomedCard] = useState<HumanCard | null>(null);
   const [fullscreenCard, setFullscreenCard] = useState<HumanCard | null>(null);
@@ -210,6 +216,31 @@ export function EditorApp() {
   const selectedEntry = selectedIndex >= 0 ? entries[selectedIndex] ?? null : entries[0] ?? null;
   const selectedIssues = selectedIndex >= 0 ? (issuesByIndex.get(selectedIndex) ?? []) : [];
 
+  useEffect(() => {
+    const handleWindowPaste = (e: ClipboardEvent) => {
+      if (!selectedEntry) return;
+      const imageFile = extractImageFileFromClipboardData(e.clipboardData);
+      if (!imageFile) return;
+      e.preventDefault();
+      setPastedPortraitFile(imageFile);
+      setCropperOpen(true);
+      showToast('success', '已从剪贴板读取图片，请裁切为 3:4 后应用');
+    };
+    window.addEventListener('paste', handleWindowPaste);
+    return () => window.removeEventListener('paste', handleWindowPaste);
+  }, [selectedEntry, showToast]);
+
+  const handlePasteFromClipboardButton = async () => {
+    const res = await readImageFileFromNavigatorClipboard();
+    if (!res.ok) {
+      showToast('error', res.error);
+      return;
+    }
+    setPastedPortraitFile(res.file);
+    setCropperOpen(true);
+    showToast('success', '已从剪贴板读取图片，请裁切为 3:4 后应用');
+  };
+
   const resolvePreviewPortraitForCard = useCallback(
     (card: HumanCard): HumanCard => {
       const matched = entries.find((e) => e.template.id === card.templateId);
@@ -308,6 +339,7 @@ export function EditorApp() {
       id: nextId,
       name: `${target.template.name} (副本)`,
     };
+    delete copyTpl.portraitVersion;
     const newEntry: EditorCardEntry = {
       localKey: makeLocalKey(),
       originalId: null,
@@ -392,6 +424,7 @@ export function EditorApp() {
         deletePortraitIds: Array.from(deleteIds),
       });
 
+      const savedTemplatesById = new Map(saveRes.templates.map((t) => [t.id, t]));
       const uploadedIds = new Set<string>(saveRes.portraits.map((p) => p.id));
       for (const entry of entries) {
         if (entry.stagedPortraitDataUrl) {
@@ -400,12 +433,24 @@ export function EditorApp() {
             entry.stagedPortraitDataUrl,
           );
           uploadedIds.add(uploadRes.id);
+          if (uploadRes.portraitVersion) {
+            const existing = savedTemplatesById.get(uploadRes.id);
+            if (existing) {
+              savedTemplatesById.set(uploadRes.id, {
+                ...existing,
+                portraitVersion: uploadRes.portraitVersion,
+              });
+            }
+          }
         }
       }
 
+      const finalTemplates = saveRes.templates.map(
+        (t) => savedTemplatesById.get(t.id) ?? t,
+      );
       const activeId = selectedEntry?.template.id.trim();
-      applyServerSnapshot(saveRes.templates, Array.from(uploadedIds), activeId);
-      showToast('success', `保存成功：已更新 ${saveRes.templates.length} 张名人卡到游戏卡池`);
+      applyServerSnapshot(finalTemplates, Array.from(uploadedIds), activeId);
+      showToast('success', `保存成功：已更新 ${finalTemplates.length} 张名人卡到游戏卡池`);
       return true;
     } catch (err) {
       if (err instanceof EditorApiError && err.issues.length > 0) {
@@ -436,6 +481,12 @@ export function EditorApp() {
     openMainGameTab();
   };
 
+  const handleSaveAndPublishGitHub = async () => {
+    const ok = await handleSaveAll();
+    if (!ok) return;
+    setGitPublishOpen(true);
+  };
+
   const cropperInitialUrl = useMemo(() => {
     if (!selectedEntry) return null;
     if (selectedEntry.stagedPortraitDataUrl) {
@@ -460,19 +511,9 @@ export function EditorApp() {
       {/* 顶部工具栏 */}
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#18191e] px-4 py-2.5">
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-gradient-to-br from-sky-400 via-fuchsia-400 to-amber-300 text-xs font-extrabold text-slate-950">
-              神/区
-            </span>
-            <div>
-              <h1 className="text-sm font-bold leading-tight">
-                S / F 名人卡自定义编辑器
-              </h1>
-              <p className="text-[11px] text-zinc-400">
-                实时读写 <code className="text-zinc-300">public/data/celebrities.json</code> · 独立工具不污染主游戏 UI
-              </p>
-            </div>
-          </div>
+          <h1 className="text-base font-bold leading-tight tracking-wide text-white">
+            卡牌编辑器
+          </h1>
 
           {validation.valid ? (
             <span
@@ -530,6 +571,17 @@ export function EditorApp() {
 
           <button
             type="button"
+            onClick={() => void handleSaveAndPublishGitHub()}
+            disabled={loading || saving || !validation.valid}
+            data-testid="publish-github-btn"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <UploadCloud className="h-3.5 w-3.5" />
+            <span>一键保存并推到 GitHub</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleOpenGameClick}
             data-testid="open-game-test-btn"
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border border-emerald-400/40 bg-emerald-500/15 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/25"
@@ -575,7 +627,7 @@ export function EditorApp() {
           </button>
         </div>
       ) : (
-        <main className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[290px_minmax(0,1fr)_390px] lg:overflow-hidden">
+        <main className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[260px_minmax(0,1fr)_390px] lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
           <CelebrityListSidebar
             entries={entries}
             selectedKey={selectedEntry?.localKey ?? null}
@@ -595,7 +647,11 @@ export function EditorApp() {
               diskPortraitIds={diskPortraitIds}
               portraitBustRevision={portraitBustRevision}
               onUpdateTemplate={handleUpdateSelectedTemplate}
-              onOpenCropper={() => setCropperOpen(true)}
+              onOpenCropper={() => {
+                setPastedPortraitFile(null);
+                setCropperOpen(true);
+              }}
+              onPastePortraitFromClipboard={() => void handlePasteFromClipboardButton()}
               onClearPortrait={() => {
                 setEntries((prev) =>
                   prev.map((item) =>
@@ -619,11 +675,9 @@ export function EditorApp() {
           {selectedEntry && previewCard && (
             <CardPreviewPane
               previewCard={previewCard}
-              template={selectedEntry.template}
               onZoomRadar={setZoomedCard}
               onOpenFullscreen={setFullscreenCard}
               onPlayReveal={handlePlayReveal}
-              onOpenSandbox={() => setSandboxOpen(true)}
             />
           )}
         </main>
@@ -637,7 +691,11 @@ export function EditorApp() {
           cardId={selectedEntry.template.id}
           rarity={selectedEntry.template.rarity}
           initialImageUrl={cropperInitialUrl}
-          onClose={() => setCropperOpen(false)}
+          externalImageFile={pastedPortraitFile}
+          onClose={() => {
+            setCropperOpen(false);
+            setPastedPortraitFile(null);
+          }}
           onConfirm={(webpDataUrl) => {
             setEntries((prev) =>
               prev.map((item) =>
@@ -651,21 +709,9 @@ export function EditorApp() {
               ),
             );
             setCropperOpen(false);
+            setPastedPortraitFile(null);
             showToast('success', '已应用 3:4 立绘裁切，点击「保存并更新卡池」写入 .webp');
           }}
-        />
-      )}
-
-      {/* 编辑器内卡池试抽验证沙盒 */}
-      {selectedEntry && (
-        <SandboxDrawModal
-          open={sandboxOpen}
-          templates={templatesForValidation}
-          activeTemplate={selectedEntry.template}
-          resolvePreviewPortrait={resolvePreviewPortraitForCard}
-          onZoomRadar={setZoomedCard}
-          onPlayReveal={handlePlayReveal}
-          onClose={() => setSandboxOpen(false)}
         />
       )}
 
@@ -719,6 +765,11 @@ export function EditorApp() {
       )}
 
       {/* 直接复用游戏组件：六维放大弹窗、全屏卡面、S/F 专属 6 步揭晓动画 */}
+      <GitPublishModal
+        open={gitPublishOpen}
+        onClose={() => setGitPublishOpen(false)}
+        onSuccessNotice={(msg) => showToast('success', msg)}
+      />
       <FullscreenCardView
         card={fullscreenCard}
         onClose={() => setFullscreenCard(null)}

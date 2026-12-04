@@ -18,7 +18,10 @@ import {
   toggleShopSlotLock,
 } from '../engine/shop';
 import { authService, createGuestSession } from '../services/authService';
-import { templateToHumanCard } from '../services/celebrityLoader';
+import {
+  syncCardsWithCelebrityLibrary,
+  templateToHumanCard,
+} from '../services/celebrityLoader';
 import { playCardFlip, playLevelUp, playPackSelect, playSellCoin, setSfxMuted } from '../services/sfx';
 import {
   ActivePullSession,
@@ -232,19 +235,46 @@ function extractPlayerSave(state: GameStoreState): PlayerSaveState {
   };
 }
 
-function applySaveStatePatch(save: PlayerSaveState, now: number = Date.now()): Partial<GameStoreState> {
+function applySaveStatePatch(
+  save: PlayerSaveState,
+  now: number = Date.now(),
+  celebrities: readonly CelebrityTemplate[] = [],
+): { patch: Partial<GameStoreState>; syncedWithPool: boolean } {
   const syncedShop = syncShopSlotCount(syncShopFreeRefreshes(save.shop, now), save.level);
+  const collectionSync = syncCardsWithCelebrityLibrary(save.collection, celebrities);
+  const activePullSync = save.activePull
+    ? syncCardsWithCelebrityLibrary(save.activePull.cards, celebrities)
+    : { cards: [], changed: false };
+  const queueCardsSync = syncCardsWithCelebrityLibrary(
+    save.legendaryQueue.map((item) => item.card),
+    celebrities,
+  );
+  const nextActivePull =
+    save.activePull && activePullSync.changed
+      ? { ...save.activePull, cards: activePullSync.cards }
+      : save.activePull;
+  const nextQueue = queueCardsSync.changed
+    ? save.legendaryQueue.map((item, idx) => ({
+        ...item,
+        card: queueCardsSync.cards[idx]!,
+      }))
+    : save.legendaryQueue;
+
   return {
-    level: save.level,
-    currentXp: save.currentXp,
-    xpToNextLevel: getXpForNextLevel(save.level),
-    gold: save.gold,
-    pityCounter: save.pityCounter,
-    packInventory: save.packInventory,
-    collection: save.collection,
-    shop: syncedShop,
-    activePull: save.activePull,
-    legendaryQueue: save.legendaryQueue,
+    patch: {
+      level: save.level,
+      currentXp: save.currentXp,
+      xpToNextLevel: getXpForNextLevel(save.level),
+      gold: save.gold,
+      pityCounter: save.pityCounter,
+      packInventory: save.packInventory,
+      collection: collectionSync.cards,
+      shop: syncedShop,
+      activePull: nextActivePull,
+      legendaryQueue: nextQueue,
+    },
+    syncedWithPool:
+      collectionSync.changed || activePullSync.changed || queueCardsSync.changed,
   };
 }
 
@@ -330,7 +360,33 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   ...createInitialStoreValues(),
 
   setCelebrities: (templates) => {
-    set({ celebrities: templates });
+    const state = get();
+    const collectionSync = syncCardsWithCelebrityLibrary(state.collection, templates);
+    const activePullSync = state.activePull
+      ? syncCardsWithCelebrityLibrary(state.activePull.cards, templates)
+      : { cards: [], changed: false };
+    const queueSync = syncCardsWithCelebrityLibrary(
+      state.legendaryQueue.map((item) => item.card),
+      templates,
+    );
+
+    const nextPatch: Partial<GameStoreState> = { celebrities: templates };
+    if (collectionSync.changed) {
+      nextPatch.collection = collectionSync.cards;
+    }
+    if (state.activePull && activePullSync.changed) {
+      nextPatch.activePull = {
+        ...state.activePull,
+        cards: activePullSync.cards,
+      };
+    }
+    if (queueSync.changed) {
+      nextPatch.legendaryQueue = state.legendaryQueue.map((item, idx) => ({
+        ...item,
+        card: queueSync.cards[idx]!,
+      }));
+    }
+    set(nextPatch);
   },
 
   setActiveTab: (tab) => {
@@ -750,7 +806,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           return;
         }
         suppressAutoSave = true;
-        const patch = applySaveStatePatch(loaded.saveState);
+        const { patch, syncedWithPool } = applySaveStatePatch(
+          loaded.saveState,
+          Date.now(),
+          current.celebrities,
+        );
         set({
           ...patch,
           activePull: current.activePull ?? patch.activePull ?? null,
@@ -762,6 +822,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           knownAccounts: loaded.knownAccounts,
           hydrated: true,
         });
+        if (syncedWithPool) {
+          void enqueuePersist(loaded.session, extractPlayerSave(get()));
+        }
       } finally {
         suppressAutoSave = false;
         hydratingTask = null;
@@ -779,13 +842,21 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     suppressAutoSave = true;
+    const { patch, syncedWithPool } = applySaveStatePatch(
+      res.saveState,
+      Date.now(),
+      get().celebrities,
+    );
     set({
-      ...applySaveStatePatch(res.saveState),
+      ...patch,
       authSession: res.session,
       knownAccounts: res.knownAccounts ?? get().knownAccounts,
       hydrated: true,
     });
     suppressAutoSave = false;
+    if (syncedWithPool) {
+      void enqueuePersist(res.session, extractPlayerSave(get()));
+    }
     return res;
   },
 
@@ -803,13 +874,21 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     suppressAutoSave = true;
+    const { patch, syncedWithPool } = applySaveStatePatch(
+      res.saveState,
+      Date.now(),
+      state.celebrities,
+    );
     set({
-      ...applySaveStatePatch(res.saveState),
+      ...patch,
       authSession: res.session,
       knownAccounts: res.knownAccounts ?? state.knownAccounts,
       hydrated: true,
     });
     suppressAutoSave = false;
+    if (syncedWithPool) {
+      void enqueuePersist(res.session, extractPlayerSave(get()));
+    }
     return res;
   },
 
@@ -830,13 +909,21 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     suppressAutoSave = true;
+    const { patch, syncedWithPool } = applySaveStatePatch(
+      res.saveState,
+      Date.now(),
+      state.celebrities,
+    );
     set({
-      ...applySaveStatePatch(res.saveState),
+      ...patch,
       authSession: res.session,
       knownAccounts: res.knownAccounts ?? state.knownAccounts,
       hydrated: true,
     });
     suppressAutoSave = false;
+    if (syncedWithPool) {
+      void enqueuePersist(res.session, extractPlayerSave(get()));
+    }
     return res;
   },
 

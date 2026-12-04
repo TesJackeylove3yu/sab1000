@@ -51,7 +51,8 @@
     ],
     "totalScore": 99,
     "customXp": 600,
-    "customGold": 1200
+    "customGold": 1200,
+    "portraitVersion": "552e11f1"
   },
   {
     "id": "albert-einstein",
@@ -101,7 +102,8 @@
     ],
     "totalScore": 98,
     "customXp": 580,
-    "customGold": 1150
+    "customGold": 1150,
+    "portraitVersion": "e05d66a4"
   },
   {
     "id": "leonardo-da-vinci",
@@ -151,7 +153,8 @@
     ],
     "totalScore": 98,
     "customXp": 550,
-    "customGold": 1100
+    "customGold": 1100,
+    "portraitVersion": "8ab96ad7"
   },
   {
     "id": "marie-curie",
@@ -201,7 +204,8 @@
     ],
     "totalScore": 96,
     "customXp": 520,
-    "customGold": 1050
+    "customGold": 1050,
+    "portraitVersion": "8376c6c1"
   },
   {
     "id": "li-bai",
@@ -251,7 +255,8 @@
     ],
     "totalScore": 95,
     "customXp": 500,
-    "customGold": 1000
+    "customGold": 1000,
+    "portraitVersion": "529cfe1d"
   },
   {
     "id": "alan-turing",
@@ -301,7 +306,8 @@
     ],
     "totalScore": 95,
     "customXp": 520,
-    "customGold": 1020
+    "customGold": 1020,
+    "portraitVersion": "4a96783f"
   },
   {
     "id": "ea-nasir",
@@ -521,7 +527,8 @@
     ],
     "totalScore": 78,
     "customXp": 1,
-    "customGold": 0
+    "customGold": 0,
+    "portraitVersion": "0a4bad3a"
   },
   {
     "id": "faker",
@@ -569,7 +576,8 @@
       }
     ],
     "totalScore": 92,
-    "customXp": 500
+    "customXp": 500,
+    "portraitVersion": "17f2da3e"
   },
   {
     "id": "xi-jinping",
@@ -621,7 +629,8 @@
       }
     ],
     "totalScore": 99,
-    "customXp": 500
+    "customXp": 500,
+    "portraitVersion": "c4a04ba9"
   },
   {
     "id": "blg-bin",
@@ -673,6 +682,7 @@
       }
     ],
     "totalScore": 92,
-    "customXp": 500
+    "customXp": 500,
+    "portraitVersion": "14d4977b"
   }
 ]

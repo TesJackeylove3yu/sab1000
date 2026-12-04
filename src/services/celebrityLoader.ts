@@ -58,6 +58,33 @@ export function resolvePublicUrl(assetPath: string): string {
   return `${cleanBase}${cleanPath}`;
 }
 
+function getBuildCacheToken(): string {
+  return typeof __APP_BUILD_ID__ === 'string' ? __APP_BUILD_ID__.trim() : '';
+}
+
+export function appendCacheBustQuery(url: string, version?: string): string {
+  if (!url || /^(data:|blob:)/i.test(url)) {
+    return url;
+  }
+  const token = version?.trim() || getBuildCacheToken();
+  if (!token || /[?&]v=/.test(url)) {
+    return url;
+  }
+  const sep = url.includes('?') ? '&' : '?';
+  return `${url}${sep}v=${encodeURIComponent(token)}`;
+}
+
+export function resolveCardPortraitUrl(card: Pick<HumanCard, 'portraitPath' | 'templateId' | 'portraitVersion'>): string | undefined {
+  const rawSrc =
+    card.portraitPath ??
+    (card.templateId ? `assets/celebrities/${card.templateId}.webp` : undefined);
+  if (!rawSrc) {
+    return undefined;
+  }
+  const resolved = resolvePublicUrl(rawSrc);
+  return appendCacheBustQuery(resolved, card.portraitVersion);
+}
+
 export function templateToHumanCard(
   template: CelebrityTemplate,
   serialNumber: string,
@@ -77,8 +104,8 @@ export function templateToHumanCard(
     civilization: template.civilization,
     occupation: template.occupation,
     shortBio: template.shortBio,
-    domainName: template.domainName,
-    domainRank: template.domainRank,
+    domainName: template.rarity === 'S' ? template.domainName : undefined,
+    domainRank: template.rarity === 'S' ? template.domainRank : undefined,
     totalScore: template.totalScore,
     birthDate: template.birthDate,
     deathDate: template.deathDate,
@@ -89,12 +116,111 @@ export function templateToHumanCard(
     xpValue: template.customXp ?? meta.defaultXp,
     goldValue: template.rarity === 'S' ? 0 : (template.customGold ?? meta.defaultGold),
     portraitPath: template.portraitPath ?? `assets/celebrities/${template.id}.webp`,
+    portraitVersion: template.portraitVersion,
     obtainedAt: 1764790000000,
   };
 }
 
+function areTemplateSyncedFieldsEqual(a: HumanCard, b: HumanCard): boolean {
+  if (
+    a.rarity !== b.rarity ||
+    a.name !== b.name ||
+    a.originalName !== b.originalName ||
+    a.gender !== b.gender ||
+    a.era !== b.era ||
+    a.civilization !== b.civilization ||
+    a.occupation !== b.occupation ||
+    a.shortBio !== b.shortBio ||
+    a.domainName !== b.domainName ||
+    a.domainRank !== b.domainRank ||
+    a.totalScore !== b.totalScore ||
+    a.birthDate !== b.birthDate ||
+    a.deathDate !== b.deathDate ||
+    a.ageDisplay !== b.ageDisplay ||
+    a.remainingLifespan !== b.remainingLifespan ||
+    a.xpValue !== b.xpValue ||
+    a.goldValue !== b.goldValue ||
+    a.portraitPath !== b.portraitPath ||
+    a.portraitVersion !== b.portraitVersion
+  ) {
+    return false;
+  }
+
+  if (
+    a.stats.physique !== b.stats.physique ||
+    a.stats.intellect !== b.stats.intellect ||
+    a.stats.appearance !== b.stats.appearance ||
+    a.stats.wealth !== b.stats.wealth ||
+    a.stats.fame !== b.stats.fame ||
+    a.stats.luck !== b.stats.luck
+  ) {
+    return false;
+  }
+
+  if (a.talents.length !== b.talents.length) {
+    return false;
+  }
+  for (let i = 0; i < a.talents.length; i += 1) {
+    const left = a.talents[i]!;
+    const right = b.talents[i]!;
+    if (left.name !== right.name || left.grade !== right.grade) {
+      return false;
+    }
+  }
+  return true;
+}
+
+export function syncCardWithCelebrityTemplate(
+  card: HumanCard,
+  template: CelebrityTemplate,
+): HumanCard {
+  if (!card.isCelebrity || !card.templateId) {
+    return card;
+  }
+  const updated = templateToHumanCard(template, card.serialNumber, card.uid);
+  updated.obtainedAt = card.obtainedAt;
+  return areTemplateSyncedFieldsEqual(card, updated) ? card : updated;
+}
+
+export function syncCardsWithCelebrityLibrary(
+  cards: readonly HumanCard[],
+  templates: readonly CelebrityTemplate[],
+): { cards: HumanCard[]; changed: boolean } {
+  if (cards.length === 0 || templates.length === 0) {
+    return { cards: cards as HumanCard[], changed: false };
+  }
+
+  const templateById = new Map<string, CelebrityTemplate>();
+  for (const tpl of templates) {
+    templateById.set(tpl.id, tpl);
+  }
+
+  let changed = false;
+  const nextCards = cards.map((card) => {
+    if (!card.isCelebrity || !card.templateId) {
+      return card;
+    }
+    const matched = templateById.get(card.templateId);
+    if (!matched) {
+      return card;
+    }
+    const synced = syncCardWithCelebrityTemplate(card, matched);
+    if (synced !== card) {
+      changed = true;
+    }
+    return synced;
+  });
+
+  return {
+    cards: changed ? nextCards : (cards as HumanCard[]),
+    changed,
+  };
+}
+
 export async function loadCelebrityTemplates(): Promise<CelebrityTemplate[]> {
-  const response = await fetch(resolvePublicUrl('data/celebrities.json'), {
+  const baseUrl = resolvePublicUrl('data/celebrities.json');
+  const sep = baseUrl.includes('?') ? '&' : '?';
+  const response = await fetch(`${baseUrl}${sep}_t=${Date.now()}`, {
     cache: 'no-store',
   });
   if (!response.ok) {

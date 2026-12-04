@@ -1,6 +1,6 @@
 import { useState, type MouseEvent } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useSpring } from 'framer-motion';
-import { resolvePublicUrl } from '../../services/celebrityLoader';
+import { resolveCardPortraitUrl } from '../../services/celebrityLoader';
 import { HumanCard, RARITY_META, Rarity } from '../../types/card';
 import { CelebrityPortrait } from './CelebrityPortrait';
 import { RadarChartBox } from './RadarChartBox';
@@ -72,10 +72,7 @@ interface CelebrityPortraitBoxProps {
 function CelebrityPortraitBox({ card }: CelebrityPortraitBoxProps) {
   const [failedPath, setFailedPath] = useState<string | null>(null);
   const [loadedPath, setLoadedPath] = useState<string | null>(null);
-  const rawSrc =
-    card.portraitPath ??
-    (card.templateId ? `assets/celebrities/${card.templateId}.webp` : undefined);
-  const src = rawSrc ? resolvePublicUrl(rawSrc) : undefined;
+  const src = resolveCardPortraitUrl(card);
   const showImage = Boolean(src && failedPath !== src);
   const isLoaded = Boolean(src && loadedPath === src);
 
@@ -86,6 +83,7 @@ function CelebrityPortraitBox({ card }: CelebrityPortraitBoxProps) {
 
       {showImage && src && (
         <img
+          key={src}
           src={src}
           alt={card.name}
           onLoad={() => setLoadedPath(src)}

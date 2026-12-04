@@ -1,17 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
   ChevronDown,
   ChevronRight,
+  ClipboardPaste,
+  Globe,
   ImagePlus,
+  Loader2,
   Plus,
+  RotateCcw,
   Sparkles,
   Trash2,
   Wand2,
 } from 'lucide-react';
 import { resolvePublicUrl } from '../services/celebrityLoader';
+import { applyLookupSuggestionToTemplate } from '../services/celebrityLookup';
 import {
   CELEBRITY_ID_PATTERN,
   estimateTotalScoreFromStats,
@@ -30,7 +35,31 @@ import {
   TalentGrade,
   TalentItem,
 } from '../types/card';
+import { AiLookupConfig, lookupPersonFromWeb } from './editorApi';
 import { EditorCardEntry } from './editorTypes';
+
+const AI_CONFIG_STORAGE_KEY = 'hc_editor_ai_config';
+
+function loadAiConfigFromStorage(): AiLookupConfig {
+  try {
+    const raw = window.localStorage.getItem(AI_CONFIG_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<AiLookupConfig>;
+      return {
+        baseUrl: typeof parsed.baseUrl === 'string' && parsed.baseUrl ? parsed.baseUrl : 'https://api.deepseek.com/v1',
+        apiKey: typeof parsed.apiKey === 'string' ? parsed.apiKey : '',
+        model: typeof parsed.model === 'string' && parsed.model ? parsed.model : 'deepseek-chat',
+      };
+    }
+  } catch {
+    // 忽略本地存储读取异常
+  }
+  return {
+    baseUrl: 'https://api.deepseek.com/v1',
+    apiKey: '',
+    model: 'deepseek-chat',
+  };
+}
 
 interface CelebrityFormProps {
   entry: EditorCardEntry;
@@ -39,6 +68,7 @@ interface CelebrityFormProps {
   portraitBustRevision: number;
   onUpdateTemplate: (updater: (prev: CelebrityTemplate) => CelebrityTemplate) => void;
   onOpenCropper: () => void;
+  onPastePortraitFromClipboard: () => void;
   onClearPortrait: () => void;
 }
 
@@ -73,12 +103,69 @@ export function CelebrityForm({
   portraitBustRevision,
   onUpdateTemplate,
   onOpenCropper,
+  onPastePortraitFromClipboard,
   onClearPortrait,
 }: CelebrityFormProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
+  const [aiConfig, setAiConfig] = useState<AiLookupConfig>(loadAiConfigFromStorage);
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupNotice, setLookupNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [undoSnapshot, setUndoSnapshot] = useState<CelebrityTemplate | null>(null);
   const [lastDeceasedDate, setLastDeceasedDate] = useState('1900年1月');
 
   const { template } = entry;
+
+  useEffect(() => {
+    setLookupNotice(null);
+    setUndoSnapshot(null);
+  }, [entry.localKey]);
+
+  const updateAiConfig = (patch: Partial<AiLookupConfig>) => {
+    setAiConfig((prev) => {
+      const next = { ...prev, ...patch };
+      try {
+        window.localStorage.setItem(AI_CONFIG_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // 忽略本地存储写入失败
+      }
+      return next;
+    });
+  };
+
+  const handleLookupPerson = async () => {
+    const query = template.name.trim();
+    if (!query) {
+      setLookupNotice({ kind: 'err', text: '请先在中文名字栏输入要搜索的人物名称' });
+      return;
+    }
+
+    setLookupLoading(true);
+    setLookupNotice(null);
+    try {
+      const res = await lookupPersonFromWeb({
+        name: query,
+        rarity: template.rarity,
+        aiConfig: aiConfig.apiKey.trim() ? aiConfig : undefined,
+      });
+      setUndoSnapshot(structuredClone(template));
+      const preserveId = entry.originalId !== null;
+      onUpdateTemplate((prev) =>
+        applyLookupSuggestionToTemplate(prev, res.suggestion, preserveId),
+      );
+      setLookupNotice({
+        kind: 'ok',
+        text: `${res.source === 'ai' ? 'AI 已生成' : '百科已填充'}：${res.summary}`,
+      });
+    } catch (err) {
+      setLookupNotice({
+        kind: 'err',
+        text: err instanceof Error ? err.message : '搜索填充失败',
+      });
+    } finally {
+      setLookupLoading(false);
+    }
+  };
   const issueMap = useMemo(() => groupIssuesByField(issues), [issues]);
   const isLiving = template.deathDate === null;
   const isS = template.rarity === 'S';
@@ -187,7 +274,7 @@ export function CelebrityForm({
   }, [template.birthDate, template.deathDate, template.ageDisplay, template.remainingLifespan]);
 
   return (
-    <section className="h-full overflow-y-auto bg-[#141519] p-4 sm:p-5">
+    <section className="h-full min-h-0 overflow-y-auto bg-[#141519] p-4 sm:p-5">
       <div className="mx-auto max-w-[740px] space-y-5">
         {issues.length > 0 && (
           <div
@@ -299,7 +386,7 @@ export function CelebrityForm({
                 2. 人物立绘（3:4 WebP）
               </h3>
               <p className="mt-0.5 text-[11px] text-zinc-400">
-                支持拖拽缩放 3:4 裁切，可选黑白木刻/高对比与反色滤镜；未上传时自动回退至 SVG 历史底图。
+                支持本地上传、在编辑器内直接按 Ctrl+V 粘贴图片与 3:4 裁切，可选黑白木刻/高对比与反色滤镜。
               </p>
             </div>
           </div>
@@ -329,6 +416,15 @@ export function CelebrityForm({
                 >
                   <ImagePlus className="h-3.5 w-3.5" />
                   <span>上传并裁切 3:4 立绘</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onPastePortraitFromClipboard}
+                  data-testid="form-clipboard-paste-btn"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border border-sky-400/35 bg-sky-500/15 px-3 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/25"
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" />
+                  <span>从剪贴板粘贴</span>
                 </button>
                 {(entry.stagedPortraitDataUrl || hasDiskPortrait) && (
                   <button
@@ -366,23 +462,120 @@ export function CelebrityForm({
 
         {/* 3. 基础身份与顶栏四项 */}
         <div className="rounded-xl border border-white/10 bg-[#1a1b20] p-4">
-          <h3 className="text-xs font-semibold tracking-wide text-zinc-200">
-            3. 身份信息与卡面文本
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold tracking-wide text-zinc-200">
+              3. 身份信息与卡面文本
+            </h3>
+            <button
+              type="button"
+              onClick={() => setAiSettingsOpen((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1 text-[11px] text-zinc-400 hover:text-zinc-200"
+            >
+              {aiSettingsOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+              <span>AI 增强接口（选填{aiConfig.apiKey.trim() ? ' · 已配置' : ''}）</span>
+            </button>
+          </div>
+
+          {aiSettingsOpen && (
+            <div className="mt-2.5 grid grid-cols-1 gap-2 rounded-lg border border-white/10 bg-black/25 p-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-[10px] text-zinc-400">API Base URL</label>
+                <input
+                  type="text"
+                  value={aiConfig.baseUrl}
+                  onChange={(e) => updateAiConfig({ baseUrl: e.target.value })}
+                  placeholder="https://api.deepseek.com/v1"
+                  className="mt-1 w-full rounded border border-white/12 bg-black/40 px-2 py-1 font-mono text-[11px] text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-zinc-400">API Key（仅存本机浏览器）</label>
+                <input
+                  type="password"
+                  value={aiConfig.apiKey}
+                  onChange={(e) => updateAiConfig({ apiKey: e.target.value })}
+                  placeholder="留空则免费走维基百科"
+                  className="mt-1 w-full rounded border border-white/12 bg-black/40 px-2 py-1 font-mono text-[11px] text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] text-zinc-400">模型名称</label>
+                <input
+                  type="text"
+                  value={aiConfig.model}
+                  onChange={(e) => updateAiConfig({ model: e.target.value })}
+                  placeholder="deepseek-chat"
+                  className="mt-1 w-full rounded border border-white/12 bg-black/40 px-2 py-1 font-mono text-[11px] text-white"
+                />
+              </div>
+            </div>
+          )}
+
+          {lookupNotice && (
+            <div
+              data-testid="lookup-notice-banner"
+              className={`mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-[11px] ${
+                lookupNotice.kind === 'ok'
+                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200'
+                  : 'border-rose-500/40 bg-rose-500/10 text-rose-200'
+              }`}
+            >
+              <span className="min-w-0 flex-1">{lookupNotice.text}</span>
+              {undoSnapshot && lookupNotice.kind === 'ok' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const snapshot = undoSnapshot;
+                    setUndoSnapshot(null);
+                    setLookupNotice(null);
+                    onUpdateTemplate(() => snapshot);
+                  }}
+                  data-testid="undo-lookup-btn"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded border border-white/20 bg-white/10 px-2 py-0.5 text-[11px] text-white hover:bg-white/20"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>撤销填充</span>
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="field-name" className="block text-[11px] font-medium text-zinc-400">
-                中文名字（全卡唯一使用宋体）
+                中文名字（全卡唯一宋体 · 回车或点右侧自动联网填充）
               </label>
-              <input
-                id="field-name"
-                type="text"
-                value={template.name}
-                onChange={(e) => setField('name', e.target.value)}
-                data-testid="input-name"
-                className="font-songti-name mt-1 w-full rounded-[7px] border border-white/12 bg-black/30 px-2.5 py-1.5 text-sm font-bold text-white focus:border-sky-400 focus:outline-none"
-              />
+              <div className="mt-1 flex gap-1.5">
+                <input
+                  id="field-name"
+                  type="text"
+                  value={template.name}
+                  onChange={(e) => setField('name', e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void handleLookupPerson();
+                    }
+                  }}
+                  data-testid="input-name"
+                  className="font-songti-name min-w-0 flex-1 rounded-[7px] border border-white/12 bg-black/30 px-2.5 py-1.5 text-sm font-bold text-white focus:border-sky-400 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleLookupPerson()}
+                  disabled={lookupLoading || !template.name.trim()}
+                  data-testid="lookup-person-btn"
+                  title="联网搜索该人物资料并自动生成生卒、六维、总分与天赋"
+                  className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-[7px] border border-sky-400/40 bg-sky-500/20 px-2.5 py-1.5 text-[11px] font-semibold text-sky-200 transition hover:bg-sky-500/35 disabled:cursor-not-allowed disabled:opacity-45"
+                >
+                  {lookupLoading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Globe className="h-3.5 w-3.5" />
+                  )}
+                  <span>{lookupLoading ? '搜索中' : '联网搜索'}</span>
+                </button>
+              </div>
               <FieldError messages={issueMap.get('name')} />
             </div>
 

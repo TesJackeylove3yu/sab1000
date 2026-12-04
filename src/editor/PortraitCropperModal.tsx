@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent, type PointerEvent } from 'react';
-import { Check, ImagePlus, RotateCcw, Sparkles, Upload, X } from 'lucide-react';
+import { Check, ClipboardPaste, ImagePlus, RotateCcw, Sparkles, Upload, X } from 'lucide-react';
+import { readImageFileFromNavigatorClipboard } from './clipboardImage';
 import {
   CropTransform,
   DEFAULT_PORTRAIT_FILTER,
@@ -17,6 +18,7 @@ interface PortraitCropperModalProps {
   cardId: string;
   rarity: 'S' | 'F';
   initialImageUrl?: string | null;
+  externalImageFile?: File | null;
   onClose: () => void;
   onConfirm: (webpDataUrl: string) => void;
 }
@@ -39,6 +41,7 @@ export function PortraitCropperModal({
   cardId,
   rarity,
   initialImageUrl,
+  externalImageFile,
   onClose,
   onConfirm,
 }: PortraitCropperModalProps) {
@@ -63,10 +66,28 @@ export function PortraitCropperModal({
 
   const revokeOwnedObjectUrl = useCallback(() => {
     if (objectUrlRef.current) {
-      URL.revokeObjectURL(objectUrlRef.current);
+      if (typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(objectUrlRef.current);
+      }
       objectUrlRef.current = null;
     }
   }, []);
+
+  const loadLocalImageFile = useCallback(
+    (file: File) => {
+      if (!file.type.startsWith('image/')) {
+        setLoadError('请选择图片文件（PNG / JPG / WebP 等）');
+        return;
+      }
+      revokeOwnedObjectUrl();
+      const nextUrl = URL.createObjectURL(file);
+      objectUrlRef.current = nextUrl;
+      setSourceUrl(nextUrl);
+      setTransform(DEFAULT_TRANSFORM);
+      setLoadError(null);
+    },
+    [revokeOwnedObjectUrl],
+  );
 
   useEffect(() => {
     if (!open) {
@@ -83,12 +104,14 @@ export function PortraitCropperModal({
       invert: false,
     });
     setLoadError(null);
-    if (initialImageUrl) {
+    if (externalImageFile) {
+      loadLocalImageFile(externalImageFile);
+    } else if (initialImageUrl) {
       setSourceUrl(initialImageUrl);
     } else {
       setSourceUrl(null);
     }
-  }, [open, initialImageUrl, revokeOwnedObjectUrl]);
+  }, [open, initialImageUrl, externalImageFile, revokeOwnedObjectUrl, loadLocalImageFile]);
 
   useEffect(() => {
     return () => {
@@ -134,16 +157,16 @@ export function PortraitCropperModal({
   }, [open, loadedImage, transform, filter]);
 
   const handleFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      setLoadError('请选择图片文件（PNG / JPG / WebP 等）');
-      return;
+    loadLocalImageFile(file);
+  };
+
+  const handleClipboardButtonClick = async () => {
+    const res = await readImageFileFromNavigatorClipboard();
+    if (res.ok) {
+      loadLocalImageFile(res.file);
+    } else {
+      setLoadError(res.error);
     }
-    revokeOwnedObjectUrl();
-    const nextUrl = URL.createObjectURL(file);
-    objectUrlRef.current = nextUrl;
-    setSourceUrl(nextUrl);
-    setTransform(DEFAULT_TRANSFORM);
-    setLoadError(null);
   };
 
   const handleFileInputChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -286,8 +309,8 @@ export function PortraitCropperModal({
                   className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 p-4 text-center text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-200"
                 >
                   <ImagePlus className="h-9 w-9 text-zinc-500" />
-                  <span className="text-xs font-medium">点击上传或拖拽人物图片到此处</span>
-                  <span className="text-[11px] text-zinc-500">支持 JPG / PNG / WebP</span>
+                  <span className="text-xs font-medium">点击上传 / 拖拽 / Ctrl+V 粘贴图片</span>
+                  <span className="text-[11px] text-zinc-500">支持 JPG / PNG / WebP / 剪贴板截图</span>
                 </button>
               )}
 
@@ -307,7 +330,7 @@ export function PortraitCropperModal({
               )}
             </div>
 
-            <div className="flex w-full max-w-[300px] items-center gap-2">
+            <div className="flex w-full max-w-[300px] flex-wrap items-center gap-2">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -322,13 +345,22 @@ export function PortraitCropperModal({
                 className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-white/15 bg-white/8 px-3 py-2 text-xs font-medium text-white transition hover:bg-white/15"
               >
                 <Upload className="h-3.5 w-3.5" />
-                <span>{loadedImage ? '更换图片' : '选择本地图片'}</span>
+                <span>{loadedImage ? '更换图片' : '选择文件'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleClipboardButtonClick()}
+                data-testid="cropper-clipboard-paste-btn"
+                className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-sky-400/35 bg-sky-500/15 px-3 py-2 text-xs font-medium text-sky-200 transition hover:bg-sky-500/25"
+              >
+                <ClipboardPaste className="h-3.5 w-3.5" />
+                <span>剪贴板粘贴</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTransform(DEFAULT_TRANSFORM)}
                 disabled={!loadedImage}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] border border-white/15 bg-white/5 px-3 py-2 text-xs text-zinc-300 transition hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-40"
+                className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] border border-white/15 bg-white/5 px-2.5 py-2 text-xs text-zinc-300 transition hover:bg-white/12 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>重置</span>

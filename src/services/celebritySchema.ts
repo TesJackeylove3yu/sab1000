@@ -38,6 +38,7 @@ const TOP_LEVEL_ALLOWED_KEYS = new Set([
   'customXp',
   'customGold',
   'portraitPath',
+  'portraitVersion',
 ]);
 
 const STAT_ALLOWED_KEYS = new Set<string>(CORE_STAT_AXES.map((axis) => axis.key));
@@ -158,6 +159,10 @@ export function validateCelebrityTemplateStrict(
 
   if (item.portraitPath !== undefined && typeof item.portraitPath !== 'string') {
     push('portraitPath', 'portraitPath 必须为字符串');
+  }
+
+  if (item.portraitVersion !== undefined && !isNonEmptyString(item.portraitVersion)) {
+    push('portraitVersion', 'portraitVersion 若提供则不能为空字符串');
   }
 
   if (!isRecord(item.stats)) {
@@ -331,6 +336,9 @@ export function normalizeCelebrityTemplate(template: CelebrityTemplate): Celebri
       : {}),
     ...(template.portraitPath?.trim()
       ? { portraitPath: template.portraitPath.trim() }
+      : {}),
+    ...(template.portraitVersion?.trim()
+      ? { portraitVersion: template.portraitVersion.trim() }
       : {}),
   };
 

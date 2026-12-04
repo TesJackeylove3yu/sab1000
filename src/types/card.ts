@@ -52,6 +52,7 @@ export interface CelebrityTemplate {
   customXp?: number;          // 可自定义 XP，缺省走默认值
   customGold?: number;        // 可自定义 G，缺省走默认值
   portraitPath?: string;      // 可选覆盖路径，默认自动查找 /assets/celebrities/{id}.webp
+  portraitVersion?: string;   // 可选立绘内容版本戳，用于跨设备自动突破浏览器/CDN缓存
 }
 
 export interface HumanCard {
@@ -79,6 +80,7 @@ export interface HumanCard {
   xpValue: number;
   goldValue: number;
   portraitPath?: string;      // S/F 名人外部图片路径
+  portraitVersion?: string;   // 立绘版本戳（用于防缓存）
   woodcutSeed?: number;       // D/C/B/A 普通人轻量版画头像随机种子
   obtainedAt: number;
 }

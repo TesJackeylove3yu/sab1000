@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertCircle, Copy, Image as ImageIcon, Plus, Search, Trash2 } from 'lucide-react';
+import { AlertCircle, Check, Copy, Plus, Search, Trash2 } from 'lucide-react';
 import { SchemaValidationIssue } from '../services/celebritySchema';
 import { EditorCardEntry } from './editorTypes';
 
@@ -56,7 +56,10 @@ export function CelebrityListSidebar({
   };
 
   return (
-    <aside className="flex h-full flex-col border-b border-white/10 bg-[#17181c] lg:border-r lg:border-b-0">
+    <aside
+      data-testid="celebrity-list-sidebar"
+      className="flex h-full min-h-0 flex-col border-b border-white/10 bg-[#17181c] lg:border-r lg:border-b-0"
+    >
       <div className="border-b border-white/10 p-3.5">
         <div className="flex items-center justify-between">
           <h2 className="text-xs font-semibold tracking-wide text-zinc-200">
@@ -122,7 +125,10 @@ export function CelebrityListSidebar({
         </div>
       </div>
 
-      <div className="flex-1 space-y-1.5 overflow-y-auto p-2.5">
+      <div
+        data-testid="sidebar-scroll-container"
+        className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2"
+      >
         {filtered.length === 0 ? (
           <p className="py-8 text-center text-xs text-zinc-500">没有匹配的名人卡</p>
         ) : (
@@ -135,17 +141,18 @@ export function CelebrityListSidebar({
               !entry.markDeleteDiskPortrait &&
               (diskPortraitIds.has(entry.template.id) ||
                 (entry.originalId !== null && diskPortraitIds.has(entry.originalId)));
+            const hasPortrait = hasStagedImg || hasDiskImg;
 
             return (
               <div
                 key={entry.localKey}
-                className={`group rounded-lg border p-2.5 transition ${
+                className={`group rounded-lg border px-2.5 py-1.5 transition ${
                   selected
                     ? 'border-sky-400/70 bg-sky-500/12'
                     : 'border-white/8 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.05]'
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => onSelect(entry.localKey)}
@@ -153,18 +160,16 @@ export function CelebrityListSidebar({
                     className="min-w-0 flex-1 cursor-pointer text-left"
                   >
                     <div className="flex items-center gap-1.5">
-                      <span
-                        className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold ${
-                          entry.template.rarity === 'S'
-                            ? 'bg-gradient-to-br from-sky-400 via-fuchsia-400 to-amber-300 text-slate-950'
-                            : 'border border-white/25 bg-zinc-900 text-white'
-                        }`}
-                      >
-                        {entry.template.rarity === 'S' ? '神' : '区'}
-                      </span>
                       <span className="font-songti-name truncate text-sm font-bold text-white">
                         {entry.template.name || '未命名'}
                       </span>
+                      {hasPortrait && (
+                        <Check
+                          aria-label="已绑定 .webp 立绘"
+                          data-testid={`webp-bound-check-${entry.template.id}`}
+                          className="h-3.5 w-3.5 shrink-0 text-emerald-400"
+                        />
+                      )}
                       {isDirty && (
                         <span
                           title="有未保存改动"
@@ -181,30 +186,12 @@ export function CelebrityListSidebar({
                       )}
                     </div>
 
-                    <div className="mt-1 flex items-center gap-2 text-[11px] text-zinc-400">
+                    <div className="mt-0.5 flex items-center text-[11px] text-zinc-400">
                       <span className="truncate font-mono">{entry.template.id}</span>
-                    </div>
-
-                    <div className="mt-1.5 flex items-center gap-1.5">
-                      {hasStagedImg ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
-                          <ImageIcon className="h-2.5 w-2.5" />
-                          新裁切图待保存
-                        </span>
-                      ) : hasDiskImg ? (
-                        <span className="inline-flex items-center gap-1 rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-zinc-300">
-                          <ImageIcon className="h-2.5 w-2.5" />
-                          已绑定 .webp
-                        </span>
-                      ) : (
-                        <span className="rounded bg-white/5 px-1.5 py-0.5 text-[10px] text-zinc-500">
-                          使用 SVG 底图
-                        </span>
-                      )}
                     </div>
                   </button>
 
-                  <div className="flex shrink-0 flex-col gap-1 opacity-80 group-hover:opacity-100">
+                  <div className="flex shrink-0 items-center gap-0.5 opacity-80 group-hover:opacity-100">
                     <button
                       type="button"
                       onClick={() => onDuplicate(entry.localKey)}

@@ -137,6 +137,10 @@
       },
       "portraitPath": {
         "type": "string"
+      },
+      "portraitVersion": {
+        "type": "string",
+        "minLength": 1
       }
     }
   }
