@@ -856,5 +856,86 @@
     "customXp": 300,
     "customGold": 0,
     "portraitVersion": "05a56152"
+  },
+  {
+    "id": "zmjjkk",
+    "rarity": "S",
+    "name": "郑永康",
+    "originalName": "Zheng (zmjjkk) Yongkang",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业选手",
+    "shortBio": "没胖，我真比以前瘦了",
+    "domainName": "瓦罗兰特",
+    "domainRank": 8,
+    "birthDate": "2004年3月",
+    "deathDate": null,
+    "ageDisplay": "23岁",
+    "stats": {
+      "physique": 72,
+      "intellect": 96,
+      "appearance": 74,
+      "wealth": 70,
+      "fame": 95,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 81,
+    "customXp": 500,
+    "portraitVersion": "f18aa1a7"
+  },
+  {
+    "id": "shijun",
+    "rarity": "F",
+    "name": "马嘉泰",
+    "originalName": "Shi jun",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "鸭",
+    "shortBio": "请输入文本",
+    "birthDate": "2010年5月",
+    "deathDate": null,
+    "ageDisplay": "16岁",
+    "stats": {
+      "physique": 13,
+      "intellect": 67,
+      "appearance": 91,
+      "wealth": 0,
+      "fame": 78,
+      "luck": 67
+    },
+    "talents": [
+      {
+        "name": "新天赋",
+        "grade": "F"
+      },
+      {
+        "name": "新天赋",
+        "grade": "F"
+      },
+      {
+        "name": "新天赋",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 91,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "daea77bc"
   }
 ]
