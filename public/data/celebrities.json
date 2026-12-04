@@ -648,28 +648,28 @@
     },
     "talents": [
       {
-        "name": "新天赋",
+        "name": "青钢影",
         "grade": "S"
       },
       {
-        "name": "新天赋",
+        "name": "武器大师",
         "grade": "S"
       },
       {
-        "name": "新天赋",
+        "name": "格温",
         "grade": "S"
       },
       {
-        "name": "新天赋",
+        "name": "纳尔",
         "grade": "S"
       },
       {
-        "name": "新天赋",
+        "name": "剑姬",
         "grade": "S"
       },
       {
-        "name": "新天赋",
-        "grade": "S"
+        "name": "挖掘机",
+        "grade": "F"
       }
     ],
     "totalScore": 92,
