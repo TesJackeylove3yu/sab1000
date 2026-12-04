@@ -1,0 +1,304 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
+import { TearablePack } from '../components/pack/TearablePack';
+import { resetMemoryFallbackStorage } from '../services/authService';
+import {
+  isSfxMuted,
+  playCardFlip,
+  playLegendaryBuildUp,
+  playLegendaryBurst,
+  playLegendaryStep,
+  playLevelUp,
+  playPackSelect,
+  playSellCoin,
+  playTearProgress,
+  playTearRip,
+  setSfxMuted,
+} from '../services/sfx';
+import { useGameStore } from '../store/useGameStore';
+import { CelebrityTemplate } from '../types/card';
+
+function loadCelebritiesFromDisk(): CelebrityTemplate[] {
+  const filePath = resolve(process.cwd(), 'public/data/celebrities.json');
+  return JSON.parse(readFileSync(filePath, 'utf-8')) as CelebrityTemplate[];
+}
+
+beforeEach(() => {
+  resetMemoryFallbackStorage();
+  useGameStore.getState().resetStore();
+  useGameStore.getState().setCelebrities(loadCelebritiesFromDisk());
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  cleanup();
+});
+
+describe('Web Audio sfx synthesizer fallback & mute state', () => {
+  it('executes all sound cues safely without AudioContext and toggles mute state', () => {
+    expect(isSfxMuted()).toBe(false);
+    setSfxMuted(true);
+    expect(isSfxMuted()).toBe(true);
+    setSfxMuted(false);
+
+    expect(() => {
+      playPackSelect();
+      playTearProgress(0.5);
+      playTearRip();
+      playCardFlip('D');
+      playCardFlip('S');
+      playCardFlip('F');
+      playLegendaryBuildUp('S');
+      playLegendaryStep(2, 'S');
+      playLegendaryBurst('F');
+      playLevelUp();
+      playSellCoin();
+    }).not.toThrow();
+  });
+});
+
+describe('TearablePack gesture isolation & tear interaction', () => {
+  it('stops pointer/touch propagation on the tear seal zone and opens on horizontal drag', () => {
+    vi.useFakeTimers();
+    const parentPointerDown = vi.fn();
+    const onTearOpen = vi.fn();
+
+    render(
+      <div onPointerDown={parentPointerDown}>
+        <TearablePack tier="green" stock={2} onTearOpen={onTearOpen} />
+      </div>,
+    );
+
+    const tearZone = screen.getByTestId('pack-tear-zone');
+
+    const downEvt = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 10 });
+    act(() => {
+      tearZone.dispatchEvent(downEvt);
+    });
+    expect(parentPointerDown).not.toHaveBeenCalled();
+
+    const moveEvt = new MouseEvent('pointermove', { bubbles: true, cancelable: true, clientX: 280 });
+    act(() => {
+      tearZone.dispatchEvent(moveEvt);
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+    expect(onTearOpen).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card protection', () => {
+  it('dimmed draw shows bright card + quick-sell, disables hover/inspect, advances on backdrop/card click, and enters summary with sell-all', () => {
+    vi.useFakeTimers();
+    render(<App />);
+    expect(screen.getByTestId('open-pack-view')).toBeInTheDocument();
+
+    // Only tiers with stock > 0 appear as left-edge gradient strips (starter white pack = 1)
+    expect(screen.getByTestId('pack-tier-btn-white')).toHaveTextContent('×1');
+    expect(screen.queryByTestId('pack-tier-btn-green')).not.toBeInTheDocument();
+    expect(screen.getByTestId('pack-remaining-stock')).toHaveTextContent('剩余 1');
+    fireEvent.click(screen.getByTestId('pack-tier-btn-white'));
+
+    // Tear open starter white pack -> immediately enters Card #1 darkened stage
+    fireEvent.click(screen.getByTestId('pack-tear-zone'));
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
+
+    // Skip if Card #1 happened to be S/F
+    while (screen.queryByTestId('legendary-reveal-overlay')) {
+      fireEvent.click(screen.getByTestId('skip-legendary-btn'));
+      fireEvent.click(screen.getByTestId('legendary-continue-btn'));
+    }
+
+    const stage = screen.getByTestId('tenpull-sequential-stage');
+    expect(stage).toBeInTheDocument();
+    expect(screen.queryByText(/一键打开全部|一键全开|翻开下一张/)).not.toBeInTheDocument();
+
+    // Card wrapper disables pointer/hover/inspect during draw
+    expect(screen.getByTestId('tenpull-current-card').className).toContain('pointer-events-none');
+    expect(screen.queryByTestId('radar-chart-trigger')).not.toBeInTheDocument();
+
+    // Minimal edge-to-edge bottom progress bar: 10 segments, zero text, only segment 0 lit initially
+    const bar = screen.getByTestId('tenpull-progress-bar');
+    expect(bar.textContent).toBe('');
+    expect(screen.getByTestId('tenpull-progress-segment-0')).toHaveAttribute('data-lit', 'true');
+    expect(screen.getByTestId('tenpull-progress-segment-1')).toHaveAttribute('data-lit', 'false');
+
+    // Quick-sell Card #1 if not S, else advance
+    const activeCard = useGameStore.getState().activePull!.cards[0]!;
+    if (activeCard.rarity !== 'S') {
+      const goldBefore = useGameStore.getState().gold;
+      fireEvent.click(screen.getByTestId('quick-sell-btn'));
+      expect(useGameStore.getState().gold).toBe(goldBefore + activeCard.goldValue);
+      expect(useGameStore.getState().activePull?.soldUids).toContain(activeCard.uid);
+    } else {
+      fireEvent.click(stage);
+    }
+
+    // Segment 1 is now lit
+    while (screen.queryByTestId('legendary-reveal-overlay')) {
+      fireEvent.click(screen.getByTestId('skip-legendary-btn'));
+      fireEvent.click(screen.getByTestId('legendary-continue-btn'));
+    }
+    expect(screen.getByTestId('tenpull-progress-segment-1')).toHaveAttribute('data-lit', 'true');
+
+    // Click stage (anywhere outside sell/skip) to advance through remaining cards into summary grid
+    for (let step = 1; step < 10; step += 1) {
+      fireEvent.click(screen.getByTestId('tenpull-sequential-stage'));
+      while (screen.queryByTestId('legendary-reveal-overlay')) {
+        fireEvent.click(screen.getByTestId('skip-legendary-btn'));
+        fireEvent.click(screen.getByTestId('legendary-continue-btn'));
+      }
+    }
+
+    // Summary grid: NO yield banner, ONLY sell-all and continue buttons, cards regain interactive radar & inspect
+    expect(screen.getByTestId('tenpull-summary-grid')).toBeInTheDocument();
+    expect(screen.queryByText(/本次收益/)).not.toBeInTheDocument();
+    expect(screen.getByTestId('sell-all-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('continue-open-pack-btn')).toBeInTheDocument();
+    expect(screen.getAllByTestId('radar-chart-trigger').length).toBeGreaterThanOrEqual(1);
+
+    // Clicking sell-all sells remaining non-S cards cleanly
+    const goldBeforeSellAll = useGameStore.getState().gold;
+    fireEvent.click(screen.getByTestId('sell-all-btn'));
+    expect(useGameStore.getState().gold).toBeGreaterThanOrEqual(goldBeforeSellAll);
+  });
+
+  it('blocks selling an S-rank card during draw and shows reminder dialog without advancing', () => {
+    render(<App />);
+
+    // Inject deterministic session starting with an S card and an F card
+    const templates = loadCelebritiesFromDisk();
+    const sTemplate = templates.find((c) => c.rarity === 'S')!;
+    const fTemplate = templates.find((c) => c.rarity === 'F')!;
+
+    act(() => {
+      useGameStore.setState({
+        activePull: {
+          tier: 'white',
+          cards: [
+            {
+              uid: 'test-s-card',
+              serialNumber: '100000000000',
+              templateId: sTemplate.id,
+              isCelebrity: true,
+              rarity: 'S',
+              name: sTemplate.name,
+              originalName: sTemplate.originalName,
+              gender: sTemplate.gender,
+              era: sTemplate.era,
+              civilization: sTemplate.civilization,
+              occupation: sTemplate.occupation,
+              shortBio: sTemplate.shortBio,
+              domainName: sTemplate.domainName,
+              domainRank: sTemplate.domainRank,
+              totalScore: sTemplate.totalScore,
+              birthDate: sTemplate.birthDate,
+              deathDate: sTemplate.deathDate,
+              ageDisplay: sTemplate.ageDisplay,
+              remainingLifespan: sTemplate.remainingLifespan,
+              stats: sTemplate.stats,
+              talents: sTemplate.talents,
+              xpValue: 500,
+              goldValue: 0,
+              obtainedAt: 1764790000000,
+            },
+            {
+              uid: 'test-f-card',
+              serialNumber: '000000000001',
+              templateId: fTemplate.id,
+              isCelebrity: true,
+              rarity: 'F',
+              name: fTemplate.name,
+              originalName: fTemplate.originalName,
+              gender: fTemplate.gender,
+              era: fTemplate.era,
+              civilization: fTemplate.civilization,
+              occupation: fTemplate.occupation,
+              shortBio: fTemplate.shortBio,
+              totalScore: fTemplate.totalScore,
+              birthDate: fTemplate.birthDate,
+              deathDate: fTemplate.deathDate,
+              ageDisplay: fTemplate.ageDisplay,
+              remainingLifespan: fTemplate.remainingLifespan,
+              stats: fTemplate.stats,
+              talents: fTemplate.talents,
+              xpValue: 300,
+              goldValue: 0,
+              obtainedAt: 1764790000001,
+            },
+          ],
+          activeIndex: 0,
+          inSummary: false,
+          soldUids: [],
+          settledXp: false,
+          gainedXp: 800,
+          rewardedPacks: [],
+          newLevel: 1,
+          levelsGained: 0,
+          milestoneCount: 0,
+        },
+      });
+    });
+
+    const goldBefore = useGameStore.getState().gold;
+    fireEvent.click(screen.getByTestId('quick-sell-btn'));
+
+    // S card sell is blocked and shows reminder modal, keeping activeIndex = 0
+    expect(screen.getByTestId('s-unsellable-alert')).toBeInTheDocument();
+    expect(useGameStore.getState().activePull?.activeIndex).toBe(0);
+    expect(useGameStore.getState().gold).toBe(goldBefore);
+
+    // Dismissing alert does not advance card; clicking stage advances to F card (0G)
+    fireEvent.click(screen.getByTestId('s-unsellable-close-btn'));
+    expect(screen.queryByTestId('s-unsellable-alert')).not.toBeInTheDocument();
+    expect(useGameStore.getState().activePull?.activeIndex).toBe(0);
+
+    fireEvent.click(screen.getByTestId('tenpull-sequential-stage'));
+    expect(useGameStore.getState().activePull?.activeIndex).toBe(1);
+    expect(screen.getByTestId('quick-sell-btn')).toHaveTextContent('直接售出 0G');
+  });
+
+  it('plays 6-step S/F fly-in sequence with Songti-only Chinese name and supports skip + multi-queue', () => {
+    vi.useFakeTimers();
+    render(<App />);
+
+    act(() => {
+      useGameStore.getState().triggerLegendaryDemo('S');
+      useGameStore.getState().triggerLegendaryDemo('F');
+    });
+
+    const overlay = screen.getByTestId('legendary-reveal-overlay');
+    expect(overlay).toHaveAttribute('data-rarity', 'S');
+    expect(screen.getByTestId('legendary-center-spotlight')).toHaveTextContent('性别');
+
+    act(() => {
+      vi.advanceTimersByTime(3120);
+    });
+    const spotlight = screen.getByTestId('legendary-center-spotlight');
+    expect(spotlight).toHaveTextContent('名讳');
+    expect(spotlight.querySelector('.font-songti-name')).toBeInTheDocument();
+
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(screen.getByTestId('legendary-full-card-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('human-card-S')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('legendary-continue-btn'));
+    const fOverlay = screen.getByTestId('legendary-reveal-overlay');
+    expect(fOverlay).toHaveAttribute('data-rarity', 'F');
+
+    fireEvent.click(screen.getByTestId('skip-legendary-btn'));
+    expect(screen.getByTestId('legendary-full-card-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('human-card-F')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('legendary-continue-btn'));
+    expect(screen.queryByTestId('legendary-reveal-overlay')).not.toBeInTheDocument();
+  });
+});
