@@ -482,5 +482,93 @@
     "totalScore": 11,
     "customXp": 310,
     "customGold": 0
+  },
+  {
+    "id": "chang-kaishen",
+    "rarity": "F",
+    "name": "蒋介石",
+    "originalName": "Chiang Kai-shek",
+    "gender": "男",
+    "era": "近代",
+    "civilization": "中国",
+    "occupation": "总统",
+    "shortBio": "来自中原的一群伙伴",
+    "birthDate": "1887年10月",
+    "deathDate": "1974年4月",
+    "ageDisplay": "57岁",
+    "remainingLifespan": "剩余29年",
+    "stats": {
+      "physique": 91,
+      "intellect": 91,
+      "appearance": 78,
+      "wealth": 91,
+      "fame": 91,
+      "luck": 13
+    },
+    "talents": [
+      {
+        "name": "蒋介石",
+        "grade": "S"
+      },
+      {
+        "name": "蒋中正",
+        "grade": "F"
+      },
+      {
+        "name": "常凯申",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 78,
+    "customXp": 1,
+    "customGold": 0
+  },
+  {
+    "id": "faker",
+    "rarity": "S",
+    "name": "李相赫",
+    "originalName": "Lee (Faker) Sang-hyeok",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "英雄联盟最高的山，最长的河，可能都是李相赫他一个人",
+    "domainName": "英雄联盟",
+    "domainRank": 1,
+    "birthDate": "1996年5月",
+    "deathDate": null,
+    "ageDisplay": "30岁",
+    "stats": {
+      "physique": 84,
+      "intellect": 98,
+      "appearance": 70,
+      "wealth": 72,
+      "fame": 99,
+      "luck": 99
+    },
+    "talents": [
+      {
+        "name": "FAKER",
+        "grade": "S"
+      },
+      {
+        "name": "VS",
+        "grade": "A"
+      },
+      {
+        "name": "BIN",
+        "grade": "B"
+      },
+      {
+        "name": "你们",
+        "grade": "S"
+      },
+      {
+        "name": "知道吗",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500
   }
 ]
