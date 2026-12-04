@@ -688,5 +688,47 @@
     "totalScore": 92,
     "customXp": 500,
     "portraitVersion": "14d4977b"
+  },
+  {
+    "id": "thanos-jianguo",
+    "rarity": "S",
+    "name": "灭建国",
+    "originalName": "Mie Jianguo",
+    "gender": "永恒族",
+    "era": "现代",
+    "civilization": "泰坦星",
+    "occupation": "扎啤",
+    "shortBio": "灭霸的爸爸叫灭建国",
+    "domainName": "MJ宇宙",
+    "domainRank": 8,
+    "birthDate": "7891",
+    "deathDate": "9178",
+    "ageDisplay": "1378岁",
+    "remainingLifespan": "剩余91年",
+    "stats": {
+      "physique": 72,
+      "intellect": 96,
+      "appearance": 74,
+      "wealth": 70,
+      "fame": 95,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500,
+    "portraitVersion": "13fe4cd7"
   }
 ]
