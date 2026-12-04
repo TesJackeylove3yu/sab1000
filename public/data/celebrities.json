@@ -816,5 +816,45 @@
     "totalScore": 94,
     "customXp": 500,
     "portraitVersion": "44854f19"
+  },
+  {
+    "id": "cxy",
+    "rarity": "F",
+    "name": "陈兴裕",
+    "originalName": "Chen Xingyu",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业选手",
+    "shortBio": "康神开播了，真的假的？",
+    "birthDate": "2002年6月",
+    "deathDate": null,
+    "ageDisplay": "24岁",
+    "stats": {
+      "physique": 46,
+      "intellect": 40,
+      "appearance": 25,
+      "wealth": 21,
+      "fame": 40,
+      "luck": 31
+    },
+    "talents": [
+      {
+        "name": "盲目自信",
+        "grade": "F"
+      },
+      {
+        "name": "反向指标",
+        "grade": "F"
+      },
+      {
+        "name": "勉强求生",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 15,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "05a56152"
   }
 ]
