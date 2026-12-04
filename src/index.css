@@ -1,0 +1,335 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   全站视觉基底与字体铁律
+   1. 深炭黑极淡星辰背景 #1a1a1a，UI 主前景色 #ffffff
+   2. UI 中仅玩家昵称（及卡面中文名字）使用宋体 (.font-songti-name)，其余全部无衬线 (.font-sans-ui)
+   ============================================================================ */
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #1a1a1a;
+    color: #ffffff;
+    font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Inter", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.font-sans-ui {
+  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.font-songti-name {
+  font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", "NSimSun", serif;
+}
+
+/* ============================================================================
+   深炭黑背景 (#1a1a1a)：极淡极克制的星辰纹理
+   ============================================================================ */
+
+.starry-backdrop {
+  position: relative;
+  background-color: #1a1a1a;
+  background-image:
+    radial-gradient(ellipse 85% 60% at 50% 15%, rgba(255, 255, 255, 0.03) 0%, rgba(26, 26, 26, 0.4) 55%, rgba(18, 18, 18, 0.92) 100%);
+}
+
+.starry-stars-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 14% 18%, rgba(255, 255, 255, 0.22) 50%, transparent 100%),
+    radial-gradient(1px 1px at 37% 11%, rgba(255, 255, 255, 0.16) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 62% 24%, rgba(255, 255, 255, 0.2) 50%, transparent 100%),
+    radial-gradient(1px 1px at 84% 14%, rgba(255, 255, 255, 0.14) 50%, transparent 100%),
+    radial-gradient(1px 1px at 22% 52%, rgba(255, 255, 255, 0.14) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 49% 46%, rgba(255, 255, 255, 0.18) 50%, transparent 100%),
+    radial-gradient(1px 1px at 76% 62%, rgba(255, 255, 255, 0.15) 50%, transparent 100%),
+    radial-gradient(1px 1px at 91% 48%, rgba(255, 255, 255, 0.2) 50%, transparent 100%),
+    radial-gradient(1px 1px at 9% 81%, rgba(255, 255, 255, 0.13) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 41% 86%, rgba(255, 255, 255, 0.17) 50%, transparent 100%),
+    radial-gradient(1px 1px at 69% 89%, rgba(255, 255, 255, 0.14) 50%, transparent 100%),
+    radial-gradient(1px 1px at 88% 82%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
+  background-size: 340px 340px;
+  animation: starTwinkleA 7s ease-in-out infinite alternate;
+}
+
+.starry-stars-layer-b {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 8% 34%, rgba(255, 255, 255, 0.12) 50%, transparent 100%),
+    radial-gradient(1.1px 1.1px at 29% 71%, rgba(255, 255, 255, 0.15) 50%, transparent 100%),
+    radial-gradient(1px 1px at 54% 14%, rgba(255, 255, 255, 0.14) 50%, transparent 100%),
+    radial-gradient(1.2px 1.2px at 71% 36%, rgba(255, 255, 255, 0.18) 50%, transparent 100%),
+    radial-gradient(1px 1px at 94% 68%, rgba(255, 255, 255, 0.13) 50%, transparent 100%),
+    radial-gradient(1px 1px at 18% 92%, rgba(255, 255, 255, 0.15) 50%, transparent 100%),
+    radial-gradient(1px 1px at 58% 76%, rgba(255, 255, 255, 0.12) 50%, transparent 100%);
+  background-size: 480px 480px;
+  animation: starTwinkleB 9.5s ease-in-out infinite alternate;
+}
+
+@keyframes starTwinkleA {
+  0% { opacity: 0.4; }
+  100% { opacity: 0.72; }
+}
+
+@keyframes starTwinkleB {
+  0% { opacity: 0.65; }
+  100% { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starry-stars-layer,
+  .starry-stars-layer-b,
+  .s-card-prism-ring,
+  .s-holo-sweep,
+  .s-rank-prism-text,
+  .pack-foil-sheen,
+  .pack-prismatic-foil,
+  .legendary-burst-s,
+  .legendary-burst-f {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   卡面容器、微纸纹与四级响应式字号比例 (Container Query: 1cqw = 卡宽 1%)
+   ============================================================================ */
+
+.human-card-shell {
+  container-type: inline-size;
+  aspect-ratio: 2 / 3;
+}
+
+/* 微纸纹叠加 (D/C/B/A/S 近似纯白卡面 #FAFAFA) */
+.card-paper-light {
+  background-color: #FAFAFA;
+  color: #2d2d2d;
+  background-image:
+    radial-gradient(rgba(45, 45, 45, 0.03) 0.6px, transparent 0.6px),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(238, 240, 244, 0.35) 100%);
+  background-size: 6px 6px, 100% 100%;
+}
+
+/* F 卡专属反转暗黑卡面 (#17171C + #FFFFFF) */
+.card-paper-dark {
+  background-color: #17171C;
+  color: #FFFFFF;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.035) 0.6px, transparent 0.6px),
+    linear-gradient(145deg, rgba(38, 38, 46, 0.45) 0%, rgba(16, 16, 20, 0.9) 100%);
+  background-size: 6px 6px, 100% 100%;
+}
+
+/* ============================================================================
+   稀有度双线 / 切角典藏边框 + S 卡动态炫彩流光边框
+   ============================================================================ */
+
+@property --prism-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes prismRotate {
+  0% {
+    --prism-angle: 0deg;
+  }
+  100% {
+    --prism-angle: 360deg;
+  }
+}
+
+.rarity-frame-F {
+  background: linear-gradient(145deg, #52525b 0%, #27272a 48%, #a1a1aa 100%);
+  box-shadow:
+    0 18px 40px -14px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.rarity-frame-D {
+  background: linear-gradient(145deg, #94a3b8 0%, #64748b 55%, #cbd5e1 100%);
+  box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.55);
+}
+
+.rarity-frame-C {
+  background: linear-gradient(145deg, #60a5fa 0%, #1d4ed8 52%, #2563eb 100%);
+  box-shadow:
+    0 16px 36px -12px rgba(29, 78, 216, 0.45),
+    0 0 18px -6px rgba(96, 165, 250, 0.35);
+}
+
+.rarity-frame-B {
+  background: linear-gradient(145deg, #c084fc 0%, #6d28d9 52%, #9333ea 100%);
+  box-shadow:
+    0 16px 38px -12px rgba(109, 40, 217, 0.5),
+    0 0 22px -6px rgba(192, 132, 252, 0.4);
+}
+
+.rarity-frame-A {
+  background: linear-gradient(135deg, #fef08a 0%, #f59e0b 32%, #b45309 68%, #fbbf24 100%);
+  box-shadow:
+    0 18px 42px -12px rgba(180, 83, 9, 0.55),
+    0 0 26px -6px rgba(251, 191, 36, 0.48);
+}
+
+.s-card-prism-ring {
+  background: conic-gradient(
+    from var(--prism-angle),
+    #ff2a85 0deg,
+    #ff8800 55deg,
+    #facc15 110deg,
+    #10b981 170deg,
+    #06b6d4 225deg,
+    #6366f1 280deg,
+    #ec4899 325deg,
+    #ff2a85 360deg
+  );
+  animation: prismRotate 3.4s linear infinite;
+  box-shadow:
+    0 22px 54px -8px rgba(56, 189, 248, 0.55),
+    0 0 34px -2px rgba(244, 114, 182, 0.52),
+    0 0 56px -6px rgba(99, 102, 241, 0.36);
+}
+
+@keyframes holoSweepFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* S 卡常驻全息彩虹微光流扫 + 悬停聚光 */
+.s-holo-sweep {
+  background: linear-gradient(
+    118deg,
+    rgba(255, 42, 133, 0.08) 0%,
+    rgba(250, 204, 21, 0.09) 22%,
+    rgba(16, 185, 129, 0.08) 44%,
+    rgba(6, 182, 212, 0.13) 66%,
+    rgba(124, 58, 237, 0.1) 84%,
+    rgba(255, 42, 133, 0.08) 100%
+  );
+  background-size: 240% 240%;
+  animation: holoSweepFlow 5.5s ease-in-out infinite;
+  mix-blend-mode: multiply;
+}
+
+.s-holo-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 15%,
+    rgba(255, 59, 154, 0.22) 30%,
+    rgba(255, 238, 0, 0.2) 44%,
+    rgba(0, 212, 255, 0.26) 56%,
+    rgba(124, 58, 237, 0.2) 70%,
+    transparent 85%
+  );
+  mix-blend-mode: multiply;
+}
+
+/* S 卡排名数字专属动态炫彩流光文字 */
+.s-rank-prism-text {
+  background-image: linear-gradient(
+    115deg,
+    #0284c7 0%,
+    #7c3aed 22%,
+    #db2777 45%,
+    #d97706 68%,
+    #059669 84%,
+    #0284c7 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: holoSweepFlow 4.2s linear infinite;
+  filter: drop-shadow(0 1px 6px rgba(56, 189, 248, 0.32));
+}
+
+/* ============================================================================
+   Phase 2: 卡包金属箔光、S/F 暗场微光与爆闪冲击波
+   ============================================================================ */
+
+.pack-foil-sheen {
+  background: linear-gradient(
+    125deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 38%,
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(255, 255, 255, 0.16) 62%,
+    transparent 80%
+  );
+  background-size: 220% 220%;
+  animation: holoSweepFlow 6s ease-in-out infinite;
+}
+
+.pack-prismatic-foil {
+  background-size: 220% 220%;
+  animation: holoSweepFlow 3.6s linear infinite;
+}
+
+.legendary-aura-s {
+  background:
+    radial-gradient(circle at 26% 24%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 74% 76%, rgba(236, 72, 153, 0.2) 0%, transparent 48%),
+    radial-gradient(circle at 50% 50%, rgba(250, 204, 21, 0.1) 0%, transparent 62%);
+}
+
+.legendary-aura-f {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.1) 0%, rgba(161, 161, 170, 0.04) 36%, transparent 68%);
+}
+
+@keyframes legendaryBurstExpand {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  70% {
+    transform: scale(1.22);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.legendary-burst-s {
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(56, 189, 248, 0.45) 28%,
+    rgba(244, 114, 182, 0.32) 52%,
+    rgba(250, 204, 21, 0.18) 70%,
+    transparent 82%
+  );
+  animation: legendaryBurstExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.legendary-burst-f {
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(161, 161, 170, 0.2) 38%,
+    rgba(0, 0, 0, 0.7) 68%,
+    transparent 82%
+  );
+  animation: legendaryBurstExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
