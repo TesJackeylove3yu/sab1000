@@ -622,5 +622,57 @@
     ],
     "totalScore": 99,
     "customXp": 500
+  },
+  {
+    "id": "new-celebrity",
+    "rarity": "S",
+    "name": "陈泽彬",
+    "originalName": "Chen Zebin",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "未知",
+    "occupation": "历史人物",
+    "shortBio": "灭烛见真火，忘剑得神兵",
+    "domainName": "英雄联盟",
+    "domainRank": 9,
+    "birthDate": "2003年9月",
+    "deathDate": null,
+    "ageDisplay": "23岁",
+    "stats": {
+      "physique": 80,
+      "intellect": 93,
+      "appearance": 81,
+      "wealth": 82,
+      "fame": 95,
+      "luck": 82
+    },
+    "talents": [
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500
   }
 ]
