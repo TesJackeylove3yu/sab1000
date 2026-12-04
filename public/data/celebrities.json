@@ -771,5 +771,50 @@
     "customXp": 300,
     "customGold": 0,
     "portraitVersion": "3e613489"
+  },
+  {
+    "id": "knight",
+    "rarity": "S",
+    "name": "卓定",
+    "originalName": "Knight",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业选手",
+    "shortBio": "Nice！这样我才能刷数据",
+    "domainName": "英雄联盟",
+    "domainRank": 4,
+    "birthDate": "2000年5月",
+    "deathDate": null,
+    "ageDisplay": "26岁",
+    "stats": {
+      "physique": 86,
+      "intellect": 96,
+      "appearance": 68,
+      "wealth": 67,
+      "fame": 97,
+      "luck": 69
+    },
+    "talents": [
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 94,
+    "customXp": 500,
+    "portraitVersion": "44854f19"
   }
 ]
