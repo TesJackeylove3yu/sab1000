@@ -48,6 +48,16 @@ export function isCelebrityTemplate(item: unknown): item is CelebrityTemplate {
   return true;
 }
 
+export function resolvePublicUrl(assetPath: string): string {
+  if (/^(https?:|data:|blob:)/i.test(assetPath)) {
+    return assetPath;
+  }
+  const base = import.meta.env.BASE_URL || './';
+  const cleanBase = base.endsWith('/') ? base : `${base}/`;
+  const cleanPath = assetPath.replace(/^\.?\//, '');
+  return `${cleanBase}${cleanPath}`;
+}
+
 export function templateToHumanCard(
   template: CelebrityTemplate,
   serialNumber: string,
@@ -78,13 +88,13 @@ export function templateToHumanCard(
     talents: template.talents.map((t) => ({ ...t })),
     xpValue: template.customXp ?? meta.defaultXp,
     goldValue: template.rarity === 'S' ? 0 : (template.customGold ?? meta.defaultGold),
-    portraitPath: template.portraitPath ?? `/assets/celebrities/${template.id}.webp`,
+    portraitPath: template.portraitPath ?? `assets/celebrities/${template.id}.webp`,
     obtainedAt: 1764790000000,
   };
 }
 
 export async function loadCelebrityTemplates(): Promise<CelebrityTemplate[]> {
-  const response = await fetch('/data/celebrities.json');
+  const response = await fetch(resolvePublicUrl('data/celebrities.json'));
   if (!response.ok) {
     throw new Error(`Failed to load celebrities.json: ${response.status}`);
   }
