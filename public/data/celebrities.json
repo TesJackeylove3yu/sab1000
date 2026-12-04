@@ -351,13 +351,14 @@
     ],
     "totalScore": 14,
     "customXp": 320,
-    "customGold": 0
+    "customGold": 0,
+    "portraitVersion": "330603f2"
   },
   {
     "id": "zhao-kuo",
     "rarity": "F",
     "name": "赵括",
-    "originalName": "Zhao Kuo (马服子)",
+    "originalName": "Zhao Kuo",
     "gender": "男",
     "era": "战国",
     "civilization": "赵国",
@@ -395,7 +396,8 @@
     ],
     "totalScore": 12,
     "customXp": 300,
-    "customGold": 0
+    "customGold": 0,
+    "portraitVersion": "93b5ab3b"
   },
   {
     "id": "charles-ponzi",
@@ -439,7 +441,8 @@
     ],
     "totalScore": 16,
     "customXp": 340,
-    "customGold": 0
+    "customGold": 0,
+    "portraitVersion": "cbc4465c"
   },
   {
     "id": "nero-claudius",
@@ -487,7 +490,8 @@
     ],
     "totalScore": 11,
     "customXp": 310,
-    "customGold": 0
+    "customGold": 0,
+    "portraitVersion": "7c9f6ee4"
   },
   {
     "id": "chang-kaishen",
