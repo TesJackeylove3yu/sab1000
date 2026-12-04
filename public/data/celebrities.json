@@ -24,12 +24,30 @@
       "luck": 74
     },
     "talents": [
-      { "name": "万有引力", "grade": "S" },
-      { "name": "微积分奠基", "grade": "S" },
-      { "name": "经典力学", "grade": "A" },
-      { "name": "光学先驱", "grade": "A" },
-      { "name": "皇家造币督办", "grade": "B" },
-      { "name": "孤傲执拗", "grade": "C" }
+      {
+        "name": "万有引力",
+        "grade": "S"
+      },
+      {
+        "name": "微积分奠基",
+        "grade": "S"
+      },
+      {
+        "name": "经典力学",
+        "grade": "A"
+      },
+      {
+        "name": "光学先驱",
+        "grade": "A"
+      },
+      {
+        "name": "皇家造币督办",
+        "grade": "B"
+      },
+      {
+        "name": "孤傲执拗",
+        "grade": "C"
+      }
     ],
     "totalScore": 99,
     "customXp": 600,
@@ -60,11 +78,26 @@
       "luck": 80
     },
     "talents": [
-      { "name": "相对论缔造", "grade": "S" },
-      { "name": "光电效应", "grade": "S" },
-      { "name": "直觉物理", "grade": "A" },
-      { "name": "和平主义", "grade": "A" },
-      { "name": "小提琴奏鸣", "grade": "C" }
+      {
+        "name": "相对论缔造",
+        "grade": "S"
+      },
+      {
+        "name": "光电效应",
+        "grade": "S"
+      },
+      {
+        "name": "直觉物理",
+        "grade": "A"
+      },
+      {
+        "name": "和平主义",
+        "grade": "A"
+      },
+      {
+        "name": "小提琴奏鸣",
+        "grade": "C"
+      }
     ],
     "totalScore": 98,
     "customXp": 580,
@@ -95,11 +128,26 @@
       "luck": 75
     },
     "talents": [
-      { "name": "全知通才", "grade": "S" },
-      { "name": "解剖透视", "grade": "S" },
-      { "name": "机械构想", "grade": "A" },
-      { "name": "传世画魂", "grade": "A" },
-      { "name": "半途而废", "grade": "C" }
+      {
+        "name": "全知通才",
+        "grade": "S"
+      },
+      {
+        "name": "解剖透视",
+        "grade": "S"
+      },
+      {
+        "name": "机械构想",
+        "grade": "A"
+      },
+      {
+        "name": "传世画魂",
+        "grade": "A"
+      },
+      {
+        "name": "半途而废",
+        "grade": "C"
+      }
     ],
     "totalScore": 98,
     "customXp": 550,
@@ -130,11 +178,26 @@
       "luck": 62
     },
     "talents": [
-      { "name": "双诺贝尔奖", "grade": "S" },
-      { "name": "镭元素提纯", "grade": "S" },
-      { "name": "科研苦行", "grade": "A" },
-      { "name": "无私开源", "grade": "A" },
-      { "name": "辐射侵蚀", "grade": "F" }
+      {
+        "name": "双诺贝尔奖",
+        "grade": "S"
+      },
+      {
+        "name": "镭元素提纯",
+        "grade": "S"
+      },
+      {
+        "name": "科研苦行",
+        "grade": "A"
+      },
+      {
+        "name": "无私开源",
+        "grade": "A"
+      },
+      {
+        "name": "辐射侵蚀",
+        "grade": "F"
+      }
     ],
     "totalScore": 96,
     "customXp": 520,
@@ -165,11 +228,26 @@
       "luck": 66
     },
     "talents": [
-      { "name": "诗仙绝唱", "grade": "S" },
-      { "name": "剑术游侠", "grade": "A" },
-      { "name": "狂放不羁", "grade": "A" },
-      { "name": "千金散尽", "grade": "B" },
-      { "name": "仕途天真", "grade": "D" }
+      {
+        "name": "诗仙绝唱",
+        "grade": "S"
+      },
+      {
+        "name": "剑术游侠",
+        "grade": "A"
+      },
+      {
+        "name": "狂放不羁",
+        "grade": "A"
+      },
+      {
+        "name": "千金散尽",
+        "grade": "B"
+      },
+      {
+        "name": "仕途天真",
+        "grade": "D"
+      }
     ],
     "totalScore": 95,
     "customXp": 500,
@@ -200,11 +278,26 @@
       "luck": 30
     },
     "talents": [
-      { "name": "通用图灵机", "grade": "S" },
-      { "name": "密码破译", "grade": "S" },
-      { "name": "人工智能之父", "grade": "A" },
-      { "name": "马拉松健将", "grade": "B" },
-      { "name": "时代冤屈", "grade": "F" }
+      {
+        "name": "通用图灵机",
+        "grade": "S"
+      },
+      {
+        "name": "密码破译",
+        "grade": "S"
+      },
+      {
+        "name": "人工智能之父",
+        "grade": "A"
+      },
+      {
+        "name": "马拉松健将",
+        "grade": "B"
+      },
+      {
+        "name": "时代冤屈",
+        "grade": "F"
+      }
     ],
     "totalScore": 95,
     "customXp": 520,
@@ -233,10 +326,22 @@
       "luck": 41
     },
     "talents": [
-      { "name": "以次充好", "grade": "F" },
-      { "name": "差评收藏", "grade": "B" },
-      { "name": "拖延敷衍", "grade": "F" },
-      { "name": "契约精神零", "grade": "F" }
+      {
+        "name": "以次充好",
+        "grade": "F"
+      },
+      {
+        "name": "差评收藏",
+        "grade": "B"
+      },
+      {
+        "name": "拖延敷衍",
+        "grade": "F"
+      },
+      {
+        "name": "契约精神零",
+        "grade": "F"
+      }
     ],
     "totalScore": 14,
     "customXp": 320,
@@ -265,10 +370,22 @@
       "luck": 8
     },
     "talents": [
-      { "name": "纸上谈兵", "grade": "F" },
-      { "name": "兵书背诵", "grade": "C" },
-      { "name": "轻敌冒进", "grade": "F" },
-      { "name": "临阵失措", "grade": "F" }
+      {
+        "name": "纸上谈兵",
+        "grade": "F"
+      },
+      {
+        "name": "兵书背诵",
+        "grade": "C"
+      },
+      {
+        "name": "轻敌冒进",
+        "grade": "F"
+      },
+      {
+        "name": "临阵失措",
+        "grade": "F"
+      }
     ],
     "totalScore": 12,
     "customXp": 300,
@@ -297,10 +414,22 @@
       "luck": 15
     },
     "talents": [
-      { "name": "庞氏骗局", "grade": "F" },
-      { "name": "话术煽动", "grade": "A" },
-      { "name": "拆东补西", "grade": "F" },
-      { "name": "信用归零", "grade": "F" }
+      {
+        "name": "庞氏骗局",
+        "grade": "F"
+      },
+      {
+        "name": "话术煽动",
+        "grade": "A"
+      },
+      {
+        "name": "拆东补西",
+        "grade": "F"
+      },
+      {
+        "name": "信用归零",
+        "grade": "F"
+      }
     ],
     "totalScore": 16,
     "customXp": 340,
@@ -329,11 +458,26 @@
       "luck": 12
     },
     "talents": [
-      { "name": "暴虐猜忌", "grade": "F" },
-      { "name": "黄金宫挥霍", "grade": "F" },
-      { "name": "舞台自恋", "grade": "D" },
-      { "name": "艺术痴迷", "grade": "C" },
-      { "name": "众叛亲离", "grade": "F" }
+      {
+        "name": "暴虐猜忌",
+        "grade": "F"
+      },
+      {
+        "name": "黄金宫挥霍",
+        "grade": "F"
+      },
+      {
+        "name": "舞台自恋",
+        "grade": "D"
+      },
+      {
+        "name": "艺术痴迷",
+        "grade": "C"
+      },
+      {
+        "name": "众叛亲离",
+        "grade": "F"
+      }
     ],
     "totalScore": 11,
     "customXp": 310,

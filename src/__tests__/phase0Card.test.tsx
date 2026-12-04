@@ -8,6 +8,7 @@ import { RadarZoomModal } from '../components/card/RadarZoomModal';
 import { WoodcutPortrait } from '../components/card/WoodcutPortrait';
 import { buildPhase0PreviewCards } from '../data/previewCards';
 import { isCelebrityTemplate } from '../services/celebrityLoader';
+import { validateCelebrityLibrary } from '../services/celebritySchema';
 import { CORE_STAT_AXES, HumanCard } from '../types/card';
 
 afterEach(() => {
@@ -29,23 +30,24 @@ function Phase0CardGridHarness({ cards }: { cards: HumanCard[] }) {
 }
 
 describe('celebrities.json library validation', () => {
-  it('contains 6 S-tier and 4 F-tier valid celebrity templates with 6-axis stats', () => {
+  it('contains at least 1 S-tier and 1 F-tier valid celebrity templates matching strict schema', () => {
     const filePath = resolve(process.cwd(), 'public/data/celebrities.json');
     const raw: unknown = JSON.parse(readFileSync(filePath, 'utf-8'));
     expect(Array.isArray(raw)).toBe(true);
     const items = raw as unknown[];
-    expect(items).toHaveLength(10);
+    expect(items.length).toBeGreaterThanOrEqual(2);
+
+    const validation = validateCelebrityLibrary(raw);
+    expect(validation.issues).toEqual([]);
+    expect(validation.valid).toBe(true);
 
     const sCount = items.filter((item) => isCelebrityTemplate(item) && item.rarity === 'S').length;
     const fCount = items.filter((item) => isCelebrityTemplate(item) && item.rarity === 'F').length;
-    expect(sCount).toBe(6);
-    expect(fCount).toBe(4);
+    expect(sCount).toBeGreaterThanOrEqual(1);
+    expect(fCount).toBeGreaterThanOrEqual(1);
 
     for (const item of items) {
       expect(isCelebrityTemplate(item)).toBe(true);
-      if (isCelebrityTemplate(item) && item.deathDate !== null) {
-        expect(item.remainingLifespan).toBeTruthy();
-      }
     }
   });
 });

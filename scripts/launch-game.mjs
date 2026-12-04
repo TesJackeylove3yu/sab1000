@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { exec, execFile, spawn } from 'node:child_process';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -12,7 +12,7 @@ const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 
 const BASE_PORT = 4173;
 const MAX_PORT_TRIES = 20;
-const NO_OPEN = process.argv.includes('--no-open');
+const NO_OPEN = process.argv.includes('--no-open') || process.env.HC_NO_OPEN === '1';
 const SELF_CHECK = process.argv.includes('--self-check');
 
 const MIME_TYPES = {
@@ -66,7 +66,6 @@ function createStaticServer() {
     const pathname = decodeURIComponent(rawUrl.split('?')[0] || '/');
 
     let targetFile = null;
-    // 优先读取 public/ 下的外部名人配置与立绘，方便直接替换图片后刷新生效
     if (pathname.startsWith('/data/') || pathname.startsWith('/assets/')) {
       targetFile = resolveSafeFile(PUBLIC_DIR, pathname);
     }
@@ -117,7 +116,17 @@ function listenOnAvailablePort(server, port, remainingTries) {
 
 function openDefaultBrowser(url) {
   if (process.platform === 'win32') {
-    spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
+    // 优先使用 PowerShell Start-Process 调用 Windows ShellExecute，若失败回退到 cmd start
+    execFile(
+      'powershell.exe',
+      ['-NoProfile', '-NonInteractive', '-WindowStyle', 'Hidden', '-Command', `Start-Process '${url}'`],
+      { windowsHide: true },
+      (err) => {
+        if (err) {
+          exec(`start "" "${url}"`);
+        }
+      },
+    );
   } else if (process.platform === 'darwin') {
     spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
   } else {
@@ -137,6 +146,7 @@ async function main() {
   console.log('');
   console.log('====================================================');
   console.log(`  游戏本地服务已启动：${url}`);
+  console.log('  如果浏览器未自动弹出，请复制上方网址到浏览器打开。');
   console.log('  游玩期间请保持本窗口开启；结束后直接关闭本窗口即可。');
   console.log('====================================================');
   console.log('');

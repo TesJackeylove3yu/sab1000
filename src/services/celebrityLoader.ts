@@ -94,7 +94,9 @@ export function templateToHumanCard(
 }
 
 export async function loadCelebrityTemplates(): Promise<CelebrityTemplate[]> {
-  const response = await fetch(resolvePublicUrl('data/celebrities.json'));
+  const response = await fetch(resolvePublicUrl('data/celebrities.json'), {
+    cache: 'no-store',
+  });
   if (!response.ok) {
     throw new Error(`Failed to load celebrities.json: ${response.status}`);
   }
