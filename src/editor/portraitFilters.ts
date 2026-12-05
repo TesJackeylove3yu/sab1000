@@ -103,6 +103,18 @@ export interface CropTransform {
 
 export const PORTRAIT_EXPORT_WIDTH = 600;
 export const PORTRAIT_EXPORT_HEIGHT = 800;
+export const MAX_PORTRAIT_TARGET_BYTES = 450 * 1024;
+
+export function estimateDataUrlBytes(dataUrl: string): number {
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx < 0) return dataUrl.length;
+  const b64 = dataUrl.slice(commaIdx + 1);
+  if (!b64) return 0;
+  let padding = 0;
+  if (b64.endsWith('==')) padding = 2;
+  else if (b64.endsWith('=')) padding = 1;
+  return Math.max(0, Math.floor((b64.length * 3) / 4) - padding);
+}
 
 /**
  * 计算图片在目标 3:4 画布中以 cover 方式铺满的基础缩放比例与绘制矩形。
@@ -165,7 +177,21 @@ export function renderPortraitToCanvas(
 
 export function exportCanvasAsWebpDataUrl(
   canvas: HTMLCanvasElement,
-  quality = 0.9,
+  quality = 0.88,
+  maxBytes = MAX_PORTRAIT_TARGET_BYTES,
 ): string {
-  return canvas.toDataURL('image/webp', quality);
+  const candidates = Array.from(
+    new Set([quality, 0.82, 0.74, 0.65, 0.55, 0.45].filter((q) => q <= quality && q > 0)),
+  );
+  let latest = canvas.toDataURL('image/webp', quality);
+  if (!latest.startsWith('data:image/webp;base64,')) {
+    return latest;
+  }
+  for (const q of candidates) {
+    latest = canvas.toDataURL('image/webp', q);
+    if (estimateDataUrlBytes(latest) <= maxBytes) {
+      return latest;
+    }
+  }
+  return latest;
 }

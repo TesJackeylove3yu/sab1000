@@ -48,13 +48,53 @@ export function isCelebrityTemplate(item: unknown): item is CelebrityTemplate {
   return true;
 }
 
-export function resolvePublicUrl(assetPath: string): string {
+const LEGACY_CELEBRITY_ID_MAP: Readonly<Record<string, string>> = {
+  'chang-kaishen': 'jiang-jieshi',
+  'faker': 't1-faker',
+  'knight': 'blg-knight',
+  'zmjjkk': 'edg-zmjjkk',
+  'hui-jiayin': 'xu-jiayin',
+  'gumayusi': 't1-gumayusi',
+  'keria': 't1-keria',
+  'park-jae-hyuk': 'gen-ruler',
+  'canyon': 'gen-canyon',
+  'oner-mun-hyeon-jun': 't1-oner',
+  'zeus': 't1-zeus',
+  'new-fool-1': 'gen-chovy-special',
+  'zeus-copy': 't1-zeus-special',
+  'viper': 'blg-viper',
+  'xiaohu': 'rng-xiaohu',
+  'deft': 'drx-deft',
+  '369-bai-jiahao': 'tes-369',
+  '369-copy': 'tes-369-special',
+  'uzi-jian-zihao': 'rng-uzi',
+  'jackeylove': 'tes-jackeylove',
+  'elk': 'blg-elk',
+  'theshy': 'ig-theshy',
+};
+
+export function resolvePublicUrl(assetPath: string, baseOverride?: string): string {
   if (/^(https?:|data:|blob:)/i.test(assetPath)) {
     return assetPath;
   }
-  const base = import.meta.env.BASE_URL || './';
+  const base = baseOverride ?? (import.meta.env.BASE_URL || './');
   const cleanBase = base.endsWith('/') ? base : `${base}/`;
   const cleanPath = assetPath.replace(/^\.?\//, '');
+  if (typeof window !== 'undefined' && /^https?:/i.test(window.location.href)) {
+    try {
+      const currentUrl = new URL(window.location.href);
+      if (cleanBase === './' && !currentUrl.pathname.endsWith('/')) {
+        const lastSeg = currentUrl.pathname.split('/').pop() ?? '';
+        if (lastSeg && !lastSeg.includes('.')) {
+          currentUrl.pathname = `${currentUrl.pathname}/`;
+        }
+      }
+      const baseUrl = new URL(cleanBase, currentUrl.href);
+      return new URL(cleanPath, baseUrl).href;
+    } catch {
+      // 回退相对路径字符串拼接
+    }
+  }
   return `${cleanBase}${cleanPath}`;
 }
 
@@ -123,6 +163,7 @@ export function templateToHumanCard(
 
 function areTemplateSyncedFieldsEqual(a: HumanCard, b: HumanCard): boolean {
   if (
+    a.templateId !== b.templateId ||
     a.rarity !== b.rarity ||
     a.name !== b.name ||
     a.originalName !== b.originalName ||
@@ -191,8 +232,20 @@ export function syncCardsWithCelebrityLibrary(
   }
 
   const templateById = new Map<string, CelebrityTemplate>();
+  const legacyIdToTemplate = new Map<string, CelebrityTemplate>();
+  const uniqueNameRarityMap = new Map<string, CelebrityTemplate | null>();
+
   for (const tpl of templates) {
     templateById.set(tpl.id, tpl);
+    if (Array.isArray(tpl.legacyIds)) {
+      for (const oldId of tpl.legacyIds) {
+        if (!legacyIdToTemplate.has(oldId)) {
+          legacyIdToTemplate.set(oldId, tpl);
+        }
+      }
+    }
+    const nameKey = `${tpl.rarity}|${tpl.name}`;
+    uniqueNameRarityMap.set(nameKey, uniqueNameRarityMap.has(nameKey) ? null : tpl);
   }
 
   let changed = false;
@@ -200,7 +253,16 @@ export function syncCardsWithCelebrityLibrary(
     if (!card.isCelebrity || !card.templateId) {
       return card;
     }
-    const matched = templateById.get(card.templateId);
+    let matched = templateById.get(card.templateId) ?? legacyIdToTemplate.get(card.templateId);
+    if (!matched) {
+      const mappedId = LEGACY_CELEBRITY_ID_MAP[card.templateId];
+      if (mappedId) {
+        matched = templateById.get(mappedId);
+      }
+    }
+    if (!matched) {
+      matched = uniqueNameRarityMap.get(`${card.rarity}|${card.name}`) ?? undefined;
+    }
     if (!matched) {
       return card;
     }

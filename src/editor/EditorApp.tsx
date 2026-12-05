@@ -340,6 +340,7 @@ export function EditorApp() {
       name: `${target.template.name} (副本)`,
     };
     delete copyTpl.portraitVersion;
+    delete copyTpl.legacyIds;
     const newEntry: EditorCardEntry = {
       localKey: makeLocalKey(),
       originalId: null,
@@ -418,8 +419,19 @@ export function EditorApp() {
         }
       }
 
+      const templatesToSave = entries.map((entry, idx) => {
+        const base = templatesForValidation[idx]!;
+        if (entry.originalId && entry.originalId !== base.id) {
+          return normalizeCelebrityTemplate({
+            ...base,
+            legacyIds: [...(base.legacyIds ?? []), entry.originalId],
+          });
+        }
+        return base;
+      });
+
       const saveRes = await saveCelebritiesToDisk({
-        templates: templatesForValidation,
+        templates: templatesToSave,
         renamePortraits,
         deletePortraitIds: Array.from(deleteIds),
       });

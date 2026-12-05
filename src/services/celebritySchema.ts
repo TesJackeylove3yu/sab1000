@@ -39,6 +39,7 @@ const TOP_LEVEL_ALLOWED_KEYS = new Set([
   'customGold',
   'portraitPath',
   'portraitVersion',
+  'legacyIds',
 ]);
 
 const STAT_ALLOWED_KEYS = new Set<string>(CORE_STAT_AXES.map((axis) => axis.key));
@@ -159,10 +160,31 @@ export function validateCelebrityTemplateStrict(
 
   if (item.portraitPath !== undefined && typeof item.portraitPath !== 'string') {
     push('portraitPath', 'portraitPath 必须为字符串');
+  } else if (typeof item.portraitPath === 'string' && item.portraitPath.trim().length > 0) {
+    const trimmedPath = item.portraitPath.trim();
+    if (/^(https?:|\/\/|data:|blob:)/i.test(trimmedPath)) {
+      push('portraitPath', '禁止填写外链或 data/blob 地址，请使用站内相对路径（如 assets/celebrities/xxx.webp）');
+    } else if (trimmedPath.startsWith('/')) {
+      push('portraitPath', '路径不能以 "/" 开头（GitHub Pages /sab1000/ 子路径会 404），请改为 assets/celebrities/...');
+    } else if (trimmedPath.includes('..') || !/^[a-z0-9._/-]+$/.test(trimmedPath)) {
+      push('portraitPath', '自定义 portraitPath 仅允许小写字母、数字、点、下划线、连字符和 "/"，禁止空格、中文或大写');
+    }
   }
 
   if (item.portraitVersion !== undefined && !isNonEmptyString(item.portraitVersion)) {
     push('portraitVersion', 'portraitVersion 若提供则不能为空字符串');
+  }
+
+  if (item.legacyIds !== undefined) {
+    if (!Array.isArray(item.legacyIds)) {
+      push('legacyIds', 'legacyIds 必须为字符串数组');
+    } else {
+      item.legacyIds.forEach((legacyId, lIdx) => {
+        if (typeof legacyId !== 'string' || !CELEBRITY_ID_PATTERN.test(legacyId)) {
+          push(`legacyIds[${lIdx}]`, 'legacyIds 条目仅允许小写字母、数字与连字符');
+        }
+      });
+    }
   }
 
   if (!isRecord(item.stats)) {
@@ -339,6 +361,18 @@ export function normalizeCelebrityTemplate(template: CelebrityTemplate): Celebri
       : {}),
     ...(template.portraitVersion?.trim()
       ? { portraitVersion: template.portraitVersion.trim() }
+      : {}),
+    ...(Array.isArray(template.legacyIds)
+      ? (() => {
+          const cleanLegacy = Array.from(
+            new Set(
+              template.legacyIds
+                .map((x) => (typeof x === 'string' ? x.trim() : ''))
+                .filter((x) => x.length > 0 && x !== template.id.trim()),
+            ),
+          );
+          return cleanLegacy.length > 0 ? { legacyIds: cleanLegacy } : {};
+        })()
       : {}),
   };
 

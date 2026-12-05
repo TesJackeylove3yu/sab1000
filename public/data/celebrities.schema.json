@@ -141,6 +141,13 @@
       "portraitVersion": {
         "type": "string",
         "minLength": 1
+      },
+      "legacyIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        }
       }
     }
   }

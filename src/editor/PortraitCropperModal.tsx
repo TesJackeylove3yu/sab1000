@@ -4,7 +4,9 @@ import { readImageFileFromNavigatorClipboard } from './clipboardImage';
 import {
   CropTransform,
   DEFAULT_PORTRAIT_FILTER,
+  estimateDataUrlBytes,
   exportCanvasAsWebpDataUrl,
+  MAX_PORTRAIT_TARGET_BYTES,
   PORTRAIT_EXPORT_HEIGHT,
   PORTRAIT_EXPORT_WIDTH,
   PortraitFilterMode,
@@ -75,7 +77,16 @@ export function PortraitCropperModal({
 
   const loadLocalImageFile = useCallback(
     (file: File) => {
-      if (!file.type.startsWith('image/')) {
+      const lowerName = file.name.toLowerCase();
+      const lowerType = file.type.toLowerCase();
+      if (
+        /^(image\/(heic|heif|tiff|bmp|x-ms-bmp))$/.test(lowerType) ||
+        /\.(heic|heif|tif|tiff|bmp)$/i.test(lowerName)
+      ) {
+        setLoadError('不支持 HEIC / TIFF / BMP 格式（iOS/移动端兼容性差），请先转为 PNG / JPG / WebP 或截图后按 Ctrl+V 粘贴');
+        return;
+      }
+      if (!lowerType.startsWith('image/')) {
         setLoadError('请选择图片文件（PNG / JPG / WebP 等）');
         return;
       }
@@ -126,7 +137,9 @@ export function PortraitCropperModal({
     }
     let cancelled = false;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (/^https?:\/\//i.test(sourceUrl)) {
+      img.crossOrigin = 'anonymous';
+    }
     img.onload = () => {
       if (cancelled) return;
       setLoadedImage(img);
@@ -230,9 +243,17 @@ export function PortraitCropperModal({
       PORTRAIT_EXPORT_WIDTH,
       PORTRAIT_EXPORT_HEIGHT,
     );
-    const dataUrl = exportCanvasAsWebpDataUrl(canvasRef.current, 0.9);
+    const dataUrl = exportCanvasAsWebpDataUrl(
+      canvasRef.current,
+      0.88,
+      MAX_PORTRAIT_TARGET_BYTES,
+    );
     if (!dataUrl.startsWith('data:image/webp;base64,')) {
       setLoadError('当前浏览器不支持导出 WebP 图片，请使用现代 Chromium / Firefox 浏览器');
+      return;
+    }
+    if (estimateDataUrlBytes(dataUrl) > 500 * 1024) {
+      setLoadError('导出图片体积仍超过 500KB，请放大裁剪区域或降低画面噪点后重试');
       return;
     }
     onConfirm(dataUrl);
@@ -255,7 +276,7 @@ export function PortraitCropperModal({
               人物立绘 3:4 裁切与风格滤镜 — <span className="font-songti-name">{cardName || '未命名'}</span>
             </h2>
             <p className="mt-0.5 text-xs text-zinc-400">
-              导出规格：600×800 WebP · 保存目标 <code className="text-sky-300">public/assets/celebrities/{cardId || '{id}'}.webp</code>
+              导出规格：600×800 WebP（自动压缩至 &lt;450KB）· 目标 <code className="text-sky-300">public/assets/celebrities/{cardId || '{id}'}.webp</code>
             </p>
           </div>
           <button

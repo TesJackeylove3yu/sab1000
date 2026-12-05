@@ -1064,7 +1064,7 @@ export function CelebrityForm({
 
               <div className="sm:col-span-2">
                 <label htmlFor="field-portraitPath" className="block text-[11px] font-medium text-zinc-400">
-                  自定义 portraitPath 覆盖（留空自动查找 <code>assets/celebrities/{'{id}'}.webp</code>，兼容 GitHub Pages 子路径）
+                  自定义 portraitPath 覆盖（留空自动使用 <code>assets/celebrities/{'{id}'}.webp</code>）
                 </label>
                 <input
                   id="field-portraitPath"
@@ -1076,6 +1076,9 @@ export function CelebrityForm({
                   placeholder={`默认留空（自动拼接 assets/celebrities/${template.id}.webp）`}
                   className="mt-1 w-full rounded-[7px] border border-white/12 bg-black/30 px-2.5 py-1.5 font-mono text-xs text-white focus:border-sky-400 focus:outline-none"
                 />
+                <p className="mt-1 text-[10px] text-zinc-500">
+                  仅允许站内小写相对路径，禁止外链（http://）、前导斜杠（/）、空格与中文；修改卡牌 ID 保存时会自动保留旧 ID 兼容老玩家存档。
+                </p>
                 <FieldError messages={issueMap.get('portraitPath')} />
               </div>
             </div>

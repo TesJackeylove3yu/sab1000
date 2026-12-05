@@ -1,4 +1,4 @@
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useSpring } from 'framer-motion';
 import { resolveCardPortraitUrl } from '../../services/celebrityLoader';
 import { HumanCard, RARITY_META, Rarity } from '../../types/card';
@@ -71,14 +71,12 @@ interface CelebrityPortraitBoxProps {
 
 function CelebrityPortraitBox({ card }: CelebrityPortraitBoxProps) {
   const [failedPath, setFailedPath] = useState<string | null>(null);
-  const [loadedPath, setLoadedPath] = useState<string | null>(null);
   const src = resolveCardPortraitUrl(card);
   const showImage = Boolean(src && failedPath !== src);
-  const isLoaded = Boolean(src && loadedPath === src);
 
   return (
     <div className="relative h-full w-full overflow-hidden">
-      {/* 彩色历史参考 SVG 肖像底图（若外部 .webp 未放入则直接展示，无空白占位框） */}
+      {/* 彩色历史参考 SVG 肖像底图（若外部 .webp 加载失败或未放入时兜底展示） */}
       <CelebrityPortrait card={card} />
 
       {showImage && src && (
@@ -86,12 +84,9 @@ function CelebrityPortraitBox({ card }: CelebrityPortraitBoxProps) {
           key={src}
           src={src}
           alt={card.name}
-          onLoad={() => setLoadedPath(src)}
+          decoding="async"
           onError={() => setFailedPath(src)}
-          className={`absolute inset-0 z-10 block h-full w-full object-cover transition-opacity duration-200 ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
-          }`}
-          loading="lazy"
+          className="absolute inset-0 z-10 block h-full w-full object-cover"
         />
       )}
     </div>
@@ -109,6 +104,21 @@ export function HumanCardView({
   const isDark = meta.isDark;
   const isS = card.rarity === 'S';
 
+  const [supportsFineHover, setSupportsFineHover] = useState(true);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return;
+    }
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setSupportsFineHover(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => setSupportsFineHover(event.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  const tiltActive = enableTilt && supportsFineHover;
+
   const rotateXRaw = useMotionValue(0);
   const rotateYRaw = useMotionValue(0);
   const sheenX = useMotionValue(50);
@@ -119,7 +129,7 @@ export function HumanCardView({
   const holoSpotlight = useMotionTemplate`radial-gradient(circle at ${sheenX}% ${sheenY}%, rgba(255,255,255,0.56) 0%, rgba(56,189,248,0.24) 26%, rgba(244,114,182,0.18) 46%, rgba(250,204,21,0.12) 62%, transparent 76%)`;
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    if (!enableTilt) return;
+    if (!tiltActive) return;
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     const px = (e.clientX - rect.left) / rect.width;
@@ -131,6 +141,7 @@ export function HumanCardView({
   };
 
   const handleMouseLeave = () => {
+    if (!tiltActive) return;
     rotateXRaw.set(0);
     rotateYRaw.set(0);
     sheenX.set(50);
@@ -153,11 +164,11 @@ export function HumanCardView({
   return (
     <motion.div
       style={
-        enableTilt
+        tiltActive
           ? { rotateX, rotateY, transformPerspective: 900 }
           : undefined
       }
-      whileHover={enableTilt ? { y: -4 } : undefined}
+      whileHover={tiltActive ? { y: -4 } : undefined}
       transition={{ duration: 0.2 }}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
@@ -278,7 +289,7 @@ export function HumanCardView({
                     {/* 画像与天赋/六维图主对齐区（统一 gutter = 3.2cqw） */}
                     <div className="flex items-stretch gap-[3.2cqw]">
                       <div
-                        className={`aspect-[3/4] min-w-0 flex-1 overflow-hidden border ${inkBorder} ${
+                        className={`relative isolate aspect-[3/4] min-w-0 flex-1 overflow-hidden border ${inkBorder} ${
                           isDark ? 'bg-[#111116]' : 'bg-[#e7e7e5]'
                         }`}
                         data-testid="card-portrait-box"

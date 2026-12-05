@@ -53,6 +53,7 @@ export interface CelebrityTemplate {
   customGold?: number;        // 可自定义 G，缺省走默认值
   portraitPath?: string;      // 可选覆盖路径，默认自动查找 /assets/celebrities/{id}.webp
   portraitVersion?: string;   // 可选立绘内容版本戳，用于跨设备自动突破浏览器/CDN缓存
+  legacyIds?: string[];       // 曾用旧 ID 列表（改名后用于兼容迁移手机/PC本地旧存档）
 }
 
 export interface HumanCard {

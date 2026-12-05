@@ -6,10 +6,13 @@ import { EditorApp } from '../editor/EditorApp';
 import {
   applyPortraitFilterToPixels,
   computePortraitDrawRect,
+  estimateDataUrlBytes,
+  exportCanvasAsWebpDataUrl,
 } from '../editor/portraitFilters';
 import { resetMemoryFallbackStorage } from '../services/authService';
 import {
   resolveCardPortraitUrl,
+  resolvePublicUrl,
   syncCardsWithCelebrityLibrary,
   templateToHumanCard,
 } from '../services/celebrityLoader';
@@ -23,6 +26,7 @@ import {
   normalizeCelebrityTemplate,
   slugifyCelebrityId,
   validateCelebrityLibrary,
+  validateCelebrityTemplateStrict,
 } from '../services/celebritySchema';
 import { useGameStore } from '../store/useGameStore';
 import { CelebrityTemplate } from '../types/card';
@@ -683,6 +687,8 @@ describe('inventory card sync & portrait cache-busting', () => {
     const imgEl = container.querySelector('img');
     expect(imgEl).toBeInTheDocument();
     expect(imgEl?.getAttribute('src')).toContain('v=deadbeef');
+    expect(imgEl).not.toHaveAttribute('loading', 'lazy');
+    expect(imgEl?.className).not.toContain('opacity-0');
 
     // 3. 验证无变更时 syncCardsWithCelebrityLibrary 不产生脏变更
     const noChange = syncCardsWithCelebrityLibrary(afterSync, [updatedNewton, baseLib[1]!]);
@@ -701,5 +707,77 @@ describe('inventory card sync & portrait cache-busting', () => {
     expect(hydratedNewton?.name).toBe('牛顿·新版');
     expect(hydratedNewton?.portraitVersion).toBe('deadbeef');
     expect(hydratedNewton?.serialNumber).toBe('000000000007');
+  });
+
+  it('migrates renamed legacy celebrity IDs (faker -> t1-faker, legacyIds, name fallback), validates portraitPath, handles /sab1000 path, and caps exported WebP size', () => {
+    const baseLib = createSampleLibrary();
+    const t1FakerTpl: CelebrityTemplate = {
+      ...baseLib[0]!,
+      id: 't1-faker',
+      name: '李相赫',
+      portraitVersion: '17f2da3e',
+    };
+    const customRenamedTpl: CelebrityTemplate = {
+      ...baseLib[1]!,
+      id: 'new-custom-id',
+      name: '改名测试卡',
+      legacyIds: ['old-custom-id'],
+      portraitVersion: 'cafe1234',
+    };
+
+    const oldFakerCard = templateToHumanCard(
+      { ...t1FakerTpl, id: 'faker', portraitVersion: undefined },
+      '000000000099',
+      'owned-old-faker',
+    );
+    const oldCustomCard = templateToHumanCard(
+      { ...customRenamedTpl, id: 'old-custom-id', legacyIds: undefined, portraitVersion: undefined },
+      '000000000100',
+      'owned-old-custom',
+    );
+
+    const migrated = syncCardsWithCelebrityLibrary([oldFakerCard, oldCustomCard], [t1FakerTpl, customRenamedTpl]);
+    expect(migrated.changed).toBe(true);
+    expect(migrated.cards[0]!.templateId).toBe('t1-faker');
+    expect(migrated.cards[0]!.portraitPath).toBe('assets/celebrities/t1-faker.webp');
+    expect(migrated.cards[0]!.portraitVersion).toBe('17f2da3e');
+    expect(migrated.cards[0]!.serialNumber).toBe('000000000099');
+    expect(migrated.cards[1]!.templateId).toBe('new-custom-id');
+    expect(migrated.cards[1]!.portraitPath).toBe('assets/celebrities/new-custom-id.webp');
+    expect(migrated.cards[1]!.portraitVersion).toBe('cafe1234');
+
+    // 无末尾斜杠的 GitHub Pages 子路径 /sab1000 也能正确解析到 /sab1000/assets/celebrities/...
+    const origUrl = window.location.href;
+    try {
+      window.history.replaceState({}, '', '/sab1000');
+      expect(resolvePublicUrl('assets/celebrities/t1-faker.webp', './')).toBe(
+        `${window.location.origin}/sab1000/assets/celebrities/t1-faker.webp`,
+      );
+    } finally {
+      window.history.replaceState({}, '', origUrl);
+    }
+
+    // portraitPath 安全校验：禁止外链、前导 /、空格/中文
+    const badExternal = validateCelebrityTemplateStrict({
+      ...baseLib[0]!,
+      portraitPath: 'https://example.com/a.webp',
+    });
+    expect(badExternal.some((i) => i.field === 'portraitPath')).toBe(true);
+
+    const badRootSlash = validateCelebrityTemplateStrict({
+      ...baseLib[0]!,
+      portraitPath: '/assets/celebrities/isaac-newton.webp',
+    });
+    expect(badRootSlash.some((i) => i.field === 'portraitPath')).toBe(true);
+
+    // WebP 自适应降质压缩：超限时自动降低 quality 直至满足 maxBytes
+    const bigB64 = Buffer.alloc(600, 1).toString('base64');
+    const smallB64 = Buffer.alloc(100, 2).toString('base64');
+    const mockCanvas = {
+      toDataURL: (_type: string, q?: number) =>
+        `data:image/webp;base64,${(q ?? 0.9) > 0.7 ? bigB64 : smallB64}`,
+    } as unknown as HTMLCanvasElement;
+    const compressed = exportCanvasAsWebpDataUrl(mockCanvas, 0.88, 250);
+    expect(estimateDataUrlBytes(compressed)).toBeLessThanOrEqual(250);
   });
 });
