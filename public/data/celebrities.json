@@ -494,7 +494,7 @@
     "portraitVersion": "7c9f6ee4"
   },
   {
-    "id": "chang-kaishen",
+    "id": "jiang-jieshi",
     "rarity": "F",
     "name": "蒋介石",
     "originalName": "Chiang Kai-shek",
@@ -535,10 +535,10 @@
     "portraitVersion": "0a4bad3a"
   },
   {
-    "id": "faker",
+    "id": "t1-faker",
     "rarity": "S",
     "name": "李相赫",
-    "originalName": "Lee (Faker) Sang-hyeok",
+    "originalName": "Lee Sang-hyeok (Faker)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -640,7 +640,7 @@
     "id": "blg-bin",
     "rarity": "S",
     "name": "陈泽彬",
-    "originalName": "Chen Zebin",
+    "originalName": "Chen Zebin (Bin)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国",
@@ -776,7 +776,7 @@
     "id": "blg-knight",
     "rarity": "S",
     "name": "卓定",
-    "originalName": "Knight",
+    "originalName": "Zhuo Ding (Knight)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国",
@@ -858,10 +858,10 @@
     "portraitVersion": "05a56152"
   },
   {
-    "id": "zmjjkk",
+    "id": "edg-zmjjkk",
     "rarity": "S",
     "name": "郑永康",
-    "originalName": "Zheng (zmjjkk) Yongkang",
+    "originalName": "Zheng Yongkang (Zmjjkk)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国",
@@ -939,7 +939,7 @@
     "portraitVersion": "daea77bc"
   },
   {
-    "id": "hui-jiayin",
+    "id": "xu-jiayin",
     "rarity": "F",
     "name": "许家印",
     "originalName": "Hui Ka Yan",
@@ -1917,10 +1917,10 @@
     "portraitVersion": "efdb3cfb"
   },
   {
-    "id": "gumayusi",
+    "id": "t1-gumayusi",
     "rarity": "S",
     "name": "李珉炯",
-    "originalName": "Lee (Gumayusi) Min-hyung",
+    "originalName": "Lee Min-hyung (Gumayusi)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -1966,10 +1966,10 @@
     "portraitVersion": "0acf9710"
   },
   {
-    "id": "keria",
+    "id": "t1-keria",
     "rarity": "S",
     "name": "柳岷析",
-    "originalName": "Ryu (Keria) Min-seok",
+    "originalName": "Ryu Min-seok (Keria)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -2007,10 +2007,10 @@
     "portraitVersion": "6bb90041"
   },
   {
-    "id": "park-jae-hyuk",
+    "id": "gen-ruler",
     "rarity": "S",
     "name": "朴载赫",
-    "originalName": "박재혁 (Ruler)",
+    "originalName": "Park Jae-hyuk (Ruler)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -2048,10 +2048,10 @@
     "portraitVersion": "848f27fd"
   },
   {
-    "id": "canyon",
+    "id": "gen-canyon",
     "rarity": "F",
     "name": "金建敷",
-    "originalName": "김건부 (Canyon)",
+    "originalName": "Kim Geon-bu (Canyon)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -2088,10 +2088,10 @@
     "portraitVersion": "5556e73d"
   },
   {
-    "id": "oner-mun-hyeon-jun",
+    "id": "t1-oner",
     "rarity": "S",
     "name": "文炫竣",
-    "originalName": "Mun (Oner) Hyeon-jun",
+    "originalName": "Mun Hyeon-jun (Oner)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -2133,10 +2133,10 @@
     "portraitVersion": "dc452be6"
   },
   {
-    "id": "zeus",
+    "id": "t1-zeus",
     "rarity": "S",
     "name": "崔祐齐",
-    "originalName": "Choi (Zeus) Woo-je",
+    "originalName": "Choi Woo-je (Zeus)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -2178,10 +2178,10 @@
     "portraitVersion": "5780d4a9"
   },
   {
-    "id": "new-fool-1",
+    "id": "gen-chovy-special",
     "rarity": "F",
     "name": "「超薇」郑志勋",
-    "originalName": "정지훈 (Chovy)",
+    "originalName": "Jeong Ji-hoon (Chovy)",
     "gender": "联赛男/世界赛女",
     "era": "当代",
     "civilization": "韩国",
@@ -2218,10 +2218,10 @@
     "portraitVersion": "43e0c627"
   },
   {
-    "id": "zeus-copy",
+    "id": "t1-zeus-special",
     "rarity": "F",
     "name": "「宙活」崔祐齐",
-    "originalName": "Choi (Zeus) Woo-je",
+    "originalName": "Choi Woo-je (Zeus)",
     "gender": "女",
     "era": "当代",
     "civilization": "韩国",
@@ -2253,10 +2253,10 @@
     "portraitVersion": "560ee3d6"
   },
   {
-    "id": "viper",
+    "id": "blg-viper",
     "rarity": "S",
     "name": "朴到贤",
-    "originalName": "박도현 (Viper)",
+    "originalName": "Park Do-hyeon (Viper)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -2306,10 +2306,10 @@
     "portraitVersion": "371490b6"
   },
   {
-    "id": "xiaohu",
+    "id": "rng-xiaohu",
     "rarity": "F",
     "name": "李元昊",
-    "originalName": "Li (Xiaohu) Yuanhao",
+    "originalName": "Li Yuanhao (Xiaohu)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国成都",
@@ -2346,10 +2346,10 @@
     "portraitVersion": "1066550e"
   },
   {
-    "id": "deft",
+    "id": "drx-deft",
     "rarity": "S",
     "name": "金赫奎",
-    "originalName": "Kim (Deft) Hyeok-gyu",
+    "originalName": "Kim Hyeok-gyu (Deft)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
@@ -2390,7 +2390,7 @@
     "id": "showmaker-qu",
     "rarity": "F",
     "name": "「秀妹」许秀",
-    "originalName": "허수 (Showmaker)",
+    "originalName": "Su Heo (Showmaker)",
     "gender": "女",
     "era": "当代",
     "civilization": "韩国",
@@ -2427,10 +2427,10 @@
     "portraitVersion": "54ebbae0"
   },
   {
-    "id": "369-bai-jiahao",
+    "id": "tes-369",
     "rarity": "S",
     "name": "白家浩",
-    "originalName": "Bai (369) Jiahao",
+    "originalName": "Bai Jiahao (369)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国河南",
@@ -2464,10 +2464,10 @@
     "portraitVersion": "e1c84ab2"
   },
   {
-    "id": "369-copy",
+    "id": "tes-369-special",
     "rarity": "F",
     "name": "「九妹」白家浩",
-    "originalName": "Bai (369) Jiahao",
+    "originalName": "Bai Jiahao (369)",
     "gender": "女",
     "era": "当代",
     "civilization": "中国",
@@ -2499,10 +2499,10 @@
     "portraitVersion": "90fb5342"
   },
   {
-    "id": "uzi-jian-zihao",
+    "id": "rng-uzi",
     "rarity": "S",
     "name": "简自豪",
-    "originalName": "Jian (Uzi) Zihao",
+    "originalName": "Jian Zihao (Uzi)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国",
@@ -2548,10 +2548,10 @@
     "portraitVersion": "03b49051"
   },
   {
-    "id": "jackeylove",
+    "id": "tes-jackeylove",
     "rarity": "S",
     "name": "喻文波",
-    "originalName": "Jackeylove",
+    "originalName": "Yu Wenbo (Jackeylove)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国/越南",
@@ -2593,10 +2593,10 @@
     "portraitVersion": "e95522f3"
   },
   {
-    "id": "elk",
+    "id": "blg-elk",
     "rarity": "F",
     "name": "赵嘉豪",
-    "originalName": "Zhao (Elk) Jiahao",
+    "originalName": "Zhao Jiahao (Elk)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国",
@@ -2632,10 +2632,10 @@
     "portraitVersion": "7d269b87"
   },
   {
-    "id": "theshy",
+    "id": "ig-theshy",
     "rarity": "F",
     "name": "姜承禄",
-    "originalName": "강승록 (Theshy)",
+    "originalName": "Kang Seung-lok (Theshy)",
     "gender": "男",
     "era": "当代",
     "civilization": "韩国",
