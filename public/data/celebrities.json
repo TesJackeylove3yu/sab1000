@@ -2714,5 +2714,42 @@
     "customXp": 300,
     "customGold": 0,
     "portraitVersion": "ff0362b2"
+  },
+  {
+    "id": "yu-jimin",
+    "rarity": "S",
+    "name": "柳智敏",
+    "originalName": "Yu Ji-min (Karina)",
+    "gender": "女",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "艺人",
+    "shortBio": "南韩顶流女团aespa队长，凭借极具统治力的舞台表现力与AI般的美貌风靡全球",
+    "domainName": "K-Pop",
+    "domainRank": 1,
+    "birthDate": "2000年4月",
+    "deathDate": null,
+    "ageDisplay": "24岁",
+    "stats": {
+      "physique": 73,
+      "intellect": 56,
+      "appearance": 109,
+      "wealth": 90,
+      "fame": 69,
+      "luck": 88
+    },
+    "talents": [
+      {
+        "name": "全能ACE",
+        "grade": "S"
+      },
+      {
+        "name": "舞台统御力",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "0fa5ae25"
   }
 ]
