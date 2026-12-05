@@ -3958,5 +3958,50 @@
     "customXp": 300,
     "customGold": 0,
     "portraitVersion": "e84c63ef"
+  },
+  {
+    "id": "michael-townley",
+    "rarity": "S",
+    "name": "麦克迪圣塔",
+    "originalName": "Michael Townley",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "美国",
+    "occupation": "江洋大盗",
+    "shortBio": "你每天都会忘记上千件事，为何不把这件事也忘了",
+    "domainName": "GTA",
+    "domainRank": 1,
+    "birthDate": "1965年7月",
+    "deathDate": null,
+    "ageDisplay": "45岁",
+    "stats": {
+      "physique": 58,
+      "intellect": 82,
+      "appearance": 62,
+      "wealth": 79,
+      "fame": 77,
+      "luck": 74
+    },
+    "talents": [
+      {
+        "name": "戴维",
+        "grade": "S"
+      },
+      {
+        "name": "子弹时间",
+        "grade": "A"
+      },
+      {
+        "name": "克制网球教练",
+        "grade": "B"
+      },
+      {
+        "name": "假死",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500,
+    "portraitVersion": "9ecde6c6"
   }
 ]
