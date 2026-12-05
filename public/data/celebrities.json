@@ -840,16 +840,20 @@
     },
     "talents": [
       {
-        "name": "盲目自信",
+        "name": "混烟跑打提前抢",
         "grade": "F"
       },
       {
-        "name": "反向指标",
+        "name": "一脚踢死郑永康",
         "grade": "F"
       },
       {
-        "name": "勉强求生",
+        "name": "广西步",
         "grade": "D"
+      },
+      {
+        "name": "滚回山中去",
+        "grade": "F"
       }
     ],
     "totalScore": 15,
@@ -882,15 +886,19 @@
     },
     "talents": [
       {
-        "name": "新天赋",
+        "name": "嚼嚼嚼",
         "grade": "S"
       },
       {
-        "name": "新天赋",
+        "name": "受不了嘞",
         "grade": "S"
       },
       {
-        "name": "新天赋",
+        "name": "降维打击",
+        "grade": "S"
+      },
+      {
+        "name": "我从山中来",
         "grade": "S"
       }
     ],
@@ -2751,5 +2759,1204 @@
     "totalScore": 96,
     "customXp": 500,
     "portraitVersion": "0fa5ae25"
+  },
+  {
+    "id": "zywoo",
+    "rarity": "S",
+    "name": "马蒂厄·埃尔博",
+    "originalName": "Mathieu Herbaut (Zywoo)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "法国",
+    "occupation": "职业选手",
+    "shortBio": "CS系列历史最佳选手，四度荣膺HLTV年度最佳及三座Major MVP的天选之子",
+    "domainName": "反恐精英",
+    "domainRank": 1,
+    "birthDate": "2000年11月",
+    "deathDate": null,
+    "ageDisplay": "25岁",
+    "stats": {
+      "physique": 92,
+      "intellect": 99,
+      "appearance": 37,
+      "wealth": 75,
+      "fame": 98,
+      "luck": 85
+    },
+    "talents": [
+      {
+        "name": "天选之子",
+        "grade": "S"
+      },
+      {
+        "name": "残局大师",
+        "grade": "S"
+      },
+      {
+        "name": "沙场统御",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 99,
+    "customXp": 500,
+    "portraitVersion": "3306f204"
+  },
+  {
+    "id": "donk",
+    "rarity": "S",
+    "name": "丹尼尔·克雷什科维茨",
+    "originalName": "Данил Крышковец (Donk)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "俄罗斯",
+    "occupation": "职业选手",
+    "shortBio": "CS2天才少年与顶级步枪手，以恐怖的突破能力和枪法统治赛场，斩获多项MVP与Major冠军",
+    "domainName": "反恐精英",
+    "domainRank": 2,
+    "birthDate": "2007年1月25日",
+    "deathDate": null,
+    "ageDisplay": "19岁",
+    "stats": {
+      "physique": 98,
+      "intellect": 95,
+      "appearance": 75,
+      "wealth": 85,
+      "fame": 95,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "绝对枪感",
+        "grade": "S"
+      },
+      {
+        "name": "突破先锋",
+        "grade": "S"
+      },
+      {
+        "name": "战术雷达",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 97,
+    "customXp": 500,
+    "portraitVersion": "8d9fc49b"
+  },
+  {
+    "id": "csgo-s1mple",
+    "rarity": "S",
+    "name": "亚历山大·科斯特列夫",
+    "originalName": "Oleksandr Kostyliev (s1mple)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "乌克兰",
+    "occupation": "职业选手",
+    "shortBio": "CS:GO历史上最具统治力的选手之一，以不可思议的个人能力和无数个人荣誉被誉为GOAT",
+    "domainName": "反恐精英",
+    "domainRank": 3,
+    "birthDate": "1997年10月",
+    "deathDate": null,
+    "ageDisplay": "24岁",
+    "stats": {
+      "physique": 85,
+      "intellect": 93,
+      "appearance": 51,
+      "wealth": 70,
+      "fame": 99,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "神级狙击",
+        "grade": "S"
+      },
+      {
+        "name": "残局大师",
+        "grade": "S"
+      },
+      {
+        "name": "战术意识",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "76c35483"
+  },
+  {
+    "id": "lewis-hamilton",
+    "rarity": "S",
+    "name": "刘易斯·汉密尔顿",
+    "originalName": "Lewis Hamilton",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "英国",
+    "occupation": "F1车手",
+    "shortBio": "F1史上首位黑人车手，七冠王得主，保持着最多分站冠军、杆位和生涯积分等传奇纪录",
+    "domainName": "赛车",
+    "domainRank": 1,
+    "birthDate": "1985年1月",
+    "deathDate": null,
+    "ageDisplay": "35岁",
+    "stats": {
+      "physique": 92,
+      "intellect": 90,
+      "appearance": 80,
+      "wealth": 95,
+      "fame": 99,
+      "luck": 82
+    },
+    "talents": [
+      {
+        "name": "七冠传奇",
+        "grade": "S"
+      },
+      {
+        "name": "极速掌控",
+        "grade": "S"
+      },
+      {
+        "name": "雨战之神",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "36effdaf"
+  },
+  {
+    "id": "max-verstappen",
+    "rarity": "S",
+    "name": "马克斯·维斯塔潘",
+    "originalName": "Max Verstappen",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "荷兰",
+    "occupation": "F1车手",
+    "shortBio": "嘟嘟嘟嘟",
+    "domainName": "赛车",
+    "domainRank": 2,
+    "birthDate": "1997年9月",
+    "deathDate": null,
+    "ageDisplay": "26岁",
+    "stats": {
+      "physique": 116,
+      "intellect": 92,
+      "appearance": 30,
+      "wealth": 90,
+      "fame": 99,
+      "luck": 88
+    },
+    "talents": [
+      {
+        "name": "极致雨战",
+        "grade": "S"
+      },
+      {
+        "name": "稳定控场",
+        "grade": "S"
+      },
+      {
+        "name": "极速嗅觉",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 99,
+    "customXp": 500,
+    "portraitVersion": "c6c6d92e"
+  },
+  {
+    "id": "andrea-kimi-antonelli",
+    "rarity": "S",
+    "name": "勒克莱尔",
+    "originalName": "Andrea Kimi Antonelli",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "意大利",
+    "occupation": "F1车手",
+    "shortBio": "意大利天才车手，梅赛德斯车队主力，打破最年轻F1世界冠军纪录的历史创造者",
+    "domainName": "赛车",
+    "domainRank": 3,
+    "birthDate": "2006年8月",
+    "deathDate": null,
+    "ageDisplay": "20岁",
+    "stats": {
+      "physique": 95,
+      "intellect": 90,
+      "appearance": 85,
+      "wealth": 90,
+      "fame": 95,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "极速反应",
+        "grade": "S"
+      },
+      {
+        "name": "天才少年",
+        "grade": "S"
+      },
+      {
+        "name": "梅奔核心",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "38aea774"
+  },
+  {
+    "id": "charles-leclerc",
+    "rarity": "S",
+    "name": "查尔斯·勒克莱尔",
+    "originalName": "Charles Leclerc",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "摩纳哥",
+    "occupation": "F1车手",
+    "shortBio": "摩纳哥天才车手，法拉利阵中的红色骑士，以极致单圈速度与顽强斗志闻名于世",
+    "domainName": "赛车",
+    "domainRank": 4,
+    "birthDate": "1997年10月",
+    "deathDate": null,
+    "ageDisplay": "27岁",
+    "stats": {
+      "physique": 94,
+      "intellect": 94,
+      "appearance": 84,
+      "wealth": 84,
+      "fame": 94,
+      "luck": 64
+    },
+    "talents": [
+      {
+        "name": "绝对单圈",
+        "grade": "S"
+      },
+      {
+        "name": "法拉利之魂",
+        "grade": "A"
+      },
+      {
+        "name": "雨战特化",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 94,
+    "customXp": 500,
+    "portraitVersion": "2f12a100"
+  },
+  {
+    "id": "lin-biao",
+    "rarity": "S",
+    "name": "林彪",
+    "originalName": "Lin Biao",
+    "gender": "男",
+    "era": "现代",
+    "civilization": "中国",
+    "occupation": "军事家",
+    "shortBio": "中国人民解放军元帅，杰出的军事家，指挥辽沈、平津两大战役，缔造赫赫战功",
+    "domainName": "军事",
+    "domainRank": 3,
+    "birthDate": "1907年12月",
+    "deathDate": "1971年9月",
+    "ageDisplay": "42岁",
+    "remainingLifespan": "剩余22年",
+    "stats": {
+      "physique": 85,
+      "intellect": 98,
+      "appearance": 75,
+      "wealth": 80,
+      "fame": 98,
+      "luck": 75
+    },
+    "talents": [
+      {
+        "name": "战术鬼才",
+        "grade": "S"
+      },
+      {
+        "name": "林彪兵法",
+        "grade": "S"
+      },
+      {
+        "name": "威震东北",
+        "grade": "A"
+      },
+      {
+        "name": "激情在燃烧",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "e90bb98a"
+  },
+  {
+    "id": "new-hero-1",
+    "rarity": "S",
+    "name": "李晶",
+    "originalName": "Li Jing",
+    "gender": "妈妈",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "道法老师",
+    "shortBio": "少萝皇",
+    "domainName": "妈妈",
+    "domainRank": 11,
+    "birthDate": "2000年11月",
+    "deathDate": null,
+    "ageDisplay": "8岁",
+    "stats": {
+      "physique": 5,
+      "intellect": 91,
+      "appearance": 100,
+      "wealth": 51,
+      "fame": 100,
+      "luck": 100
+    },
+    "talents": [
+      {
+        "name": "人民教师",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500,
+    "portraitVersion": "e1923faa"
+  },
+  {
+    "id": "kittyxkum",
+    "rarity": "S",
+    "name": "绯红小猫",
+    "originalName": "kittyxkum",
+    "gender": "女",
+    "era": "当代",
+    "civilization": "美国",
+    "occupation": "网黄",
+    "shortBio": "绯红小猫怀孕是吴俊熙干的",
+    "domainName": "福利姬",
+    "domainRank": 67,
+    "birthDate": "2000年12月",
+    "deathDate": null,
+    "ageDisplay": "45岁",
+    "stats": {
+      "physique": 31,
+      "intellect": 49,
+      "appearance": 83,
+      "wealth": 45,
+      "fame": 73,
+      "luck": 46
+    },
+    "talents": [
+      {
+        "name": "怀孕",
+        "grade": "S"
+      },
+      {
+        "name": "假吧唧",
+        "grade": "A"
+      },
+      {
+        "name": "婴儿油",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 91,
+    "customXp": 500,
+    "portraitVersion": "18b48f85"
+  },
+  {
+    "id": "shaoyu",
+    "rarity": "F",
+    "name": "杨志平",
+    "originalName": "Yang Zhiping",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "主播",
+    "shortBio": "少羽牛逼",
+    "birthDate": "2002年05月",
+    "deathDate": null,
+    "ageDisplay": "80岁",
+    "stats": {
+      "physique": 18,
+      "intellect": 12,
+      "appearance": 65,
+      "wealth": 41,
+      "fame": 60,
+      "luck": 41
+    },
+    "talents": [
+      {
+        "name": "筷子",
+        "grade": "F"
+      },
+      {
+        "name": "水泥",
+        "grade": "F"
+      },
+      {
+        "name": "困困",
+        "grade": "F"
+      },
+      {
+        "name": "租的",
+        "grade": "F"
+      },
+      {
+        "name": "新天赋",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 1,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "459a9653"
+  },
+  {
+    "id": "tengyuan-tuohai",
+    "rarity": "S",
+    "name": "藤原拓海",
+    "originalName": "ふじわらたくみ",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "日本",
+    "occupation": "学生",
+    "shortBio": "昨晚我输给一辆AE86，他用惯性漂移过弯，他的车很快，我只看到他有个豆腐店的招牌",
+    "domainName": "头文字D",
+    "domainRank": 86,
+    "birthDate": "1987年8月",
+    "deathDate": null,
+    "ageDisplay": "17岁",
+    "stats": {
+      "physique": 79,
+      "intellect": 77,
+      "appearance": 86,
+      "wealth": 63,
+      "fame": 78,
+      "luck": 82
+    },
+    "talents": [
+      {
+        "name": "排水渠过弯",
+        "grade": "S"
+      },
+      {
+        "name": "关灯杀",
+        "grade": "A"
+      },
+      {
+        "name": "惯性漂移",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500,
+    "portraitVersion": "14ef5ff6"
+  },
+  {
+    "id": "ruben-amorim",
+    "rarity": "S",
+    "name": "鲁本・阿莫林",
+    "originalName": "Ruben Filipe Marques Amorim",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "葡萄牙",
+    "occupation": "足球教练",
+    "shortBio": "等下一个天亮",
+    "domainName": "足球教练",
+    "domainRank": 78,
+    "birthDate": "1985年1月",
+    "deathDate": null,
+    "ageDisplay": "45岁",
+    "stats": {
+      "physique": 74,
+      "intellect": 84,
+      "appearance": 81,
+      "wealth": 73,
+      "fame": 79,
+      "luck": 65
+    },
+    "talents": [
+      {
+        "name": "雨中战术",
+        "grade": "S"
+      },
+      {
+        "name": "抓内鬼",
+        "grade": "A"
+      },
+      {
+        "name": "护林员",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 85,
+    "customXp": 500,
+    "portraitVersion": "e3434699"
+  },
+  {
+    "id": "wang-hongwen",
+    "rarity": "S",
+    "name": "王洪文",
+    "originalName": "Wang Hongwen",
+    "gender": "男",
+    "era": "现代",
+    "civilization": "中国",
+    "occupation": "造反派",
+    "shortBio": "我是来开会的！你们要干什么？",
+    "domainName": "四人帮",
+    "domainRank": 4,
+    "birthDate": "1935年12月",
+    "deathDate": "1992年8月",
+    "ageDisplay": "45岁",
+    "remainingLifespan": "剩余35年",
+    "stats": {
+      "physique": 64,
+      "intellect": 67,
+      "appearance": 86,
+      "wealth": 9,
+      "fame": 89,
+      "luck": 66
+    },
+    "talents": [
+      {
+        "name": "挣扎",
+        "grade": "S"
+      },
+      {
+        "name": "革命者",
+        "grade": "A"
+      },
+      {
+        "name": "大吼一声扑向",
+        "grade": "B"
+      },
+      {
+        "name": "怀仁堂地缚灵",
+        "grade": "S"
+      },
+      {
+        "name": "保卫科干事",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 79,
+    "customXp": 500,
+    "portraitVersion": "191a973c"
+  },
+  {
+    "id": "tenghage",
+    "rarity": "F",
+    "name": "滕哈格",
+    "originalName": "Erik ten Hag",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "荷兰",
+    "occupation": "足球教练",
+    "shortBio": "千古奇冤滕哈格",
+    "birthDate": "1970年2月",
+    "deathDate": null,
+    "ageDisplay": "1岁",
+    "stats": {
+      "physique": 71,
+      "intellect": 70,
+      "appearance": 83,
+      "wealth": 81,
+      "fame": 78,
+      "luck": 75
+    },
+    "talents": [
+      {
+        "name": "藤甲军",
+        "grade": "F"
+      },
+      {
+        "name": "七喜",
+        "grade": "F"
+      },
+      {
+        "name": "滕哈格时代",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 7,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "b155054d"
+  },
+  {
+    "id": "dongganghong",
+    "rarity": "S",
+    "name": "刘江鹏",
+    "originalName": "Dunfanghun",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "酒店经理",
+    "shortBio": "FAKER VS BIN",
+    "domainName": "蹲方魂",
+    "domainRank": 1,
+    "birthDate": "1990年12月",
+    "deathDate": null,
+    "ageDisplay": "22岁",
+    "stats": {
+      "physique": 80,
+      "intellect": 55,
+      "appearance": 100,
+      "wealth": 45,
+      "fame": 79,
+      "luck": 61
+    },
+    "talents": [
+      {
+        "name": "你们知道吗",
+        "grade": "S"
+      },
+      {
+        "name": "就在将将",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500,
+    "portraitVersion": "2b095182"
+  },
+  {
+    "id": "gazi",
+    "rarity": "F",
+    "name": "谢孟伟",
+    "originalName": "Gazi",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "演员",
+    "shortBio": "喝过百事可乐吗你个傻屌，滚出去",
+    "birthDate": "1989年3月",
+    "deathDate": null,
+    "ageDisplay": "35岁",
+    "stats": {
+      "physique": 82,
+      "intellect": 35,
+      "appearance": 23,
+      "wealth": 59,
+      "fame": 74,
+      "luck": 31
+    },
+    "talents": [
+      {
+        "name": "百事可乐",
+        "grade": "F"
+      },
+      {
+        "name": "每日酸奶",
+        "grade": "F"
+      },
+      {
+        "name": "我chovy",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 25,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "bb4d3ca5"
+  },
+  {
+    "id": "benito-mussolini",
+    "rarity": "F",
+    "name": "贝尼托·墨索里尼",
+    "originalName": "Benito Amilcare Andrea Mussolini",
+    "gender": "萨拉米香肠",
+    "era": "近代",
+    "civilization": "意大利",
+    "occupation": "政治家/独裁者",
+    "shortBio": "普通话最好的河北人",
+    "birthDate": "1900年1月",
+    "deathDate": "1945年4月",
+    "ageDisplay": "2岁",
+    "remainingLifespan": "剩余43年",
+    "stats": {
+      "physique": 66,
+      "intellect": 40,
+      "appearance": 63,
+      "wealth": 95,
+      "fame": 83,
+      "luck": 94
+    },
+    "talents": [
+      {
+        "name": "嘴炮",
+        "grade": "F"
+      },
+      {
+        "name": "收大英金",
+        "grade": "F"
+      },
+      {
+        "name": "背叛者",
+        "grade": "F"
+      },
+      {
+        "name": "DUCE",
+        "grade": "F"
+      },
+      {
+        "name": "独裁",
+        "grade": "F"
+      },
+      {
+        "name": "自恋",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 69,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "9321fb65"
+  },
+  {
+    "id": "edg-smoogy",
+    "rarity": "S",
+    "name": "张钊",
+    "originalName": "Zhang Zhao (Smoogy)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业选手",
+    "shortBio": "其实雨也没多大，是风在拼命刮",
+    "domainName": "瓦罗兰特",
+    "domainRank": 28,
+    "birthDate": "2002年6月",
+    "deathDate": null,
+    "ageDisplay": "14岁",
+    "stats": {
+      "physique": 75,
+      "intellect": 72,
+      "appearance": 88,
+      "wealth": 73,
+      "fame": 60,
+      "luck": 70
+    },
+    "talents": [
+      {
+        "name": "蓝紫金天玄刀",
+        "grade": "S"
+      },
+      {
+        "name": "我的名字叫",
+        "grade": "A"
+      },
+      {
+        "name": "张钊",
+        "grade": "A"
+      },
+      {
+        "name": "国一步英雄勺",
+        "grade": "S"
+      },
+      {
+        "name": "运死两个就",
+        "grade": "A"
+      },
+      {
+        "name": "上朝",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 85,
+    "customXp": 500,
+    "portraitVersion": "554b2370"
+  },
+  {
+    "id": "yu-chengdong",
+    "rarity": "F",
+    "name": "余承东",
+    "originalName": "Richard Yu",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "董事长",
+    "shortBio": "啊这个我们这个这个这个啊这个这个这个啊这个这个这个这个",
+    "birthDate": "1969年8月",
+    "deathDate": null,
+    "ageDisplay": "55岁",
+    "stats": {
+      "physique": 35,
+      "intellect": 61,
+      "appearance": 10,
+      "wealth": 69,
+      "fame": 81,
+      "luck": 60
+    },
+    "talents": [
+      {
+        "name": "遥遥领先",
+        "grade": "F"
+      },
+      {
+        "name": "你有这么好的车",
+        "grade": "A"
+      },
+      {
+        "name": "咋不早点告诉我",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 50,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "b308fd34"
+  },
+  {
+    "id": "s1mon",
+    "rarity": "S",
+    "name": "谢孟勋",
+    "originalName": "Xie Mengxun (S1mon)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业选手",
+    "shortBio": "你有全面封锁，我有平地起惊雷！",
+    "domainName": "瓦罗兰特",
+    "domainRank": 32,
+    "birthDate": "2004年6月",
+    "deathDate": null,
+    "ageDisplay": "23岁",
+    "stats": {
+      "physique": 76,
+      "intellect": 74,
+      "appearance": 63,
+      "wealth": 64,
+      "fame": 67,
+      "luck": 65
+    },
+    "talents": [
+      {
+        "name": "康哥闪来了",
+        "grade": "S"
+      },
+      {
+        "name": "三二一爆",
+        "grade": "A"
+      },
+      {
+        "name": "一宫四",
+        "grade": "B"
+      },
+      {
+        "name": "暑假工",
+        "grade": "S"
+      },
+      {
+        "name": "最后一块拼图",
+        "grade": "S"
+      },
+      {
+        "name": "强行顶",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 77,
+    "customXp": 500,
+    "portraitVersion": "4b7edc2e"
+  },
+  {
+    "id": "shao-ailun",
+    "rarity": "F",
+    "name": "邵艾伦",
+    "originalName": "Alan",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "主播",
+    "shortBio": "你说的太对了",
+    "birthDate": "1995年6月",
+    "deathDate": null,
+    "ageDisplay": "30岁",
+    "stats": {
+      "physique": 100,
+      "intellect": 51,
+      "appearance": 80,
+      "wealth": 41,
+      "fame": 66,
+      "luck": 46
+    },
+    "talents": [
+      {
+        "name": "薄肌理论",
+        "grade": "F"
+      },
+      {
+        "name": "黄毛思维",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 60,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "91b8e440"
+  },
+  {
+    "id": "zhuzhuxia",
+    "rarity": "S",
+    "name": "朱高勇",
+    "originalName": "Zhuzhuxia",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "主播",
+    "shortBio": "泰森接电话",
+    "domainName": "格斗",
+    "domainRank": 1,
+    "birthDate": "2000年12月",
+    "deathDate": null,
+    "ageDisplay": "27岁",
+    "stats": {
+      "physique": 100,
+      "intellect": 45,
+      "appearance": 60,
+      "wealth": 16,
+      "fame": 95,
+      "luck": 41
+    },
+    "talents": [
+      {
+        "name": "哈撒",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500,
+    "portraitVersion": "2a8c9949"
+  },
+  {
+    "id": "neymar-jr",
+    "rarity": "S",
+    "name": "内马尔·达席尔瓦·桑托斯·儒尼奥尔",
+    "originalName": "Neymar da Silva Santos Júnior",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "巴西",
+    "occupation": "足球运动员",
+    "shortBio": "你的心有一道墙",
+    "domainName": "足球",
+    "domainRank": 91,
+    "birthDate": "1992年2月",
+    "deathDate": null,
+    "ageDisplay": "25岁",
+    "stats": {
+      "physique": 73,
+      "intellect": 80,
+      "appearance": 87,
+      "wealth": 93,
+      "fame": 93,
+      "luck": 74
+    },
+    "talents": [
+      {
+        "name": "彩虹过人",
+        "grade": "S"
+      },
+      {
+        "name": "点球专家",
+        "grade": "A"
+      },
+      {
+        "name": "蛊惑招",
+        "grade": "A"
+      },
+      {
+        "name": "两次触球",
+        "grade": "S"
+      },
+      {
+        "name": "牛尾巴",
+        "grade": "S"
+      },
+      {
+        "name": "旋风盘带",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "7f94d2f7"
+  },
+  {
+    "id": "danking",
+    "rarity": "S",
+    "name": "吕政豪",
+    "originalName": "Wu Shixun (Dank1ng)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业选手/主播",
+    "shortBio": "我能打上海major",
+    "domainName": "反恐精英",
+    "domainRank": 91,
+    "birthDate": "1999年9月",
+    "deathDate": null,
+    "ageDisplay": "10岁",
+    "stats": {
+      "physique": 72,
+      "intellect": 96,
+      "appearance": 74,
+      "wealth": 70,
+      "fame": 95,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "亚一狙",
+        "grade": "S"
+      },
+      {
+        "name": "中门杀手",
+        "grade": "A"
+      },
+      {
+        "name": "紫色",
+        "grade": "B"
+      },
+      {
+        "name": "新天赋",
+        "grade": "S"
+      },
+      {
+        "name": "法尔科战舞",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 67,
+    "customXp": 500,
+    "portraitVersion": "d7f8551d"
+  },
+  {
+    "id": "chen-rui",
+    "rarity": "F",
+    "name": "陈睿",
+    "originalName": "Chen Rui",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "企业家",
+    "shortBio": "b站未来有可能会倒闭，但绝不会变质",
+    "birthDate": "1978年1月",
+    "deathDate": null,
+    "ageDisplay": "40岁",
+    "stats": {
+      "physique": 55,
+      "intellect": 82,
+      "appearance": 47,
+      "wealth": 42,
+      "fame": 35,
+      "luck": 73
+    },
+    "talents": [
+      {
+        "name": "陈睿",
+        "grade": "F"
+      },
+      {
+        "name": "你妈",
+        "grade": "F"
+      },
+      {
+        "name": "什么时候",
+        "grade": "F"
+      },
+      {
+        "name": "死啊",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 67,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "6d12a74e"
+  },
+  {
+    "id": "mike-tyson",
+    "rarity": "S",
+    "name": "麦克·泰森",
+    "originalName": "Mike Tyson",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "美国",
+    "occupation": "拳击手",
+    "shortBio": "朱朱侠我要把女儿嫁给你",
+    "domainName": "拳击",
+    "domainRank": 3,
+    "birthDate": "1966年6月",
+    "deathDate": null,
+    "ageDisplay": "24岁",
+    "stats": {
+      "physique": 90,
+      "intellect": 50,
+      "appearance": 34,
+      "wealth": 50,
+      "fame": 85,
+      "luck": 49
+    },
+    "talents": [
+      {
+        "name": "钟摆式摇闪",
+        "grade": "S"
+      },
+      {
+        "name": "重炮手",
+        "grade": "S"
+      },
+      {
+        "name": "咬耳朵",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 97,
+    "customXp": 500,
+    "portraitVersion": "48af43de"
+  },
+  {
+    "id": "siufatbb",
+    "rarity": "F",
+    "name": "庞加曦",
+    "originalName": "SiuFatBB",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业选手",
+    "shortBio": "速发贝老师，我还记得你",
+    "birthDate": "1997年7月",
+    "deathDate": null,
+    "ageDisplay": "19岁",
+    "stats": {
+      "physique": 74,
+      "intellect": 76,
+      "appearance": 63,
+      "wealth": 75,
+      "fame": 58,
+      "luck": 72
+    },
+    "talents": [
+      {
+        "name": "指挥交通",
+        "grade": "F"
+      },
+      {
+        "name": "性格决定命运",
+        "grade": "F"
+      },
+      {
+        "name": "肥圣帝君",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 16,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "e84c63ef"
   }
 ]
