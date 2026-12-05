@@ -773,7 +773,7 @@
     "portraitVersion": "3e613489"
   },
   {
-    "id": "knight",
+    "id": "blg-knight",
     "rarity": "S",
     "name": "卓定",
     "originalName": "Knight",
@@ -937,5 +937,1782 @@
     "customXp": 300,
     "customGold": 0,
     "portraitVersion": "daea77bc"
+  },
+  {
+    "id": "hui-jiayin",
+    "rarity": "F",
+    "name": "许家印",
+    "originalName": "Hui Ka Yan",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "企业家",
+    "shortBio": "昨日一去不复回，哦耶耶桃花谢了有玫瑰",
+    "birthDate": "1958年10月",
+    "deathDate": null,
+    "ageDisplay": "68岁",
+    "stats": {
+      "physique": 62,
+      "intellect": 48,
+      "appearance": 50,
+      "wealth": 77,
+      "fame": 82,
+      "luck": 21
+    },
+    "talents": [
+      {
+        "name": "新天赋",
+        "grade": "F"
+      },
+      {
+        "name": "新天赋",
+        "grade": "F"
+      },
+      {
+        "name": "新天赋",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 82,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "6113db20"
+  },
+  {
+    "id": "jeffrey-epstein",
+    "rarity": "F",
+    "name": "杰弗里·爱泼斯坦",
+    "originalName": "Jeffrey Epstein",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "美国",
+    "occupation": "性犯罪者",
+    "shortBio": "tiki，tiki，tiki",
+    "birthDate": "1953年1月",
+    "deathDate": "2019年8月",
+    "ageDisplay": "60岁",
+    "remainingLifespan": "还剩6年",
+    "stats": {
+      "physique": 40,
+      "intellect": 75,
+      "appearance": 50,
+      "wealth": 95,
+      "fame": 90,
+      "luck": 20
+    },
+    "talents": [
+      {
+        "name": "资本运作",
+        "grade": "B"
+      },
+      {
+        "name": "暗网交际",
+        "grade": "C"
+      },
+      {
+        "name": "狱中自绝",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 18,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "402cea37"
+  },
+  {
+    "id": "zhou-wenqiang",
+    "rarity": "F",
+    "name": "周文强",
+    "originalName": "Zhou Wenqiang",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "财商讲师",
+    "shortBio": "梭哈是一种智慧",
+    "birthDate": "1988年1月5日",
+    "deathDate": null,
+    "ageDisplay": "35岁",
+    "stats": {
+      "physique": 60,
+      "intellect": 75,
+      "appearance": 65,
+      "wealth": 70,
+      "fame": 80,
+      "luck": 65
+    },
+    "talents": [
+      {
+        "name": "口才演说",
+        "grade": "B"
+      },
+      {
+        "name": "财商传播",
+        "grade": "C"
+      },
+      {
+        "name": "商业争议",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 69,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "8e54ced1"
+  },
+  {
+    "id": "kobe-bryant-regular",
+    "rarity": "F",
+    "name": "科比·布莱恩特",
+    "originalName": "Kobe Bryant",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "洛杉矶湖人",
+    "occupation": "老大",
+    "shortBio": "Man! What can I say!",
+    "birthDate": "1978年8月",
+    "deathDate": "2020年1月",
+    "ageDisplay": "7岁",
+    "remainingLifespan": "还剩34年",
+    "stats": {
+      "physique": 90,
+      "intellect": 15,
+      "appearance": 57,
+      "wealth": 81,
+      "fame": 94,
+      "luck": 0
+    },
+    "talents": [
+      {
+        "name": "老大",
+        "grade": "F"
+      },
+      {
+        "name": "我想你了",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 24,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "25aac4ac"
+  },
+  {
+    "id": "wang-tianyi",
+    "rarity": "F",
+    "name": "王天一",
+    "originalName": "Wang Tianyi",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "象棋大师",
+    "shortBio": "中国象棋特级大师，曾创下等级分连续十年世界第一的纪录",
+    "birthDate": "1989年4月",
+    "deathDate": null,
+    "ageDisplay": "34岁",
+    "stats": {
+      "physique": 39,
+      "intellect": 98,
+      "appearance": 52,
+      "wealth": 21,
+      "fame": 65,
+      "luck": 20
+    },
+    "talents": [
+      {
+        "name": "外星来客",
+        "grade": "S"
+      },
+      {
+        "name": "等级分霸权",
+        "grade": "A"
+      },
+      {
+        "name": "身败名裂",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "96d955bb"
+  },
+  {
+    "id": "zhang-xuefeng",
+    "rarity": "F",
+    "name": "张雪峰",
+    "originalName": "Zhang Xuefeng",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "升学规划讲师",
+    "shortBio": "你一句别怂，我就敢往前冲",
+    "birthDate": "1984年5月",
+    "deathDate": "2026年3月",
+    "ageDisplay": "1岁",
+    "remainingLifespan": "还剩40年",
+    "stats": {
+      "physique": 0,
+      "intellect": 85,
+      "appearance": 41,
+      "wealth": 80,
+      "fame": 52,
+      "luck": 3
+    },
+    "talents": [
+      {
+        "name": "巧乐兹",
+        "grade": "A"
+      },
+      {
+        "name": "宁夏滩羊",
+        "grade": "B"
+      },
+      {
+        "name": "雪碧",
+        "grade": "C"
+      },
+      {
+        "name": "蘸酱菜",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 77,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "50feebca"
+  },
+  {
+    "id": "lionel-messi",
+    "rarity": "S",
+    "name": "利昂内尔·安德烈斯·梅西",
+    "originalName": "Lionel Andrés Messi",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "阿根廷",
+    "occupation": "球王",
+    "shortBio": "足坛史上最伟大的传奇，集世界杯、金球奖等无数荣誉于一身的足球之神",
+    "domainName": "足球运动",
+    "domainRank": 1,
+    "birthDate": "1987年6月",
+    "deathDate": null,
+    "ageDisplay": "27岁",
+    "stats": {
+      "physique": 98,
+      "intellect": 95,
+      "appearance": 80,
+      "wealth": 99,
+      "fame": 100,
+      "luck": 88
+    },
+    "talents": [
+      {
+        "name": "球王触感",
+        "grade": "S"
+      },
+      {
+        "name": "赛场视野",
+        "grade": "S"
+      },
+      {
+        "name": "大满贯荣耀",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 99,
+    "customXp": 500,
+    "portraitVersion": "eafb7466"
+  },
+  {
+    "id": "pele",
+    "rarity": "S",
+    "name": "贝利",
+    "originalName": "Pelé",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "巴西",
+    "occupation": "球王",
+    "shortBio": "足坛永恒的球王，足迹遍布绿茵传奇，足共三夺世界杯冠军，开创一个时代的伟大前锋",
+    "domainName": "足球",
+    "domainRank": 2,
+    "birthDate": "1940年10月",
+    "deathDate": "2022年12月",
+    "ageDisplay": "28岁",
+    "remainingLifespan": "剩余54岁",
+    "stats": {
+      "physique": 98,
+      "intellect": 90,
+      "appearance": 37,
+      "wealth": 68,
+      "fame": 100,
+      "luck": 88
+    },
+    "talents": [
+      {
+        "name": "三夺世界杯",
+        "grade": "S"
+      },
+      {
+        "name": "千球吉尼斯",
+        "grade": "S"
+      },
+      {
+        "name": "世纪运动员",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 98,
+    "customXp": 500,
+    "portraitVersion": "36f47d6d"
+  },
+  {
+    "id": "diego-maradona",
+    "rarity": "S",
+    "name": "迭戈·阿曼多·马拉多纳",
+    "originalName": "Diego Armando Maradona",
+    "gender": "男",
+    "era": "现代",
+    "civilization": "阿根廷",
+    "occupation": "足球运动员",
+    "shortBio": "上帝之手与世纪球王",
+    "domainName": "足球",
+    "domainRank": 3,
+    "birthDate": "1960年10月",
+    "deathDate": "2020年11月",
+    "ageDisplay": "26岁",
+    "remainingLifespan": "剩余24年",
+    "stats": {
+      "physique": 95,
+      "intellect": 85,
+      "appearance": 70,
+      "wealth": 50,
+      "fame": 61,
+      "luck": 66
+    },
+    "talents": [
+      {
+        "name": "世纪球王",
+        "grade": "S"
+      },
+      {
+        "name": "上帝之手",
+        "grade": "A"
+      },
+      {
+        "name": "连过五人",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 98,
+    "customXp": 500,
+    "portraitVersion": "b68cdbf3"
+  },
+  {
+    "id": "cristiano-ronaldo",
+    "rarity": "S",
+    "name": "克里斯蒂亚诺·罗纳尔多·多斯桑托斯",
+    "originalName": "Cristiano Ronaldo",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "葡萄牙",
+    "occupation": "足球运动员",
+    "shortBio": "Siuuuuuuuuuu",
+    "domainName": "足球",
+    "domainRank": 4,
+    "birthDate": "1985年2月",
+    "deathDate": null,
+    "ageDisplay": "28岁",
+    "stats": {
+      "physique": 99,
+      "intellect": 14,
+      "appearance": 95,
+      "wealth": 99,
+      "fame": 91,
+      "luck": 88
+    },
+    "talents": [
+      {
+        "name": "绝代双骄",
+        "grade": "S"
+      },
+      {
+        "name": "欧冠之王",
+        "grade": "S"
+      },
+      {
+        "name": "历史射手",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "edd63262"
+  },
+  {
+    "id": "jang-won-young",
+    "rarity": "F",
+    "name": "张元英",
+    "originalName": "Jang Won-young",
+    "gender": "女",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "歌手",
+    "shortBio": "韩国女子偶像组合IVE成员，以出众的外貌和高人气活跃于乐坛",
+    "birthDate": "2004年8月",
+    "deathDate": null,
+    "ageDisplay": "20岁",
+    "stats": {
+      "physique": 55,
+      "intellect": 60,
+      "appearance": 95,
+      "wealth": 70,
+      "fame": 85,
+      "luck": 75
+    },
+    "talents": [
+      {
+        "name": "台风青涩",
+        "grade": "F"
+      },
+      {
+        "name": "镜头捕捉",
+        "grade": "B"
+      },
+      {
+        "name": "身材管理",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 86,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "212d91e4"
+  },
+  {
+    "id": "luo-tai",
+    "rarity": "F",
+    "name": "常嘉文",
+    "originalName": "Luo tai",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "游戏主播",
+    "shortBio": "了不起的艾斯比",
+    "birthDate": "1880年1月",
+    "deathDate": null,
+    "ageDisplay": "102岁",
+    "stats": {
+      "physique": 0,
+      "intellect": 102,
+      "appearance": 0,
+      "wealth": 0,
+      "fame": 9,
+      "luck": 0
+    },
+    "talents": [
+      {
+        "name": "植物大战僵尸",
+        "grade": "F"
+      },
+      {
+        "name": "黄金矿工",
+        "grade": "F"
+      },
+      {
+        "name": "火影忍者",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 102,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "2f40a4e5"
+  },
+  {
+    "id": "li-zhanliang",
+    "rarity": "F",
+    "name": "李占良",
+    "originalName": "Li Zhanliang",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国河北任丘",
+    "occupation": "农村大胃王",
+    "shortBio": "多的不说，少的不唠",
+    "birthDate": "1992年2月15日",
+    "deathDate": null,
+    "ageDisplay": "32岁",
+    "stats": {
+      "physique": 98,
+      "intellect": 8,
+      "appearance": 0,
+      "wealth": 30,
+      "fame": 5,
+      "luck": 87
+    },
+    "talents": [
+      {
+        "name": "37根油条",
+        "grade": "F"
+      },
+      {
+        "name": "17袋方便面",
+        "grade": "F"
+      },
+      {
+        "name": "大饼卷肉",
+        "grade": "F"
+      },
+      {
+        "name": "焖子这一块",
+        "grade": "F"
+      },
+      {
+        "name": "包子饺子",
+        "grade": "F"
+      },
+      {
+        "name": "大锅菜",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 18,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "e453c524"
+  },
+  {
+    "id": "zinedine-zidane",
+    "rarity": "S",
+    "name": "齐内丁·耶齐德·齐达内",
+    "originalName": "Zinedine Zidane",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "法国",
+    "occupation": "足球运动员/教练",
+    "shortBio": "法国传奇球星与功勋主帅，三届世界足球先生得主，率队缔造欧冠三连冠伟业",
+    "domainName": "足球",
+    "domainRank": 5,
+    "birthDate": "1972年6月",
+    "deathDate": null,
+    "ageDisplay": "34岁",
+    "stats": {
+      "physique": 88,
+      "intellect": 98,
+      "appearance": 59,
+      "wealth": 90,
+      "fame": 99,
+      "luck": 85
+    },
+    "talents": [
+      {
+        "name": "马赛回旋",
+        "grade": "S"
+      },
+      {
+        "name": "欧冠三连",
+        "grade": "S"
+      },
+      {
+        "name": "大师调度",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "714cf762"
+  },
+  {
+    "id": "hu-chenfeng",
+    "rarity": "F",
+    "name": "户晨风",
+    "originalName": "Hu Chenfeng",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "苹果",
+    "occupation": "户先生",
+    "shortBio": "你说你折它干什么玩意啊？",
+    "birthDate": "1998年10月",
+    "deathDate": null,
+    "ageDisplay": "27岁",
+    "stats": {
+      "physique": 24,
+      "intellect": 3,
+      "appearance": 2,
+      "wealth": 4,
+      "fame": 3,
+      "luck": 6
+    },
+    "talents": [
+      {
+        "name": "购买力挑战",
+        "grade": "C"
+      },
+      {
+        "name": "安卓与苹果",
+        "grade": "D"
+      },
+      {
+        "name": "悠悠的古城中",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 37,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "beb08298"
+  },
+  {
+    "id": "ronaldo-nazario",
+    "rarity": "S",
+    "name": "罗纳尔多",
+    "originalName": "Ronaldo Luís Nazário de Lima",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "巴西",
+    "occupation": "足球运动员",
+    "shortBio": "人称外星人的传奇前锋，爆发力与射术震古烁今，两夺世界杯并三膺世界足球先生",
+    "domainName": "足球",
+    "domainRank": 6,
+    "birthDate": "1976年9月",
+    "deathDate": null,
+    "ageDisplay": "26岁",
+    "stats": {
+      "physique": 99,
+      "intellect": 85,
+      "appearance": 23,
+      "wealth": 90,
+      "fame": 98,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "外星冲击",
+        "grade": "S"
+      },
+      {
+        "name": "绿茵金靴",
+        "grade": "S"
+      },
+      {
+        "name": "极速爆破",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 95,
+    "customXp": 500,
+    "portraitVersion": "e3ab65b4"
+  },
+  {
+    "id": "ronaldinho",
+    "rarity": "S",
+    "name": "罗纳尔多·德阿西斯·莫雷拉",
+    "originalName": "Ronaldo de Assis Moreira",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "巴西",
+    "occupation": "足球运动员",
+    "shortBio": "足坛精灵小罗，以梦幻般的桑巴足球技艺闪耀世界，金球奖得主与世界杯冠军核心",
+    "domainName": "足球",
+    "domainRank": 7,
+    "birthDate": "1980年3月",
+    "deathDate": null,
+    "ageDisplay": "25岁",
+    "stats": {
+      "physique": 88,
+      "intellect": 85,
+      "appearance": 70,
+      "wealth": 92,
+      "fame": 99,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "桑巴魔术",
+        "grade": "S"
+      },
+      {
+        "name": "巅峰巴萨",
+        "grade": "S"
+      },
+      {
+        "name": "双料足球先生",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 94,
+    "customXp": 500,
+    "portraitVersion": "8bdda592"
+  },
+  {
+    "id": "fengge",
+    "rarity": "F",
+    "name": "周丽峰",
+    "originalName": "Zhou Lifeng",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "峰哥亡命天涯",
+    "shortBio": "这是好事啊",
+    "birthDate": "1986年2月",
+    "deathDate": null,
+    "ageDisplay": "38岁",
+    "stats": {
+      "physique": 34,
+      "intellect": 6,
+      "appearance": 0,
+      "wealth": 12,
+      "fame": 1,
+      "luck": 60
+    },
+    "talents": [
+      {
+        "name": "三和纪实",
+        "grade": "B"
+      },
+      {
+        "name": "弗洛伊峰",
+        "grade": "F"
+      },
+      {
+        "name": "性压抑理论",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 9,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "67171833"
+  },
+  {
+    "id": "erling-haaland",
+    "rarity": "S",
+    "name": "埃尔林·布劳特·哈兰德",
+    "originalName": "Erling Braut Haaland",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "挪威",
+    "occupation": "足球运动员",
+    "shortBio": "当代足坛顶级前锋，以恐怖的身体素质与极高的射门效率打破多项进球纪录",
+    "domainName": "足球",
+    "domainRank": 8,
+    "birthDate": "2000年7月",
+    "deathDate": null,
+    "ageDisplay": "25岁",
+    "stats": {
+      "physique": 99,
+      "intellect": 75,
+      "appearance": 18,
+      "wealth": 81,
+      "fame": 95,
+      "luck": 85
+    },
+    "talents": [
+      {
+        "name": "终结机器",
+        "grade": "S"
+      },
+      {
+        "name": "暴力冲击",
+        "grade": "S"
+      },
+      {
+        "name": "历史级效率",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 93,
+    "customXp": 500,
+    "portraitVersion": "6c0a2060"
+  },
+  {
+    "id": "lamine-yamal",
+    "rarity": "S",
+    "name": "拉明·亚马尔",
+    "originalName": "Lamine Yamal",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "西班牙",
+    "occupation": "足球运动员",
+    "shortBio": "巴萨天才边锋",
+    "domainName": "足球",
+    "domainRank": 9,
+    "birthDate": "2007年7月",
+    "deathDate": null,
+    "ageDisplay": "18岁",
+    "stats": {
+      "physique": 92,
+      "intellect": 88,
+      "appearance": 76,
+      "wealth": 68,
+      "fame": 98,
+      "luck": 90
+    },
+    "talents": [
+      {
+        "name": "拉玛西亚神童",
+        "grade": "S"
+      },
+      {
+        "name": "极速盘带",
+        "grade": "A"
+      },
+      {
+        "name": "世界杯冠军",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 92,
+    "customXp": 500,
+    "portraitVersion": "3f55980d"
+  },
+  {
+    "id": "kylian-mbappe",
+    "rarity": "F",
+    "name": "基利安·姆巴佩",
+    "originalName": "Kylian Mbappé",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "法国",
+    "occupation": "足球运动员",
+    "shortBio": "我是姆巴佩，补水啦",
+    "birthDate": "1998年12月",
+    "deathDate": null,
+    "ageDisplay": "24岁",
+    "stats": {
+      "physique": 62,
+      "intellect": 5,
+      "appearance": 0,
+      "wealth": 62,
+      "fame": 24,
+      "luck": 39
+    },
+    "talents": [
+      {
+        "name": "皇里",
+        "grade": "S"
+      },
+      {
+        "name": "佩",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "97096405"
+  },
+  {
+    "id": "david-beckham",
+    "rarity": "S",
+    "name": "大卫·罗伯特·约瑟夫·贝克汉姆爵士",
+    "originalName": "David Beckham",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "英国",
+    "occupation": "足球运动员",
+    "shortBio": "拥有一双黄金右脚的英格兰传奇中场，集球技与顶级时尚影响力于一身的足坛巨星",
+    "domainName": "足球",
+    "domainRank": 10,
+    "birthDate": "1975年5月",
+    "deathDate": null,
+    "ageDisplay": "28岁",
+    "stats": {
+      "physique": 88,
+      "intellect": 85,
+      "appearance": 98,
+      "wealth": 95,
+      "fame": 99,
+      "luck": 85
+    },
+    "talents": [
+      {
+        "name": "黄金右脚",
+        "grade": "S"
+      },
+      {
+        "name": "任意球大师",
+        "grade": "S"
+      },
+      {
+        "name": "时尚先锋",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 90,
+    "customXp": 500,
+    "portraitVersion": "86fcac7f"
+  },
+  {
+    "id": "li-tie",
+    "rarity": "F",
+    "name": "李铁",
+    "originalName": "Li Tie",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "足球运动员/教练",
+    "shortBio": "前中国男足主帅，曾留洋埃弗顿，后因严重违法涉嫌受贿行贿数罪并罚获刑",
+    "birthDate": "1977年5月",
+    "deathDate": null,
+    "ageDisplay": "44岁",
+    "stats": {
+      "physique": 82,
+      "intellect": 27,
+      "appearance": 9,
+      "wealth": 85,
+      "fame": 0,
+      "luck": 30
+    },
+    "talents": [
+      {
+        "name": "铁在烧",
+        "grade": "F"
+      },
+      {
+        "name": "铁窗泪",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 2,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "2ac62625"
+  },
+  {
+    "id": "wei-shihao",
+    "rarity": "F",
+    "name": "韦世豪",
+    "originalName": "Wei Shihao",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业傻逼",
+    "shortBio": "中国国家队现役左边锋",
+    "birthDate": "1995年4月",
+    "deathDate": null,
+    "ageDisplay": "28岁",
+    "stats": {
+      "physique": 18,
+      "intellect": 8,
+      "appearance": 27,
+      "wealth": 39,
+      "fame": 4,
+      "luck": 23
+    },
+    "talents": [
+      {
+        "name": "边路突破",
+        "grade": "C"
+      },
+      {
+        "name": "火爆脾气",
+        "grade": "F"
+      },
+      {
+        "name": "门前嗅觉",
+        "grade": "D"
+      }
+    ],
+    "totalScore": 7,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "efdb3cfb"
+  },
+  {
+    "id": "gumayusi",
+    "rarity": "S",
+    "name": "李珉炯",
+    "originalName": "Lee (Gumayusi) Min-hyung",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "鸡蛋，我们怎么办，臭鸡蛋呐臭鸡蛋",
+    "domainName": "英雄联盟",
+    "domainRank": 2,
+    "birthDate": "2002年2月",
+    "deathDate": null,
+    "ageDisplay": "22岁",
+    "stats": {
+      "physique": 69,
+      "intellect": 92,
+      "appearance": 52,
+      "wealth": 56,
+      "fame": 63,
+      "luck": 20
+    },
+    "talents": [
+      {
+        "name": "FMVP",
+        "grade": "S"
+      },
+      {
+        "name": "严阵以待",
+        "grade": "S"
+      },
+      {
+        "name": "团队核心",
+        "grade": "A"
+      },
+      {
+        "name": "抗压强韧",
+        "grade": "B"
+      },
+      {
+        "name": "鸡蛋理论",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "0acf9710"
+  },
+  {
+    "id": "keria",
+    "rarity": "S",
+    "name": "柳岷析",
+    "originalName": "Ryu (Keria) Min-seok",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "从k中专到k院士",
+    "domainName": "英雄联盟",
+    "domainRank": 3,
+    "birthDate": "2002年10月",
+    "deathDate": null,
+    "ageDisplay": "22岁",
+    "stats": {
+      "physique": 75,
+      "intellect": 98,
+      "appearance": 54,
+      "wealth": 76,
+      "fame": 66,
+      "luck": 53
+    },
+    "talents": [
+      {
+        "name": "天才视野",
+        "grade": "S"
+      },
+      {
+        "name": "英雄海",
+        "grade": "S"
+      },
+      {
+        "name": "战术革新",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "6bb90041"
+  },
+  {
+    "id": "park-jae-hyuk",
+    "rarity": "S",
+    "name": "朴载赫",
+    "originalName": "박재혁 (Ruler)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "英雄联盟传奇adc，于2026年决赛后在更衣室用棒球棍一串四四个队友",
+    "domainName": "英雄联盟",
+    "domainRank": 5,
+    "birthDate": "1998年12月",
+    "deathDate": null,
+    "ageDisplay": "25岁",
+    "stats": {
+      "physique": 85,
+      "intellect": 95,
+      "appearance": 75,
+      "wealth": 90,
+      "fame": 95,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "尺帝输出",
+        "grade": "S"
+      },
+      {
+        "name": "团战收割",
+        "grade": "A"
+      },
+      {
+        "name": "老将底蕴",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 94,
+    "customXp": 500,
+    "portraitVersion": "848f27fd"
+  },
+  {
+    "id": "canyon",
+    "rarity": "F",
+    "name": "金建敷",
+    "originalName": "김건부 (Canyon)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "金顺敷",
+    "birthDate": "2001年6月18日",
+    "deathDate": null,
+    "ageDisplay": "23岁",
+    "stats": {
+      "physique": 45,
+      "intellect": 0,
+      "appearance": 8,
+      "wealth": 34,
+      "fame": 21,
+      "luck": 41
+    },
+    "talents": [
+      {
+        "name": "顺",
+        "grade": "F"
+      },
+      {
+        "name": "FMVP荣耀",
+        "grade": "A"
+      },
+      {
+        "name": "极致运营",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 10,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "5556e73d"
+  },
+  {
+    "id": "oner-mun-hyeon-jun",
+    "rarity": "S",
+    "name": "文炫竣",
+    "originalName": "Mun (Oner) Hyeon-jun",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "魔王座下第一杀神",
+    "domainName": "英雄联盟",
+    "domainRank": 6,
+    "birthDate": "2002年12月",
+    "deathDate": null,
+    "ageDisplay": "22岁",
+    "stats": {
+      "physique": 95,
+      "intellect": 0,
+      "appearance": 44,
+      "wealth": 64,
+      "fame": 46,
+      "luck": 63
+    },
+    "talents": [
+      {
+        "name": "海军大将",
+        "grade": "S"
+      },
+      {
+        "name": "节奏主宰",
+        "grade": "S"
+      },
+      {
+        "name": "耶律o保肌",
+        "grade": "B"
+      },
+      {
+        "name": "野驴",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 94,
+    "customXp": 500,
+    "portraitVersion": "dc452be6"
+  },
+  {
+    "id": "zeus",
+    "rarity": "S",
+    "name": "崔祐齐",
+    "originalName": "Choi (Zeus) Woo-je",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "英雄联盟传奇上单选手，以极具统治力的对线与团战操作率领队伍问鼎世界之巅",
+    "domainName": "英雄联盟",
+    "domainRank": 8,
+    "birthDate": "2004年1月31日",
+    "deathDate": null,
+    "ageDisplay": "20岁",
+    "stats": {
+      "physique": 55,
+      "intellect": 95,
+      "appearance": 93,
+      "wealth": 90,
+      "fame": 92,
+      "luck": 78
+    },
+    "talents": [
+      {
+        "name": "雷霆降世",
+        "grade": "S"
+      },
+      {
+        "name": "天选上单",
+        "grade": "S"
+      },
+      {
+        "name": "冠军之心",
+        "grade": "A"
+      },
+      {
+        "name": "寿司",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 93,
+    "customXp": 500,
+    "portraitVersion": "5780d4a9"
+  },
+  {
+    "id": "new-fool-1",
+    "rarity": "F",
+    "name": "「超薇」郑志勋",
+    "originalName": "정지훈 (Chovy)",
+    "gender": "联赛男/世界赛女",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "大赛软脚虾",
+    "shortBio": "chovy今年又不一样了",
+    "birthDate": "2001年3月",
+    "deathDate": null,
+    "ageDisplay": "24岁",
+    "stats": {
+      "physique": 70,
+      "intellect": 98,
+      "appearance": 95,
+      "wealth": 57,
+      "fame": 72,
+      "luck": 86
+    },
+    "talents": [
+      {
+        "name": "绝境补刀",
+        "grade": "F"
+      },
+      {
+        "name": "联赛统治",
+        "grade": "A"
+      },
+      {
+        "name": "世界魔咒",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 99,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "43e0c627"
+  },
+  {
+    "id": "zeus-copy",
+    "rarity": "F",
+    "name": "「宙活」崔祐齐",
+    "originalName": "Choi (Zeus) Woo-je",
+    "gender": "女",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "陈泽彬宠物",
+    "shortBio": "宙活呀宙活，bin哥断不了情根",
+    "birthDate": "2004年1月31日",
+    "deathDate": null,
+    "ageDisplay": "20岁",
+    "stats": {
+      "physique": 55,
+      "intellect": 95,
+      "appearance": 93,
+      "wealth": 90,
+      "fame": 92,
+      "luck": 78
+    },
+    "talents": [
+      {
+        "name": "宙大小姐",
+        "grade": "B"
+      },
+      {
+        "name": "寿司",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 91,
+    "customXp": 500,
+    "portraitVersion": "560ee3d6"
+  },
+  {
+    "id": "viper",
+    "rarity": "S",
+    "name": "朴到贤",
+    "originalName": "박도현 (Viper)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "开局1分钟，我方下路被线杀",
+    "domainName": "英雄联盟",
+    "domainRank": 10,
+    "birthDate": "2000年10月",
+    "deathDate": null,
+    "ageDisplay": "25岁",
+    "stats": {
+      "physique": 76,
+      "intellect": 94,
+      "appearance": 80,
+      "wealth": 80,
+      "fame": 80,
+      "luck": 88
+    },
+    "talents": [
+      {
+        "name": "80浓度巧克力",
+        "grade": "S"
+      },
+      {
+        "name": "健康美式汉堡",
+        "grade": "S"
+      },
+      {
+        "name": "队友说潘森没大",
+        "grade": "S"
+      },
+      {
+        "name": "沟通不如不沟通",
+        "grade": "S"
+      },
+      {
+        "name": "不要妨碍我",
+        "grade": "S"
+      },
+      {
+        "name": "我的毒没有解药",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 90,
+    "customXp": 500,
+    "portraitVersion": "371490b6"
+  },
+  {
+    "id": "xiaohu",
+    "rarity": "F",
+    "name": "李元昊",
+    "originalName": "Li (Xiaohu) Yuanhao",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国成都",
+    "occupation": "职业喜剧人",
+    "shortBio": "凛冬将至，是时候捧起全球总决赛奖杯了",
+    "birthDate": "1998年1月",
+    "deathDate": null,
+    "ageDisplay": "28岁",
+    "stats": {
+      "physique": 65,
+      "intellect": 86,
+      "appearance": 99,
+      "wealth": 47,
+      "fame": 88,
+      "luck": 37
+    },
+    "talents": [
+      {
+        "name": "三冠王",
+        "grade": "S"
+      },
+      {
+        "name": "游走支援",
+        "grade": "B"
+      },
+      {
+        "name": "手势舞",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 94,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "1066550e"
+  },
+  {
+    "id": "deft",
+    "rarity": "S",
+    "name": "金赫奎",
+    "originalName": "Kim (Deft) Hyeok-gyu",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "职业选手",
+    "shortBio": "Faker，我从38线回来了",
+    "domainName": "英雄联盟",
+    "domainRank": 12,
+    "birthDate": "1996年10月",
+    "deathDate": null,
+    "ageDisplay": "26岁",
+    "stats": {
+      "physique": 94,
+      "intellect": 95,
+      "appearance": 70,
+      "wealth": 53,
+      "fame": 98,
+      "luck": 84
+    },
+    "talents": [
+      {
+        "name": "最后亿舞",
+        "grade": "S"
+      },
+      {
+        "name": "十载一剑",
+        "grade": "A"
+      },
+      {
+        "name": "团队核心",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 88,
+    "customXp": 500,
+    "portraitVersion": "45b2c4ec"
+  },
+  {
+    "id": "showmaker-qu",
+    "rarity": "F",
+    "name": "「秀妹」许秀",
+    "originalName": "허수 (Showmaker)",
+    "gender": "女",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "区",
+    "shortBio": "许哥不是区，许哥是英雄联盟2020全球总决赛冠军中单",
+    "birthDate": "2000年7月",
+    "deathDate": null,
+    "ageDisplay": "20岁",
+    "stats": {
+      "physique": 24,
+      "intellect": 90,
+      "appearance": 12,
+      "wealth": 0,
+      "fame": 95,
+      "luck": 4
+    },
+    "talents": [
+      {
+        "name": "重铸荣光",
+        "grade": "S"
+      },
+      {
+        "name": "天才中单",
+        "grade": "A"
+      },
+      {
+        "name": "极致对线",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 86,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "54ebbae0"
+  },
+  {
+    "id": "369-bai-jiahao",
+    "rarity": "S",
+    "name": "白家浩",
+    "originalName": "Bai (369) Jiahao",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国河南",
+    "occupation": "职业选手",
+    "shortBio": "诸般苦难化枷锁，今日方知我是我",
+    "domainName": "英雄联盟",
+    "domainRank": 42,
+    "birthDate": "2001年7月",
+    "deathDate": null,
+    "ageDisplay": "23岁",
+    "stats": {
+      "physique": 85,
+      "intellect": 57,
+      "appearance": 41,
+      "wealth": 28,
+      "fame": 95,
+      "luck": 14
+    },
+    "talents": [
+      {
+        "name": "瓦场悟道",
+        "grade": "S"
+      },
+      {
+        "name": "拉扯",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 88,
+    "customXp": 500,
+    "portraitVersion": "e1c84ab2"
+  },
+  {
+    "id": "369-copy",
+    "rarity": "F",
+    "name": "「九妹」白家浩",
+    "originalName": "Bai (369) Jiahao",
+    "gender": "女",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "职业主播",
+    "shortBio": "九妹九妹，滔博的大腿",
+    "birthDate": "2001年7月",
+    "deathDate": null,
+    "ageDisplay": "23岁",
+    "stats": {
+      "physique": 85,
+      "intellect": 57,
+      "appearance": 41,
+      "wealth": 28,
+      "fame": 95,
+      "luck": 14
+    },
+    "talents": [
+      {
+        "name": "瓦场悟道",
+        "grade": "S"
+      },
+      {
+        "name": "脾气好点吧",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 88,
+    "customXp": 500,
+    "portraitVersion": "90fb5342"
+  },
+  {
+    "id": "uzi-jian-zihao",
+    "rarity": "S",
+    "name": "简自豪",
+    "originalName": "Jian (Uzi) Zihao",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "永远的神",
+    "shortBio": "从未如此美妙的开局，请为我欢呼，为我喝彩",
+    "domainName": "英雄联盟",
+    "domainRank": 13,
+    "birthDate": "1997年4月",
+    "deathDate": null,
+    "ageDisplay": "21岁",
+    "stats": {
+      "physique": 34,
+      "intellect": 15,
+      "appearance": 33,
+      "wealth": 18,
+      "fame": 61,
+      "luck": 27
+    },
+    "talents": [
+      {
+        "name": "狂犬操作",
+        "grade": "S"
+      },
+      {
+        "name": "暗夜猎手",
+        "grade": "S"
+      },
+      {
+        "name": "名人堂",
+        "grade": "S"
+      },
+      {
+        "name": "洗澡",
+        "grade": "C"
+      },
+      {
+        "name": "简灯笼",
+        "grade": "C"
+      }
+    ],
+    "totalScore": 96,
+    "customXp": 500,
+    "portraitVersion": "03b49051"
+  },
+  {
+    "id": "jackeylove",
+    "rarity": "S",
+    "name": "喻文波",
+    "originalName": "Jackeylove",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国/越南",
+    "occupation": "职业选手/记者",
+    "shortBio": "我们会创造新的历史",
+    "domainName": "英雄联盟",
+    "domainRank": 18,
+    "birthDate": "2000年11月",
+    "deathDate": null,
+    "ageDisplay": "23岁",
+    "stats": {
+      "physique": 82,
+      "intellect": 51,
+      "appearance": 85,
+      "wealth": 66,
+      "fame": 61,
+      "luck": 80
+    },
+    "talents": [
+      {
+        "name": "100%参团",
+        "grade": "S"
+      },
+      {
+        "name": "伟大的性格",
+        "grade": "S"
+      },
+      {
+        "name": "越南战俘",
+        "grade": "F"
+      },
+      {
+        "name": "陀螺",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 95,
+    "customXp": 500,
+    "portraitVersion": "e95522f3"
+  },
+  {
+    "id": "elk",
+    "rarity": "F",
+    "name": "赵嘉豪",
+    "originalName": "Zhao (Elk) Jiahao",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "小人国国王",
+    "shortBio": "赵大哥，我们错了",
+    "birthDate": "2001年9月",
+    "deathDate": null,
+    "ageDisplay": "23岁",
+    "stats": {
+      "physique": 67,
+      "intellect": 76,
+      "appearance": 98,
+      "wealth": 37,
+      "fame": 69,
+      "luck": 30
+    },
+    "talents": [
+      {
+        "name": "清者自清",
+        "grade": "S"
+      },
+      {
+        "name": "雾都孤儿",
+        "grade": "S"
+      },
+      {
+        "name": "旧梦",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 79,
+    "customXp": 500,
+    "portraitVersion": "7d269b87"
+  },
+  {
+    "id": "theshy",
+    "rarity": "F",
+    "name": "姜承禄",
+    "originalName": "강승록 (Theshy)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "韩国",
+    "occupation": "僵王博士",
+    "shortBio": "以Chovy的实力一直没有世界冠军很可惜，希望他能圆梦拿一次冠军",
+    "birthDate": "1999年11月",
+    "deathDate": null,
+    "ageDisplay": "24岁",
+    "stats": {
+      "physique": 75,
+      "intellect": 85,
+      "appearance": 80,
+      "wealth": 85,
+      "fame": 95,
+      "luck": 75
+    },
+    "talents": [
+      {
+        "name": "s8shy",
+        "grade": "F"
+      },
+      {
+        "name": "断手蜈蚣",
+        "grade": "F"
+      },
+      {
+        "name": "春风",
+        "grade": "F"
+      },
+      {
+        "name": "头选",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 48,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "97a02120"
+  },
+  {
+    "id": "sun-xiaochuan",
+    "rarity": "F",
+    "name": "孙笑川",
+    "originalName": "Sun Xiaochuan",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "日本",
+    "occupation": "天皇",
+    "shortBio": "NM$L",
+    "birthDate": "1990年5月",
+    "deathDate": null,
+    "ageDisplay": "28岁",
+    "stats": {
+      "physique": 0,
+      "intellect": 0,
+      "appearance": 0,
+      "wealth": 0,
+      "fame": 0,
+      "luck": 0
+    },
+    "talents": [
+      {
+        "name": "抽象带篮子",
+        "grade": "F"
+      },
+      {
+        "name": "口嗨艺术",
+        "grade": "F"
+      },
+      {
+        "name": "小米粥",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 0,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "ff0362b2"
   }
 ]
