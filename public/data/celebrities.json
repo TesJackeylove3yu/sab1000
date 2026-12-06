@@ -2392,6 +2392,10 @@
       {
         "name": "团队核心",
         "grade": "B"
+      },
+      {
+        "name": "黑牛演讲",
+        "grade": "S"
       }
     ],
     "totalScore": 88,
@@ -3525,7 +3529,7 @@
     "id": "edg-smoogy",
     "rarity": "S",
     "name": "张钊",
-    "originalName": "Zhang Zhao (Smoogy)",
+    "originalName": "Zhang Zhao (Smoggy)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国",
@@ -4007,5 +4011,641 @@
     "totalScore": 92,
     "customXp": 500,
     "portraitVersion": "9ecde6c6"
+  },
+  {
+    "id": "otto",
+    "rarity": "F",
+    "name": "侯国玉",
+    "originalName": "Hou Guoyu (Otto)",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "吉吉国",
+    "occupation": "尸体",
+    "shortBio": "上路被三人越塔打野不在我怎么去！",
+    "birthDate": "1994年",
+    "deathDate": null,
+    "ageDisplay": "30岁",
+    "stats": {
+      "physique": 0,
+      "intellect": 40,
+      "appearance": 16,
+      "wealth": 18,
+      "fame": 0,
+      "luck": 50
+    },
+    "talents": [
+      {
+        "name": "抗压背锅",
+        "grade": "D"
+      },
+      {
+        "name": "Q啊为什么不Q",
+        "grade": "F"
+      },
+      {
+        "name": "果木烤鸭",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 0,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "b60621fe"
+  },
+  {
+    "id": "shan-niruo",
+    "rarity": "F",
+    "name": "滕杨天下",
+    "originalName": "ShinyRuo",
+    "gender": "男",
+    "era": "上海",
+    "civilization": "本科",
+    "occupation": "主播",
+    "shortBio": "主播是不可能做那些违法乱纪的事情的",
+    "birthDate": "1993年7月",
+    "deathDate": null,
+    "ageDisplay": "25岁",
+    "stats": {
+      "physique": 7,
+      "intellect": 8,
+      "appearance": 0,
+      "wealth": 71,
+      "fame": 2,
+      "luck": 55
+    },
+    "talents": [
+      {
+        "name": "劳内",
+        "grade": "B"
+      },
+      {
+        "name": "好帅的远射",
+        "grade": "C"
+      },
+      {
+        "name": "狱警不在",
+        "grade": "F"
+      },
+      {
+        "name": "小播一会",
+        "grade": "F"
+      },
+      {
+        "name": "终极一战",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 3,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "628be84e"
+  },
+  {
+    "id": "gunmu",
+    "rarity": "F",
+    "name": "棍母",
+    "originalName": "Gunmu",
+    "gender": "棍母",
+    "era": "棍母",
+    "civilization": "棍母",
+    "occupation": "棍母",
+    "shortBio": "一个普通的老太太",
+    "birthDate": "1880年1月",
+    "deathDate": "1880年1月",
+    "ageDisplay": "0岁",
+    "remainingLifespan": "剩余0年",
+    "stats": {
+      "physique": 0,
+      "intellect": 0,
+      "appearance": 0,
+      "wealth": 0,
+      "fame": 0,
+      "luck": 0
+    },
+    "talents": [
+      {
+        "name": "棍母",
+        "grade": "F"
+      },
+      {
+        "name": "棍母",
+        "grade": "F"
+      },
+      {
+        "name": "棍母",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 0,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "79b658f9"
+  },
+  {
+    "id": "xuan",
+    "rarity": "F",
+    "name": "许昊龙",
+    "originalName": "Last Xuan、",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "福州",
+    "occupation": "炫狗",
+    "shortBio": "炫神一怒天地抖，怒断僵尸斩马首",
+    "birthDate": "1998年8月",
+    "deathDate": null,
+    "ageDisplay": "27岁",
+    "stats": {
+      "physique": 0,
+      "intellect": 35,
+      "appearance": 9,
+      "wealth": 9,
+      "fame": 0,
+      "luck": 8
+    },
+    "talents": [
+      {
+        "name": "白衣大莱",
+        "grade": "F"
+      },
+      {
+        "name": "汤圆",
+        "grade": "D"
+      },
+      {
+        "name": "炫步",
+        "grade": "C"
+      },
+      {
+        "name": "绿豆",
+        "grade": "F"
+      },
+      {
+        "name": "我砍我再砍",
+        "grade": "F"
+      },
+      {
+        "name": "S6第一个王者",
+        "grade": "S"
+      }
+    ],
+    "totalScore": 2,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "b0039c80",
+    "legacyIds": [
+      "new-fool-2"
+    ]
+  },
+  {
+    "id": "han-jinlong",
+    "rarity": "F",
+    "name": "韩金龙",
+    "originalName": "Wuhu Dasima",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "芜湖",
+    "occupation": "大司",
+    "shortBio": "接下来我将一次不死并超神",
+    "birthDate": "1988年3月",
+    "deathDate": null,
+    "ageDisplay": "32岁",
+    "stats": {
+      "physique": 0,
+      "intellect": 17,
+      "appearance": 0,
+      "wealth": 29,
+      "fame": 19,
+      "luck": 65
+    },
+    "talents": [
+      {
+        "name": "肉蛋葱鸡",
+        "grade": "F"
+      },
+      {
+        "name": "金牌讲师",
+        "grade": "F"
+      },
+      {
+        "name": "回首掏",
+        "grade": "F"
+      },
+      {
+        "name": "没茅台",
+        "grade": "F"
+      },
+      {
+        "name": "正方形打野",
+        "grade": "F"
+      },
+      {
+        "name": "韩厅",
+        "grade": "A"
+      }
+    ],
+    "totalScore": 4,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "7c4312df"
+  },
+  {
+    "id": "lu-benwei",
+    "rarity": "F",
+    "name": "卢本伟",
+    "originalName": "Wh1t3zZ",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "主播",
+    "shortBio": "五五开吧，我经常单杀他的",
+    "birthDate": "1993年8月",
+    "deathDate": null,
+    "ageDisplay": "24岁",
+    "stats": {
+      "physique": 10,
+      "intellect": 60,
+      "appearance": 52,
+      "wealth": 70,
+      "fame": 33,
+      "luck": 41
+    },
+    "talents": [
+      {
+        "name": "S3亚军",
+        "grade": "A"
+      },
+      {
+        "name": "番茄连招",
+        "grade": "B"
+      },
+      {
+        "name": "29杀",
+        "grade": "F"
+      },
+      {
+        "name": "我卢本伟",
+        "grade": "F"
+      },
+      {
+        "name": "没有开挂",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 55,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "6e54caf3"
+  },
+  {
+    "id": "new-fool-1",
+    "rarity": "F",
+    "name": "王楚淇",
+    "originalName": "Chuqi Wang",
+    "gender": "男",
+    "era": "中乙",
+    "civilization": "江苏苏宁",
+    "occupation": "职业球员",
+    "shortBio": "卡里克一声剑来，曼联先斩天下第一，再斩天下第二，重回陆地神仙之境",
+    "birthDate": "1999年2月",
+    "deathDate": null,
+    "ageDisplay": "22岁",
+    "stats": {
+      "physique": 74,
+      "intellect": 52,
+      "appearance": 54,
+      "wealth": 52,
+      "fame": 49,
+      "luck": 12
+    },
+    "talents": [
+      {
+        "name": "中乙六分钟",
+        "grade": "F"
+      },
+      {
+        "name": "任务哨",
+        "grade": "F"
+      },
+      {
+        "name": "蓝白恐怖",
+        "grade": "D"
+      },
+      {
+        "name": "赛后遗书",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 6,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "0a3b9e6b"
+  },
+  {
+    "id": "dao-ge",
+    "rarity": "F",
+    "name": "关瑞生",
+    "originalName": "Dao Ge",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "辽宁",
+    "occupation": "废物",
+    "shortBio": "哒哒哒滴哒哒",
+    "birthDate": "1800年2月",
+    "deathDate": null,
+    "ageDisplay": "39岁",
+    "stats": {
+      "physique": 0,
+      "intellect": 0,
+      "appearance": 0,
+      "wealth": 13,
+      "fame": 12,
+      "luck": 17
+    },
+    "talents": [
+      {
+        "name": "生吃硬造",
+        "grade": "F"
+      },
+      {
+        "name": "东北往事",
+        "grade": "D"
+      },
+      {
+        "name": "FW刀",
+        "grade": "C"
+      },
+      {
+        "name": "虎哥",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 7,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "93338d35"
+  },
+  {
+    "id": "hu-ge",
+    "rarity": "F",
+    "name": "柴浩",
+    "originalName": "Hu Ge",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "主播",
+    "shortBio": "杀马特团长你还我徒弟",
+    "birthDate": "1800年8月",
+    "deathDate": null,
+    "ageDisplay": "40岁",
+    "stats": {
+      "physique": 122,
+      "intellect": 19,
+      "appearance": 9,
+      "wealth": 6,
+      "fame": 54,
+      "luck": 66
+    },
+    "talents": [
+      {
+        "name": "东百往事",
+        "grade": "B"
+      },
+      {
+        "name": "猛虎过江",
+        "grade": "S"
+      },
+      {
+        "name": "半辆奔驰",
+        "grade": "S"
+      },
+      {
+        "name": "惊鸿一瞥",
+        "grade": "S"
+      },
+      {
+        "name": "刀哥",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 8,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "92a385db"
+  },
+  {
+    "id": "shamate-tuanzhang",
+    "rarity": "F",
+    "name": "杀马特团长",
+    "originalName": "Shamatetuanzhang",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "中国",
+    "occupation": "主播",
+    "shortBio": "杀马特团长，我到沈阳了",
+    "birthDate": "1820年",
+    "deathDate": null,
+    "ageDisplay": "38岁",
+    "stats": {
+      "physique": 73,
+      "intellect": 15,
+      "appearance": 19,
+      "wealth": 5,
+      "fame": 39,
+      "luck": 27
+    },
+    "talents": [
+      {
+        "name": "东百往事",
+        "grade": "F"
+      },
+      {
+        "name": "贵物",
+        "grade": "F"
+      },
+      {
+        "name": "沈阳大街",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 9,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "e109a657"
+  },
+  {
+    "id": "chen-ze",
+    "rarity": "F",
+    "name": "陈泽",
+    "originalName": "Chen Ze",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "黑龙江",
+    "occupation": "主播",
+    "shortBio": "ok了老铁们",
+    "birthDate": "1999年",
+    "deathDate": null,
+    "ageDisplay": "25岁",
+    "stats": {
+      "physique": 62,
+      "intellect": 50,
+      "appearance": 65,
+      "wealth": 59,
+      "fame": 69,
+      "luck": 54
+    },
+    "talents": [
+      {
+        "name": "流量密码",
+        "grade": "F"
+      },
+      {
+        "name": "千万粉丝",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 10,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "253f80f5"
+  },
+  {
+    "id": "gezi",
+    "rarity": "F",
+    "name": "鸽子神",
+    "originalName": "Gezishen",
+    "gender": "男",
+    "era": "近代",
+    "civilization": "中国",
+    "occupation": "主播",
+    "shortBio": "你的压力有点爆大了",
+    "birthDate": "1880年3月",
+    "deathDate": null,
+    "ageDisplay": "35岁",
+    "stats": {
+      "physique": 30,
+      "intellect": 32,
+      "appearance": 54,
+      "wealth": 28,
+      "fame": 49,
+      "luck": 23
+    },
+    "talents": [
+      {
+        "name": "老弟的压压",
+        "grade": "F"
+      },
+      {
+        "name": "老弟的雷压",
+        "grade": "F"
+      },
+      {
+        "name": "老弟的骚压",
+        "grade": "F"
+      },
+      {
+        "name": "老弟的钢压",
+        "grade": "F"
+      },
+      {
+        "name": "老弟的塞压",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 11,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "65008fdd"
+  },
+  {
+    "id": "coke",
+    "rarity": "F",
+    "name": "蒋帅",
+    "originalName": "Coke",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "火影忍者",
+    "occupation": "小猫老弟",
+    "shortBio": "蒋是姓，帅是命，我是蒋帅有性病",
+    "birthDate": "2003年9月",
+    "deathDate": null,
+    "ageDisplay": "17岁",
+    "stats": {
+      "physique": 54,
+      "intellect": 58,
+      "appearance": 86,
+      "wealth": 63,
+      "fame": 70,
+      "luck": 29
+    },
+    "talents": [
+      {
+        "name": "汗流浃背了吧",
+        "grade": "S"
+      },
+      {
+        "name": "老弟",
+        "grade": "S"
+      },
+      {
+        "name": "痞颜",
+        "grade": "S"
+      },
+      {
+        "name": "啊吗特拉斯",
+        "grade": "A"
+      },
+      {
+        "name": "饭后闲步",
+        "grade": "B"
+      }
+    ],
+    "totalScore": 12,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "e4b8f338"
+  },
+  {
+    "id": "f8fq",
+    "rarity": "F",
+    "name": "张顺飞",
+    "originalName": "Zhang Shunfei",
+    "gender": "男",
+    "era": "当代",
+    "civilization": "抽象工作室",
+    "occupation": "直播员",
+    "shortBio": "咦，这都有礼物收的哦，吼吼吼，夸脏哦",
+    "birthDate": "1880年10月",
+    "deathDate": null,
+    "ageDisplay": "0岁",
+    "stats": {
+      "physique": 8,
+      "intellect": 8,
+      "appearance": 8,
+      "wealth": 8,
+      "fame": 8,
+      "luck": 8
+    },
+    "talents": [
+      {
+        "name": "飞八分钱",
+        "grade": "F"
+      },
+      {
+        "name": "干飞马",
+        "grade": "F"
+      },
+      {
+        "name": "干的飞马",
+        "grade": "F"
+      },
+      {
+        "name": "笑哈哈",
+        "grade": "F"
+      }
+    ],
+    "totalScore": 1,
+    "customXp": 300,
+    "customGold": 0,
+    "portraitVersion": "8ae49938"
   }
 ]
