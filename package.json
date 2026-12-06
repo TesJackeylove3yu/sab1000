@@ -1,11 +1,10 @@
 {
   "name": "human-card-phase0",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.2.6",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "editor": "node scripts/editor-server.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
