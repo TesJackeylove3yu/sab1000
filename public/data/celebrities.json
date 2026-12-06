@@ -865,7 +865,7 @@
     "id": "edg-zmjjkk",
     "rarity": "S",
     "name": "郑永康",
-    "originalName": "Zheng Yongkang (Zmjjkk)",
+    "originalName": "Zheng Yongkang (ZmjjKK)",
     "gender": "男",
     "era": "当代",
     "civilization": "中国",
@@ -899,6 +899,10 @@
       },
       {
         "name": "我从山中来",
+        "grade": "S"
+      },
+      {
+        "name": "以下犯上",
         "grade": "S"
       }
     ],
@@ -1275,7 +1279,7 @@
   {
     "id": "diego-maradona",
     "rarity": "S",
-    "name": "迭戈·阿曼多·马拉多纳",
+    "name": "迭戈·马拉多纳",
     "originalName": "Diego Armando Maradona",
     "gender": "男",
     "era": "现代",
@@ -1317,7 +1321,7 @@
   {
     "id": "cristiano-ronaldo",
     "rarity": "S",
-    "name": "克里斯蒂亚诺·罗纳尔多·多斯桑托斯",
+    "name": "克里斯蒂亚诺·罗纳尔多",
     "originalName": "Cristiano Ronaldo",
     "gender": "男",
     "era": "当代",
@@ -1490,7 +1494,7 @@
   {
     "id": "zinedine-zidane",
     "rarity": "S",
-    "name": "齐内丁·耶齐德·齐达内",
+    "name": "齐内丁·齐达内",
     "originalName": "Zinedine Zidane",
     "gender": "男",
     "era": "当代",
@@ -1612,7 +1616,7 @@
   {
     "id": "ronaldinho",
     "rarity": "S",
-    "name": "罗纳尔多·德阿西斯·莫雷拉",
+    "name": "罗纳尔迪尼奥",
     "originalName": "Ronaldo de Assis Moreira",
     "gender": "男",
     "era": "当代",
@@ -1693,7 +1697,7 @@
   {
     "id": "erling-haaland",
     "rarity": "S",
-    "name": "埃尔林·布劳特·哈兰德",
+    "name": "埃尔林·哈兰德",
     "originalName": "Erling Braut Haaland",
     "gender": "男",
     "era": "当代",
@@ -1810,7 +1814,7 @@
   {
     "id": "david-beckham",
     "rarity": "S",
-    "name": "大卫·罗伯特·约瑟夫·贝克汉姆爵士",
+    "name": "大卫·贝克汉姆",
     "originalName": "David Beckham",
     "gender": "男",
     "era": "当代",
@@ -2968,7 +2972,7 @@
   {
     "id": "andrea-kimi-antonelli",
     "rarity": "S",
-    "name": "勒克莱尔",
+    "name": "基米·安东内利",
     "originalName": "Andrea Kimi Antonelli",
     "gender": "男",
     "era": "当代",
@@ -3735,7 +3739,7 @@
   {
     "id": "neymar-jr",
     "rarity": "S",
-    "name": "内马尔·达席尔瓦·桑托斯·儒尼奥尔",
+    "name": "内马尔",
     "originalName": "Neymar da Silva Santos Júnior",
     "gender": "男",
     "era": "当代",
