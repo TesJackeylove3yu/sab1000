@@ -26,7 +26,7 @@ export function getShopSlotCount(level: number): 2 | 3 | 4 {
  * 计算商店卡包刷新权重：
  * - 仅包含当前等级已解锁的卡包；
  * - 白色卡包在任何等级下保底 >= 12%；
- * - 炫彩色卡包在 Lv 100 时为 1.0%，每升 1 级 +0.08%，封顶 5.0%。
+ * - 炫彩卡包在 Lv 100 时为 1.0%，每升 1 级 +0.08%，封顶 5.0%。
  */
 export function getShopTierWeights(level: number): Partial<Record<PackTier, number>> {
   const safeLevel = Math.max(1, Math.floor(level));

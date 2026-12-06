@@ -1,21 +1,35 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
-import { AlertCircle, Coins, RotateCcw, Trash2 } from 'lucide-react';
+import { AlertCircle, Coins, Lock, RotateCcw, Trash2, Unlock } from 'lucide-react';
 import { getSellableCardsTotalGold, isCardSellable } from '../../engine/pricing';
 import {
   ActivePullSession,
   BatchSellResult,
   SellAllResult,
   SellCurrentCardResult,
+  useGameStore,
 } from '../../store/useGameStore';
 import { HumanCard } from '../../types/card';
 import { HumanCardView } from '../card/HumanCardView';
 import {
+  CardLockedOverlay,
   CardSelectCheckbox,
   SelectionActionBar,
   useCardSelection,
 } from '../card/SelectionControls';
+
+const DEPTH_SCALES = [1, 0.88, 0.78, 0.7, 0.64] as const;
+const RAPID_TAP_THRESHOLD_MS = 350;
+const PAUSE_REBOUND_MS = 450;
+const MAX_GHOST_CARDS = 4;
+
+interface LeavingGhostCard {
+  key: string;
+  card: HumanCard;
+  scale: number;
+  zIndex: number;
+}
 
 interface TenPullResultsProps {
   session: ActivePullSession;
@@ -37,17 +51,37 @@ export function TenPullResults({
   onSellAllInSummary,
   onSellSelectedInSummary,
   onComplete,
-  onZoomRadar,
+  onZoomRadar: _onZoomRadar,
   onInspectCard,
 }: TenPullResultsProps) {
+  const activeTab = useGameStore((s) => s.activeTab);
+  const toggleCardLock = useGameStore((s) => s.toggleCardLock);
+  const lockCards = useGameStore((s) => s.lockCards);
+
   const [sAlertOpen, setSAlertOpen] = useState(false);
   const [batchConfirmOpen, setBatchConfirmOpen] = useState(false);
+  const [summaryNotice, setSummaryNotice] = useState<string | null>(null);
+
+  // 3.1 连点景深递进动效状态
+  const [currentScale, setCurrentScale] = useState<number>(1);
+  const [leavingGhosts, setLeavingGhosts] = useState<LeavingGhostCard[]>([]);
+  const lastAdvanceAtRef = useRef<number>(0);
+  const depthStepRef = useRef<number>(0);
+  const resetDepthTimerRef = useRef<number | null>(null);
+  const ghostCleanupTimersRef = useRef<number[]>([]);
+  const ghostSeqRef = useRef<number>(0);
+  const prevIndexRef = useRef<number>(session.activeIndex);
+  const prevCardRef = useRef<HumanCard>(session.cards[session.activeIndex] ?? session.cards[0]!);
+  const currentScaleRef = useRef<number>(1);
+  currentScaleRef.current = currentScale;
 
   const {
     selectionMode,
     selectedUids,
     exitSelection,
     toggleSelect,
+    clearSelection,
+    selectAll,
     pruneSelection,
     getPressHandlers,
     consumeSuppressedClick,
@@ -57,30 +91,127 @@ export function TenPullResults({
   const currentCard = session.cards[session.activeIndex] ?? session.cards[0]!;
   const isSummaryGrid = session.inSummary && !isPausedByLegendary;
 
+  const clearDepthTimers = () => {
+    if (resetDepthTimerRef.current !== null) {
+      window.clearTimeout(resetDepthTimerRef.current);
+      resetDepthTimerRef.current = null;
+    }
+    for (const tid of ghostCleanupTimersRef.current) {
+      window.clearTimeout(tid);
+    }
+    ghostCleanupTimersRef.current = [];
+  };
+
+  useEffect(() => {
+    return () => {
+      clearDepthTimers();
+    };
+  }, []);
+
+  // S/F 特殊卡切入时立即中断连点、清理残影并回正
+  useEffect(() => {
+    if (isPausedByLegendary || isSummaryGrid) {
+      clearDepthTimers();
+      lastAdvanceAtRef.current = 0;
+      depthStepRef.current = 0;
+      setCurrentScale(1);
+      setLeavingGhosts([]);
+    }
+  }, [isPausedByLegendary, isSummaryGrid]);
+
+  useLayoutEffect(() => {
+    const prevIdx = prevIndexRef.current;
+    const prevCard = prevCardRef.current;
+    prevIndexRef.current = session.activeIndex;
+    prevCardRef.current = currentCard;
+
+    if (session.activeIndex === prevIdx) {
+      return;
+    }
+
+    if (isPausedByLegendary || session.inSummary) {
+      clearDepthTimers();
+      lastAdvanceAtRef.current = 0;
+      depthStepRef.current = 0;
+      setCurrentScale(1);
+      setLeavingGhosts([]);
+      return;
+    }
+
+    const now = Date.now();
+    const isRapidTap =
+      lastAdvanceAtRef.current > 0 && now - lastAdvanceAtRef.current < RAPID_TAP_THRESHOLD_MS;
+    lastAdvanceAtRef.current = now;
+
+    const nextStep = isRapidTap ? Math.min(DEPTH_SCALES.length - 1, depthStepRef.current + 1) : 0;
+    depthStepRef.current = nextStep;
+    const nextScale = DEPTH_SCALES[nextStep] ?? 0.64;
+
+    const prevScale = currentScaleRef.current;
+    ghostSeqRef.current += 1;
+    const ghostKey = `${prevCard.uid}-${ghostSeqRef.current}`;
+    const ghostZ = 20 + ghostSeqRef.current;
+
+    setLeavingGhosts((prev) =>
+      [...prev, { key: ghostKey, card: prevCard, scale: prevScale, zIndex: ghostZ }].slice(
+        -MAX_GHOST_CARDS,
+      ),
+    );
+    setCurrentScale(nextScale);
+
+    const removeTimer = window.setTimeout(() => {
+      setLeavingGhosts((prev) => prev.filter((item) => item.key !== ghostKey));
+    }, 240);
+    ghostCleanupTimersRef.current.push(removeTimer);
+
+    if (resetDepthTimerRef.current !== null) {
+      window.clearTimeout(resetDepthTimerRef.current);
+    }
+    resetDepthTimerRef.current = window.setTimeout(() => {
+      resetDepthTimerRef.current = null;
+      depthStepRef.current = 0;
+      setCurrentScale(1);
+      setLeavingGhosts([]);
+    }, PAUSE_REBOUND_MS);
+  }, [session.activeIndex, session.inSummary, isPausedByLegendary, currentCard]);
+
   useEffect(() => {
     if (!isSummaryGrid) {
       exitSelection();
       setBatchConfirmOpen(false);
+      setSummaryNotice(null);
     }
   }, [isSummaryGrid, exitSelection]);
 
   useEffect(() => {
-    const validUnsold = new Set(
-      session.cards.filter((c) => !session.soldUids.includes(c.uid)).map((c) => c.uid),
+    const validSelectable = new Set(
+      session.cards
+        .filter((c) => !session.soldUids.includes(c.uid) && !c.isLocked)
+        .map((c) => c.uid),
     );
-    pruneSelection(validUnsold);
+    pruneSelection(validSelectable);
   }, [session.cards, session.soldUids, pruneSelection]);
 
   const unsoldSellableCards = session.cards.filter(
-    (c) => !soldSet.has(c.uid) && isCardSellable(c),
+    (c) => !soldSet.has(c.uid) && !c.isLocked && isCardSellable(c),
   );
   const sellableTotalGold = getSellableCardsTotalGold(unsoldSellableCards);
-  const hasUnsoldSCard = session.cards.some(
-    (c) => !soldSet.has(c.uid) && !isCardSellable(c),
-  );
+
+  const selectableSummaryUids = session.cards
+    .filter((c) => !soldSet.has(c.uid) && !c.isLocked)
+    .map((c) => c.uid);
+  const allSummarySelected =
+    selectableSummaryUids.length > 0 &&
+    selectableSummaryUids.every((uid) => selectedUids.has(uid));
+
+  const handleStageAdvance = () => {
+    if (isPausedByLegendary) return;
+    onAdvanceNext();
+  };
 
   const handleQuickSellClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
+    if (isPausedByLegendary) return;
     const res = onSellCurrent();
     if (res.blockedByS) {
       setSAlertOpen(true);
@@ -95,7 +226,7 @@ export function TenPullResults({
   };
 
   const selectedSummaryCards = session.cards.filter(
-    (c) => selectedUids.has(c.uid) && !soldSet.has(c.uid),
+    (c) => selectedUids.has(c.uid) && !soldSet.has(c.uid) && !c.isLocked,
   );
   const selectedSellableCards = selectedSummaryCards.filter((c) => isCardSellable(c));
   const selectedHasS = selectedSummaryCards.some((c) => !isCardSellable(c));
@@ -127,6 +258,23 @@ export function TenPullResults({
     executeBatchSell();
   };
 
+  const handleBatchLockClick = () => {
+    if (selectedUids.size === 0) return;
+    const lockedCount = lockCards(Array.from(selectedUids));
+    clearSelection();
+    if (lockedCount > 0) {
+      setSummaryNotice(`已锁定 ${lockedCount} 张人物卡`);
+    }
+  };
+
+  const handleToggleSelectAllSummary = () => {
+    if (allSummarySelected) {
+      clearSelection();
+    } else {
+      selectAll(selectableSummaryUids);
+    }
+  };
+
   const portalToBody = (node: ReactNode) =>
     typeof document !== 'undefined' ? createPortal(node, document.body) : node;
 
@@ -151,7 +299,7 @@ export function TenPullResults({
             </div>
             <h4 className="text-sm font-bold text-white">神级卡不可售卖</h4>
             <p className="mt-1.5 text-xs leading-relaxed text-neutral-300">
-              「神」级名人卡仅可保留收藏或通过赠卡码转赠他人，无法直接售卖换取金币。
+              「神」级名人卡仅可保留收藏，无法直接售卖换取金币。
             </p>
             <button
               type="button"
@@ -208,54 +356,65 @@ export function TenPullResults({
     : null;
 
   if (isSummaryGrid) {
-    return (
-      <div className="space-y-5 pb-14" data-testid="tenpull-summary-grid">
-        {/* 总览操作区：一键售出全部 & 继续开包 */}
-        <div className="flex flex-wrap items-center justify-end gap-3">
+    const floatingSummaryActions =
+      activeTab === 'pack' && !selectionMode ? (
+        <div
+          data-testid="summary-floating-actions"
+          className="font-sans-ui fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-center gap-2.5 sm:right-8"
+        >
           <button
             type="button"
             onClick={handleSellAllClick}
-            disabled={unsoldSellableCards.length === 0 && !hasUnsoldSCard}
+            disabled={unsoldSellableCards.length === 0}
             data-testid="sell-all-btn"
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-amber-300/45 bg-amber-500/20 px-4 py-2 text-xs font-semibold text-amber-100 transition hover:bg-amber-500/35 disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-amber-300/55 bg-[#1a1a1a]/95 px-4 py-2.5 text-sm font-semibold text-amber-100 shadow-xl backdrop-blur-xs transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-45"
           >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>
-              {unsoldSellableCards.length > 0
-                ? `一键售出全部 (${sellableTotalGold}G)`
-                : hasUnsoldSCard
-                  ? '一键售出全部 (仅余神卡)'
-                  : '已全部售出'}
-            </span>
+            <Trash2 className="h-4 w-4 shrink-0" />
+            <span>{`卖出全部（${sellableTotalGold}G）`}</span>
           </button>
 
           <button
             type="button"
             onClick={onComplete}
             data-testid="continue-open-pack-btn"
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-white px-5 py-2 text-xs font-semibold text-[#1a1a1a] transition hover:bg-white/90"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-white px-5 py-2.5 text-sm font-semibold text-[#1a1a1a] shadow-xl transition hover:bg-white/90"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-4 w-4 shrink-0" />
             <span>继续开包</span>
           </button>
         </div>
+      ) : null;
 
-        {/* 总览网格：支持长按多选，正常状态点击全屏查看 */}
+    return (
+      <div className="space-y-4 pb-28" data-testid="tenpull-summary-grid">
+        {summaryNotice && (
+          <div
+            data-testid="summary-notice"
+            className="rounded-[7px] border border-white/20 bg-white/8 px-3.5 py-2 text-xs text-white"
+          >
+            {summaryNotice}
+          </div>
+        )}
+
+        {/* 总览网格：右上角带方形锁定键，禁用直接六维放大，长按进入选择模式 */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {session.cards.map((card) => {
             const isSold = soldSet.has(card.uid);
-            const canSelect = !isSold;
-            const pressHandlers = getPressHandlers(card.uid, canSelect);
+            const isLocked = Boolean(card.isLocked);
+            const canEnterSelection = !isSold;
+            const canSelectItem = !isSold && !isLocked;
+            const pressHandlers = getPressHandlers(card.uid, canEnterSelection, canSelectItem);
             const isSelected = selectedUids.has(card.uid);
 
             return (
               <div
                 key={card.uid}
                 data-testid={`summary-card-${card.uid}`}
+                data-locked={isLocked ? 'true' : 'false'}
                 className="relative w-full select-none"
                 {...pressHandlers}
               >
-                {selectionMode && canSelect && (
+                {selectionMode && canSelectItem && (
                   <CardSelectCheckbox
                     uid={card.uid}
                     cardName={card.name}
@@ -264,17 +423,50 @@ export function TenPullResults({
                   />
                 )}
 
+                {!isSold && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const nextLocked = toggleCardLock(card.uid);
+                      if (nextLocked && isSelected) {
+                        toggleSelect(card.uid);
+                      }
+                    }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    data-testid={`summary-lock-btn-${card.uid}`}
+                    aria-label={isLocked ? `解锁 ${card.name}` : `锁定 ${card.name}`}
+                    aria-pressed={isLocked}
+                    className={`absolute top-2 right-2 z-30 flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] border transition ${
+                      isLocked
+                        ? 'border-amber-300 bg-amber-400 text-[#1a1a1a] shadow-md'
+                        : 'border-white/55 bg-black/55 text-white/75 hover:border-white hover:text-white'
+                    }`}
+                  >
+                    {isLocked ? (
+                      <Lock className="h-3.5 w-3.5 stroke-[2.2]" />
+                    ) : (
+                      <Unlock className="h-3.5 w-3.5 stroke-[2]" />
+                    )}
+                  </button>
+                )}
+
+                {selectionMode && !isSold && isLocked && <CardLockedOverlay />}
+
                 <div className={isSold ? 'opacity-45 grayscale-[35%] transition' : ''}>
                   <HumanCardView
                     card={card}
-                    onZoomRadar={selectionMode ? undefined : onZoomRadar}
+                    onZoomRadar={undefined}
+                    showNewBadge={true}
                     onClick={
                       isSold
                         ? undefined
                         : (clickedCard) => {
                             if (consumeSuppressedClick(clickedCard.uid)) return;
                             if (selectionMode) {
-                              toggleSelect(clickedCard.uid);
+                              if (!isLocked) {
+                                toggleSelect(clickedCard.uid);
+                              }
                               return;
                             }
                             onInspectCard(clickedCard);
@@ -293,10 +485,17 @@ export function TenPullResults({
           })}
         </div>
 
+        {portalToBody(floatingSummaryActions)}
+
         <SelectionActionBar
-          open={selectionMode}
+          open={activeTab === 'pack' && selectionMode}
           selectedCount={selectedUids.size}
+          selectedGoldTotal={selectedSellableGold}
+          allSelected={allSummarySelected}
+          hasSelectable={selectableSummaryUids.length > 0}
+          onToggleSelectAll={handleToggleSelectAllSummary}
           onSell={handleBatchSellClick}
+          onLock={handleBatchLockClick}
           onCancel={exitSelection}
         />
 
@@ -310,28 +509,59 @@ export function TenPullResults({
 
   return portalToBody(
     <div
-      onClick={onAdvanceNext}
+      onClick={handleStageAdvance}
       data-testid="tenpull-sequential-stage"
-      className="font-sans-ui fixed inset-0 z-40 flex cursor-pointer flex-col items-center justify-center bg-black/88 px-4 pb-8 text-white select-none"
+      className="font-sans-ui fixed inset-0 z-40 flex cursor-pointer flex-col items-center justify-center bg-[#090b10]/92 px-4 pb-8 text-white select-none"
     >
-      {/* 仅高亮当前卡面与售出按钮；卡面禁止悬停与点击查看，点击任意处翻开下一张 */}
+      {/* 景深走廊式连点切卡舞台：旧卡平滑淡出，新卡在后方递进缩小，停顿后回正 */}
       <div className="flex flex-col items-center">
-        <motion.div
-          key={currentCard.uid}
-          initial={{ opacity: 0, scale: 0.9, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 340, damping: 26 }}
-          className="pointer-events-none w-[min(82vw,340px)] shadow-[0_0_60px_-8px_rgba(255,255,255,0.22)]"
-          data-testid="tenpull-current-card"
-        >
-          <HumanCardView card={currentCard} enableTilt={false} />
-        </motion.div>
+        <div className="relative flex w-[min(82vw,340px)] items-center justify-center">
+          {/* 旧卡淡出残影（上限 4 张，处于前层平滑消散，减少闪烁） */}
+          {leavingGhosts.map((ghost) => (
+            <motion.div
+              key={ghost.key}
+              aria-hidden="true"
+              data-testid="tenpull-leaving-ghost"
+              initial={{ opacity: 0.92, scale: ghost.scale }}
+              animate={{ opacity: 0, scale: ghost.scale }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              style={{ zIndex: ghost.zIndex }}
+              className="pointer-events-none absolute inset-0"
+            >
+              <HumanCardView card={ghost.card} enableTilt={false} />
+            </motion.div>
+          ))}
+
+          {/* 当前激活卡面（外上方含场景 A「新」标签） */}
+          <motion.div
+            key={currentCard.uid}
+            initial={{
+              opacity: 0.35,
+              scale: Math.max(0.6, currentScale * 0.94),
+            }}
+            animate={{ opacity: 1, scale: currentScale }}
+            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+            data-depth-scale={currentScale}
+            className="pointer-events-none relative z-10 w-full"
+            data-testid="tenpull-current-card"
+          >
+            {currentCard.isNew && (
+              <span
+                data-testid="sequential-new-badge"
+                className="pointer-events-none absolute left-0 bottom-[calc(100%+2px)] z-30 inline-flex items-center justify-center rounded-none bg-amber-400 px-1.5 py-0.5 text-xs font-bold leading-none text-[#1a1a1a] opacity-80"
+              >
+                新
+              </span>
+            )}
+            <HumanCardView card={currentCard} enableTilt={false} />
+          </motion.div>
+        </div>
 
         <button
           type="button"
           onClick={handleQuickSellClick}
           data-testid="quick-sell-btn"
-          className={`mt-5 inline-flex cursor-pointer items-center gap-2 rounded-[7px] border px-6 py-2.5 text-xs font-semibold shadow-lg transition active:scale-95 ${
+          className={`relative z-30 mt-5 inline-flex cursor-pointer items-center gap-2 rounded-[7px] border px-6 py-2.5 text-xs font-semibold shadow-lg transition active:scale-95 ${
             isCurrentS
               ? 'border-white/30 bg-white/15 text-white hover:bg-white/25'
               : 'border-amber-300/60 bg-amber-500 text-[#1a1a1a] shadow-amber-500/25 hover:bg-amber-400'

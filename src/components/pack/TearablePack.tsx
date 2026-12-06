@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { motion } from 'framer-motion';
-import { Scissors, Sparkles } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 import { PACK_CONFIG_MAP } from '../../data/packs';
 import { playTearProgress, playTearRip } from '../../services/sfx';
 import { PackTier } from '../../types/card';
@@ -79,6 +79,7 @@ export function TearablePack({ tier, stock, onTearOpen, disabled = false }: Tear
 
   const [tearProgress, setTearProgress] = useState(0);
   const [isTearingOut, setIsTearingOut] = useState(false);
+  const [isTouchingSeal, setIsTouchingSeal] = useState(false);
 
   const sealRef = useRef<HTMLDivElement | null>(null);
   const dragOriginX = useRef<number | null>(null);
@@ -110,6 +111,7 @@ export function TearablePack({ tier, stock, onTearOpen, disabled = false }: Tear
     dragOriginX.current = clientX;
     isDraggingRef.current = true;
     movedSignificantly.current = false;
+    setIsTouchingSeal(true);
 
     if (typeof e.currentTarget.setPointerCapture === 'function') {
       try {
@@ -144,6 +146,7 @@ export function TearablePack({ tier, stock, onTearOpen, disabled = false }: Tear
 
   const handlePointerEnd = (e: PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
+    setIsTouchingSeal(false);
     if (!isDraggingRef.current) return;
     isDraggingRef.current = false;
     dragOriginX.current = null;
@@ -164,6 +167,8 @@ export function TearablePack({ tier, stock, onTearOpen, disabled = false }: Tear
   };
 
   const isPrismatic = tier === 'prismatic';
+  const tearPercent = Math.round(tearProgress * 100);
+  const showIdleArrow = canOpen && !isTouchingSeal && tearProgress === 0 && !isTearingOut;
 
   return (
     <div className="flex flex-col items-center">
@@ -180,19 +185,27 @@ export function TearablePack({ tier, stock, onTearOpen, disabled = false }: Tear
         data-testid="tearable-pack"
         data-tier={tier}
       >
-        {/* 顶部可撕开封口条（与主体严格等宽、同边框色、独立阻止冒泡） */}
+        {/* 顶部可撕开封口条（保持绝对水平，无文字无图标，水平擦除暗消 + 周期性低不透明度小箭头） */}
         <div
           ref={sealRef}
           role="button"
           tabIndex={canOpen ? 0 : -1}
           aria-label={`向右拖拽或点击撕开 ${cfg.label}`}
           data-testid="pack-tear-zone"
+          data-tear-progress={tearPercent}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
-          onTouchStart={(e) => e.stopPropagation()}
+          onTouchStart={(e) => {
+            e.stopPropagation();
+            if (canOpen) setIsTouchingSeal(true);
+          }}
           onTouchMove={(e) => e.stopPropagation()}
+          onTouchEnd={(e) => {
+            e.stopPropagation();
+            setIsTouchingSeal(false);
+          }}
           onClick={handleSealClick}
           onKeyDown={(e) => {
             if ((e.key === 'Enter' || e.key === ' ') && canOpen) {
@@ -200,39 +213,52 @@ export function TearablePack({ tier, stock, onTearOpen, disabled = false }: Tear
               triggerComplete();
             }
           }}
-          style={
-            tearProgress > 0
-              ? {
-                  transform: `translateX(${(tearProgress * 18).toFixed(1)}px) rotate(${(tearProgress * -4.5).toFixed(2)}deg)`,
-                }
-              : undefined
-          }
-          className={`relative z-20 w-full touch-none overflow-hidden rounded-t-[7px] rounded-b-none border-2 border-b-0 bg-gradient-to-r px-3 py-3 transition-transform duration-75 ${theme.borderColor} ${theme.sealGradient} ${
+          className={`relative z-20 flex h-11 w-full touch-none items-center justify-center overflow-hidden rounded-t-[7px] rounded-b-none border-2 border-b-0 bg-[#121216] ${theme.borderColor} ${
             canOpen ? 'cursor-grab active:cursor-grabbing' : 'cursor-not-allowed'
-          } ${isPrismatic ? 'pack-prismatic-foil' : ''}`}
+          }`}
         >
-          {/* 锯齿撕线纹理 */}
+          {/* 左侧已撕过区域的深暗渐隐底衬 */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] border-b-2 border-dashed border-current/45"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-black/35"
           />
 
-          {/* 动态横向撕开遮罩进度 */}
+          {/* 水平擦除层：随着撕开进度从左向右裁切消失，始终绝对水平 */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 bg-black/25 transition-[width] duration-75"
-            style={{ width: `${Math.round(tearProgress * 100)}%` }}
-          />
-
-          <div className="relative flex items-center justify-between text-xs font-bold tracking-wide">
-            <span className="inline-flex items-center gap-1.5">
-              <Scissors className="h-3.5 w-3.5" />
-              <span>{canOpen ? '向右滑撕 / 点击拆封' : '暂无此档卡包'}</span>
-            </span>
-            <span className="tabular-nums opacity-75">
-              {Math.round(tearProgress * 100)}%
-            </span>
+            data-testid="pack-tear-intact-layer"
+            style={{
+              clipPath: `inset(0 0 0 ${tearPercent}%)`,
+              WebkitClipPath: `inset(0 0 0 ${tearPercent}%)`,
+            }}
+            className={`pointer-events-none absolute inset-0 bg-gradient-to-r transition-[clip-path] ${
+              isTearingOut ? 'duration-180 ease-out' : 'duration-75 ease-linear'
+            } ${theme.sealGradient} ${isPrismatic ? 'pack-prismatic-foil' : ''}`}
+          >
+            {/* 锯齿撕线纹理 */}
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] border-b-2 border-dashed border-current/45"
+            />
           </div>
+
+          {/* 周期性低不透明度小箭头提示（高度 <= 撕开栏 1/5 = 8px，触碰即隐） */}
+          {showIdleArrow && (
+            <motion.span
+              aria-hidden="true"
+              data-testid="pack-tear-guide-arrow"
+              initial={{ x: -16, opacity: 0 }}
+              animate={{ x: [-16, 18], opacity: [0, 0.32, 0.32, 0] }}
+              transition={{
+                duration: 1.05,
+                repeat: Infinity,
+                repeatDelay: 1.85,
+                ease: 'easeInOut',
+              }}
+              className="pointer-events-none relative z-10 flex items-center justify-center"
+            >
+              <ChevronRight className="h-[7px] w-[7px] stroke-[2.5]" />
+            </motion.span>
+          )}
         </div>
 
         {/* 卡包主体（2:3 金属箔封袋，与封口完全等宽同框） */}

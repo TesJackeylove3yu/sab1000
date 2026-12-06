@@ -211,6 +211,70 @@ function areTemplateSyncedFieldsEqual(a: HumanCard, b: HumanCard): boolean {
   return true;
 }
 
+export function resolveCanonicalCelebrityId(
+  rawId: string,
+  templates: readonly CelebrityTemplate[],
+): string {
+  const trimmed = rawId.trim();
+  if (!trimmed) return trimmed;
+
+  for (const tpl of templates) {
+    if (tpl.id === trimmed) {
+      return tpl.id;
+    }
+  }
+  for (const tpl of templates) {
+    if (Array.isArray(tpl.legacyIds) && tpl.legacyIds.includes(trimmed)) {
+      return tpl.id;
+    }
+  }
+  const mappedId = LEGACY_CELEBRITY_ID_MAP[trimmed];
+  if (mappedId) {
+    for (const tpl of templates) {
+      if (tpl.id === mappedId) {
+        return tpl.id;
+      }
+    }
+    return mappedId;
+  }
+  return trimmed;
+}
+
+export function syncDiscoveredSpecialIds(
+  ids: readonly string[],
+  templates: readonly CelebrityTemplate[],
+): { ids: string[]; changed: boolean } {
+  if (ids.length === 0) {
+    return { ids: ids as string[], changed: false };
+  }
+  const nextIds: string[] = [];
+  const seen = new Set<string>();
+  let changed = false;
+
+  for (const rawId of ids) {
+    const trimmed = typeof rawId === 'string' ? rawId.trim() : '';
+    if (!trimmed) {
+      changed = true;
+      continue;
+    }
+    const resolved = templates.length > 0 ? resolveCanonicalCelebrityId(trimmed, templates) : trimmed;
+    if (resolved !== rawId) {
+      changed = true;
+    }
+    if (!seen.has(resolved)) {
+      seen.add(resolved);
+      nextIds.push(resolved);
+    } else {
+      changed = true;
+    }
+  }
+
+  return {
+    ids: changed ? nextIds : (ids as string[]),
+    changed,
+  };
+}
+
 export function syncCardWithCelebrityTemplate(
   card: HumanCard,
   template: CelebrityTemplate,
@@ -220,6 +284,12 @@ export function syncCardWithCelebrityTemplate(
   }
   const updated = templateToHumanCard(template, card.serialNumber, card.uid);
   updated.obtainedAt = card.obtainedAt;
+  if (card.isLocked) {
+    updated.isLocked = true;
+  }
+  if (card.isNew) {
+    updated.isNew = true;
+  }
   return areTemplateSyncedFieldsEqual(card, updated) ? card : updated;
 }
 

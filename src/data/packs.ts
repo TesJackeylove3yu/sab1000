@@ -98,7 +98,7 @@ export const PACK_CONFIGS: readonly PackTierConfig[] = [
   },
   {
     tier: 'prismatic',
-    label: '炫彩色卡包',
+    label: '炫彩卡包',
     unlockLevel: 100,
     priceGold: 59,
     priceVarianceRatio: 0.15,

@@ -84,6 +84,8 @@ export interface HumanCard {
   portraitVersion?: string;   // 立绘版本戳（用于防缓存）
   woodcutSeed?: number;       // D/C/B/A 普通人轻量版画头像随机种子
   obtainedAt: number;
+  isLocked?: boolean;         // 仓库与总览持久化锁定状态（缺省 false）
+  isNew?: boolean;            // 瞬态展示标记：仅限本次抽卡首次解锁的 S/F 特殊卡
 }
 
 export interface RarityMeta {

@@ -75,6 +75,7 @@ export function createDefaultPlayerSave(now: number = Date.now()): PlayerSaveSta
     shop: createInitialShopState(1, now),
     activePull: null,
     legendaryQueue: [],
+    discoveredSpecialIds: [],
     updatedAt: now,
   };
 }
@@ -105,6 +106,46 @@ function sanitizeShopState(raw: unknown, level: number, now: number): ShopState 
   }
   const shopCandidate = raw as unknown as ShopState;
   return syncShopFreeRefreshes(shopCandidate, now);
+}
+
+function extractSpecialIdsFromCards(cards: readonly HumanCard[]): string[] {
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const card of cards) {
+    if (
+      card.isCelebrity &&
+      (card.rarity === 'S' || card.rarity === 'F') &&
+      typeof card.templateId === 'string'
+    ) {
+      const id = card.templateId.trim();
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        result.push(id);
+      }
+    }
+  }
+  return result;
+}
+
+function sanitizeDiscoveredSpecialIds(
+  rawIds: unknown,
+  fallbackCards: readonly HumanCard[],
+): string[] {
+  if (Array.isArray(rawIds)) {
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const item of rawIds) {
+      if (typeof item !== 'string') continue;
+      const trimmed = item.trim();
+      if (trimmed && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        result.push(trimmed);
+      }
+    }
+    return result;
+  }
+  // 旧存档尚未初始化 discoveredSpecialIds：扫描当前仓库/待结算卡牌自动回填
+  return extractSpecialIdsFromCards(fallbackCards);
 }
 
 export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): PlayerSaveState {
@@ -141,6 +182,11 @@ export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): Play
   const legendaryQueue = Array.isArray(raw.legendaryQueue)
     ? (raw.legendaryQueue as PlayerSaveState['legendaryQueue'])
     : [];
+  const discoveredSpecialIds = sanitizeDiscoveredSpecialIds(raw.discoveredSpecialIds, [
+    ...collection,
+    ...(activePull?.cards ?? []),
+    ...legendaryQueue.map((item) => item.card),
+  ]);
 
   return {
     version: 1,
@@ -153,6 +199,7 @@ export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): Play
     shop,
     activePull,
     legendaryQueue,
+    discoveredSpecialIds,
     updatedAt:
       typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)
         ? raw.updatedAt

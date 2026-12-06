@@ -28,6 +28,30 @@
 }
 
 /* ============================================================================
+   全局按钮按压回弹反馈 & 移动端滚动阻尼
+   ============================================================================ */
+
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.91);
+}
+
+.mobile-scroll-smooth {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+}
+
+/* ============================================================================
    深炭黑背景 (#1a1a1a)：极淡极克制的星辰纹理
    ============================================================================ */
 
@@ -297,39 +321,46 @@
 
 @keyframes legendaryBurstExpand {
   0% {
-    transform: scale(0.35);
-    opacity: 0.95;
+    transform: scale(0.88);
+    opacity: 0.96;
   }
-  70% {
-    transform: scale(1.22);
-    opacity: 0.55;
+  72% {
+    transform: scale(4.2);
+    opacity: 0.85;
   }
   100% {
-    transform: scale(1.45);
+    transform: scale(6.4);
     opacity: 0;
   }
 }
 
 .legendary-burst-s {
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(56, 189, 248, 0.45) 28%,
-    rgba(244, 114, 182, 0.32) 52%,
-    rgba(250, 204, 21, 0.18) 70%,
-    transparent 82%
-  );
-  animation: legendaryBurstExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border-radius: 0;
+  border: 5px solid transparent;
+  border-image: conic-gradient(
+      from 0deg,
+      #ff2a85,
+      #ff8800,
+      #facc15,
+      #10b981,
+      #06b6d4,
+      #6366f1,
+      #ec4899,
+      #ff2a85
+    )
+    1;
+  box-shadow:
+    0 0 36px rgba(56, 189, 248, 0.65),
+    0 0 70px rgba(244, 114, 182, 0.45),
+    inset 0 0 28px rgba(250, 204, 21, 0.35);
+  animation: legendaryBurstExpand 0.95s cubic-bezier(0.14, 0.9, 0.25, 1) forwards;
 }
 
 .legendary-burst-f {
-  border: 3px solid rgba(255, 255, 255, 0.75);
-  background: radial-gradient(
-    circle,
-    rgba(255, 255, 255, 0.42) 0%,
-    rgba(161, 161, 170, 0.2) 38%,
-    rgba(0, 0, 0, 0.7) 68%,
-    transparent 82%
-  );
-  animation: legendaryBurstExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border-radius: 0;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 0 22px rgba(255, 255, 255, 0.55),
+    inset 0 0 12px rgba(255, 255, 255, 0.25);
+  animation: legendaryBurstExpand 0.9s cubic-bezier(0.14, 0.9, 0.25, 1) forwards;
 }

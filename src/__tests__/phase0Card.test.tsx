@@ -104,11 +104,17 @@ describe('HumanCardView layout, font law, rarity themes, and radar zoom', () => 
     expect(screen.getByText('1643年1月 ~ 1727年3月 | 44岁 | 剩余40年')).toBeInTheDocument();
     expect(screen.getByTestId('card-talents-list').children).toHaveLength(6);
 
-    // 原语言名位于中文名上方，中文名向左偏移 (-ml-[1.4cqw])
+    // 原语言名位于中文名上方，中文名向左偏移 (-ml-[1.4cqw]) 并向右微调 2px 对齐
     const origEl = screen.getByTestId('card-original-name');
     const cnEl = screen.getByTestId('card-chinese-name');
     expect(origEl.compareDocumentPosition(cnEl) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(cnEl.className).toContain('-ml-[1.4cqw]');
+    expect(cnEl.className).toContain('translate-x-[2px]');
+
+    // 右下角编号弱化为低不透明度，右上角数字放大至视觉等高且保持无衬线
+    expect(screen.getByTestId('card-serial-footer').className).toContain('opacity-40');
+    expect(screen.getByTestId('card-rank-score').className).toContain('text-[10.8cqw]');
+    expect(screen.getByTestId('card-rank-score').className).not.toContain('font-songti-name');
 
     // S 卡排名数字应用动态炫彩类，S 级天赋文字使用对应卡牌稀有度色且边框保持墨色
     expect(screen.getByTestId('card-rank-score').className).toContain('s-rank-prism-text');

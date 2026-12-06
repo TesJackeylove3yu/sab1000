@@ -74,11 +74,17 @@ describe('TearablePack gesture isolation & tear interaction', () => {
 
     const tearZone = screen.getByTestId('pack-tear-zone');
 
+    // 触碰前周期小箭头存在且高度 <= 1/5 (<=8px)，撕开栏无文字无剪刀图标
+    expect(tearZone.textContent).toBe('');
+    expect(screen.getByTestId('pack-tear-guide-arrow')).toBeInTheDocument();
+
     const downEvt = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 10 });
     act(() => {
       tearZone.dispatchEvent(downEvt);
     });
     expect(parentPointerDown).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('pack-tear-guide-arrow')).not.toBeInTheDocument();
+    expect(tearZone.style.transform).toBe('');
 
     const moveEvt = new MouseEvent('pointermove', { bubbles: true, cancelable: true, clientX: 280 });
     act(() => {
@@ -97,8 +103,10 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     render(<App />);
     expect(screen.getByTestId('open-pack-view')).toBeInTheDocument();
 
-    // Only tiers with stock > 0 appear as left-edge gradient strips (starter white pack = 1)
-    expect(screen.getByTestId('pack-tier-btn-white')).toHaveTextContent('×1');
+    // Only tiers with stock > 0 appear as bottom-edge gradient strips without × prefix (starter white pack = 1)
+    expect(screen.getByTestId('pack-bottom-stock-strips')).toBeInTheDocument();
+    expect(screen.getByTestId('pack-tier-btn-white')).toHaveTextContent('1');
+    expect(screen.getByTestId('pack-tier-btn-white')).not.toHaveTextContent('×');
     expect(screen.queryByTestId('pack-tier-btn-green')).not.toBeInTheDocument();
     expect(screen.getByTestId('pack-remaining-stock')).toHaveTextContent('剩余 1');
     fireEvent.click(screen.getByTestId('pack-tier-btn-white'));
@@ -156,12 +164,12 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
       }
     }
 
-    // Summary grid: NO yield banner, ONLY sell-all and continue buttons, cards regain interactive radar & inspect
+    // Summary grid: NO yield banner, floating sell-all (卖出全部（XXG）) + continue, radar disabled, lock button on cards
     expect(screen.getByTestId('tenpull-summary-grid')).toBeInTheDocument();
     expect(screen.queryByText(/本次收益/)).not.toBeInTheDocument();
-    expect(screen.getByTestId('sell-all-btn')).toBeInTheDocument();
+    expect(screen.getByTestId('sell-all-btn')).toHaveTextContent(/卖出全部（\d+G）/);
     expect(screen.getByTestId('continue-open-pack-btn')).toBeInTheDocument();
-    expect(screen.getAllByTestId('radar-chart-trigger').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByTestId('radar-chart-trigger')).not.toBeInTheDocument();
 
     // Clicking sell-all sells remaining non-S cards cleanly
     const goldBeforeSellAll = useGameStore.getState().gold;
@@ -264,7 +272,7 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     expect(screen.getByTestId('quick-sell-btn')).toHaveTextContent('直接售出 0G');
   });
 
-  it('plays 6-step S/F fly-in sequence with Songti-only Chinese name and supports skip + multi-queue', () => {
+  it('plays 6-step black-bg bold sans-serif S/F sequence with sharp full-screen burst and supports skip + multi-queue', () => {
     vi.useFakeTimers();
     render(<App />);
 
@@ -275,20 +283,25 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
 
     const overlay = screen.getByTestId('legendary-reveal-overlay');
     expect(overlay).toHaveAttribute('data-rarity', 'S');
-    expect(screen.getByTestId('legendary-center-spotlight')).toHaveTextContent('性别');
+    const firstSpotlight = screen.getByTestId('legendary-center-spotlight');
+    expect(firstSpotlight).toHaveTextContent('男');
+    expect(firstSpotlight.textContent).not.toContain('性别');
+    expect(overlay.querySelector('.font-songti-name')).not.toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(3120);
     });
     const spotlight = screen.getByTestId('legendary-center-spotlight');
-    expect(spotlight).toHaveTextContent('名讳');
-    expect(spotlight.querySelector('.font-songti-name')).toBeInTheDocument();
+    expect(spotlight.textContent).not.toContain('名讳');
+    expect(spotlight.querySelector('.font-songti-name')).not.toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(700);
     });
     expect(screen.getByTestId('legendary-full-card-stage')).toBeInTheDocument();
     expect(screen.getByTestId('human-card-S')).toBeInTheDocument();
+    expect(screen.getByTestId('legendary-burst-rect').className).toContain('rounded-none');
+    expect(screen.getByTestId('legendary-burst-rect').className).toContain('legendary-burst-s');
 
     fireEvent.click(screen.getByTestId('legendary-continue-btn'));
     const fOverlay = screen.getByTestId('legendary-reveal-overlay');
@@ -297,8 +310,110 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     fireEvent.click(screen.getByTestId('skip-legendary-btn'));
     expect(screen.getByTestId('legendary-full-card-stage')).toBeInTheDocument();
     expect(screen.getByTestId('human-card-F')).toBeInTheDocument();
+    expect(screen.getByTestId('legendary-burst-rect').className).toContain('rounded-none');
+    expect(screen.getByTestId('legendary-burst-rect').className).toContain('legendary-burst-f');
 
     fireEvent.click(screen.getByTestId('legendary-continue-btn'));
     expect(screen.queryByTestId('legendary-reveal-overlay')).not.toBeInTheDocument();
+  });
+
+  it('cascades inward depth scales on rapid taps, rebounds after pause, and interrupts cleanly on S/F', () => {
+    vi.useFakeTimers();
+    render(<App />);
+
+    const templates = loadCelebritiesFromDisk();
+    const sTemplate = templates.find((c) => c.rarity === 'S')!;
+    const baseOrdinary = {
+      serialNumber: '000000000010',
+      isCelebrity: false,
+      rarity: 'D' as const,
+      name: '普通甲',
+      originalName: 'Normal A',
+      gender: '男',
+      era: '现代',
+      civilization: '中国',
+      occupation: '职员',
+      shortBio: '平凡的一天',
+      totalScore: 40,
+      birthDate: '1995年1月',
+      deathDate: null,
+      ageDisplay: '31岁',
+      stats: { physique: 50, intellect: 50, appearance: 50, wealth: 50, fame: 50, luck: 50 },
+      talents: [{ name: '平凡', grade: 'D' as const }],
+      xpValue: 1,
+      goldValue: 2,
+      woodcutSeed: 100,
+      obtainedAt: 1764790000000,
+    };
+
+    act(() => {
+      useGameStore.setState({
+        activePull: {
+          tier: 'white',
+          cards: [
+            { ...baseOrdinary, uid: 'rapid-1', name: '普通一' },
+            { ...baseOrdinary, uid: 'rapid-2', name: '普通二' },
+            { ...baseOrdinary, uid: 'rapid-3', name: '普通三' },
+            { ...baseOrdinary, uid: 'rapid-4', name: '普通四' },
+            {
+              ...baseOrdinary,
+              uid: 'rapid-s',
+              templateId: sTemplate.id,
+              isCelebrity: true,
+              rarity: 'S',
+              name: sTemplate.name,
+              originalName: sTemplate.originalName,
+              domainName: sTemplate.domainName,
+              domainRank: sTemplate.domainRank,
+              goldValue: 0,
+              xpValue: 500,
+            },
+          ],
+          activeIndex: 0,
+          inSummary: false,
+          soldUids: [],
+          settledXp: false,
+          gainedXp: 504,
+          rewardedPacks: [],
+          newLevel: 1,
+          levelsGained: 0,
+          milestoneCount: 0,
+        },
+      });
+    });
+
+    const stage = screen.getByTestId('tenpull-sequential-stage');
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '1');
+
+    // 间隔 < 350ms 连续快速点击：缩放递进缩小
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    fireEvent.click(stage);
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '1');
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    fireEvent.click(stage);
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '0.88');
+    expect(screen.getAllByTestId('tenpull-leaving-ghost').length).toBeGreaterThanOrEqual(1);
+
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    fireEvent.click(stage);
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '0.78');
+
+    // 停顿 > 450ms 后平滑回正至 scale = 1
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '1');
+    expect(screen.queryAllByTestId('tenpull-leaving-ghost')).toHaveLength(0);
+
+    // 遇到 S 卡立刻打断并播放专属出场动画
+    fireEvent.click(stage);
+    expect(screen.getByTestId('legendary-reveal-overlay')).toHaveAttribute('data-rarity', 'S');
   });
 });

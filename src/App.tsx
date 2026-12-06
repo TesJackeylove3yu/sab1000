@@ -118,7 +118,7 @@ export function App() {
       {/* 点击顶部昵称打开登录/注册或个人信息页 */}
       <AuthModal open={authOpen} onClose={() => setAuthOpen(false)} />
 
-      {/* 库存卡片详情弹窗：售卖 / 赠送 / 全屏展示 */}
+      {/* 库存卡片详情弹窗：售卖 / 锁定 / 全屏展示 */}
       <CardInspectModal
         card={inspectedCard}
         onClose={() => setInspectedCardUid(null)}

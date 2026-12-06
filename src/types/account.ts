@@ -52,6 +52,7 @@ export interface PlayerSaveState {
   shop: ShopState;
   activePull: ActivePullSession | null;
   legendaryQueue: LegendaryRevealItem[];
+  discoveredSpecialIds?: string[];
   updatedAt: number;
 }
 

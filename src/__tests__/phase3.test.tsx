@@ -120,8 +120,10 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     expect(within(topBar).getByTestId('status-packs-btn')).toHaveTextContent('剩余卡包 1');
     expect(within(topBar).getByTestId('status-gold')).toHaveTextContent('30G');
 
-    // 开包页左侧渐隐库存条带：仅展示库存 > 0 的档位（炫彩为彩虹渐变、无分割线），下方显示“剩余 1”
-    expect(screen.getByTestId('pack-tier-btn-white')).toHaveTextContent('×1');
+    // 开包页底部渐隐库存条带：仅展示库存 > 0 的档位（炫彩为彩虹渐变、向上淡出），仅显示纯数字（无 ×）
+    expect(screen.getByTestId('pack-bottom-stock-strips')).toBeInTheDocument();
+    expect(screen.getByTestId('pack-tier-btn-white')).toHaveTextContent('1');
+    expect(screen.getByTestId('pack-tier-btn-white')).not.toHaveTextContent('×');
     expect(screen.queryByTestId('pack-tier-btn-green')).not.toBeInTheDocument();
     expect(screen.getByTestId('pack-remaining-stock')).toHaveTextContent('剩余 1');
 
@@ -202,7 +204,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     fireEvent.click(screen.getByTestId('status-packs-btn'));
     expect(useGameStore.getState().activeTab).toBe('pack');
 
-    // 补充多档库存，验证炫彩条带使用彩虹渐变且点击条带切换选中卡包
+    // 补充多档库存，验证炫彩条带使用彩虹渐变且点击条带切换选中卡包（纯数字无 ×，左到右稀有度递增）
     act(() => {
       useGameStore.setState({
         packInventory: {
@@ -216,11 +218,12 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
         },
       });
     });
-    expect(screen.getByTestId('pack-tier-btn-white')).toHaveTextContent('×3');
-    expect(screen.getByTestId('pack-tier-btn-green')).toHaveTextContent('×2');
+    expect(screen.getByTestId('pack-tier-btn-white')).toHaveTextContent('3');
+    expect(screen.getByTestId('pack-tier-btn-green')).toHaveTextContent('2');
     expect(screen.queryByTestId('pack-tier-btn-blue')).not.toBeInTheDocument();
     const prismaticStrip = screen.getByTestId('pack-tier-btn-prismatic');
-    expect(prismaticStrip).toHaveTextContent('×5');
+    expect(prismaticStrip).toHaveTextContent('5');
+    expect(prismaticStrip).not.toHaveTextContent('×');
     expect(prismaticStrip.style.background).toContain('linear-gradient');
     fireEvent.click(prismaticStrip);
     expect(screen.getByTestId('tearable-pack')).toHaveAttribute('data-tier', 'prismatic');
@@ -247,6 +250,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     });
 
     fireEvent.click(screen.getByTestId('nav-tab-shop'));
+    expect(screen.getByTestId('shop-floating-refresh')).toBeInTheDocument();
     expect(screen.getByTestId('shop-slots-grid').children).toHaveLength(2);
 
     // 锁定货位 0，刷新 5 次免费刷新
@@ -298,7 +302,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     expect(screen.getByTestId('shop-slots-grid').children).toHaveLength(4);
   });
 
-  it('handles ProfileView filtering, sorting, A/F double confirm, S unsellable alert, gift code confirm/redeem, and fullscreen', async () => {
+  it('handles ProfileView 5-row composable filtering, collection progress, lock/unlock, A/F confirm, S alert, and clean fullscreen', async () => {
     render(<App />);
     await waitFor(() => {
       expect(useGameStore.getState().hydrated).toBe(true);
@@ -306,76 +310,89 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
 
     const sampleCards = buildPhase0PreviewCards();
     act(() => {
-      useGameStore.setState({ collection: sampleCards, gold: 100 });
+      useGameStore.setState({
+        collection: sampleCards,
+        discoveredSpecialIds: ['isaac-newton', 'ea-nasir'],
+        gold: 100,
+      });
     });
 
     fireEvent.click(screen.getByTestId('nav-tab-profile'));
 
-    // 筛选器严格仅用中文稀有度名称，且来源栏包含“仅看神”与“仅看区”
-    expect(screen.getByTestId('filter-rarity-S')).toHaveTextContent('神');
-    expect(screen.getByTestId('filter-rarity-A')).toHaveTextContent('超人');
-    expect(screen.getByTestId('filter-rarity-D')).toHaveTextContent('NPC');
-    expect(screen.getByTestId('filter-rarity-F')).toHaveTextContent('区');
-    expect(screen.getByTestId('filter-source-god')).toHaveTextContent('仅看神');
-    expect(screen.getByTestId('filter-source-qu')).toHaveTextContent('仅看区');
+    // 赠卡入口已彻底下线；时代筛选与全部来源按钮已移除；仓库列表不显示六维放大按钮与右上角锁定键
+    expect(screen.queryByTestId('gift-redeem-input')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('filter-era-select')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('filter-source-all')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('radar-chart-trigger')).not.toBeInTheDocument();
     expect(screen.queryByText(/共收集/)).not.toBeInTheDocument();
+
+    // 顶部收集进度为纯文本且与稀有度总数同字号
+    const progressEl = screen.getByTestId('collection-special-progress');
+    expect(progressEl.tagName).toBe('P');
+    expect(progressEl.className).toContain('text-xs');
+    expect(progressEl.className).not.toContain('rounded');
+
+    // 精确 5 排筛选器，支持第 1 排（特殊/已锁定）与第 2/3 排组合
+    expect(screen.getByTestId('filter-row-1')).toHaveTextContent('全部');
+    expect(screen.getByTestId('filter-row-1')).toHaveTextContent('特殊');
+    expect(screen.getByTestId('filter-row-1')).toHaveTextContent('已锁定');
+    expect(screen.getByTestId('filter-row-2')).toHaveTextContent('只看神');
+    expect(screen.getByTestId('filter-row-2')).toHaveTextContent('只看区');
+    expect(screen.getByTestId('filter-row-2')).toHaveTextContent('只看普通人');
+    expect(screen.getByTestId('filter-row-3')).toHaveTextContent('超人');
+    expect(screen.getByTestId('filter-row-3')).toHaveTextContent('NPC');
+    expect(screen.getByTestId('filter-row-5')).toHaveTextContent('全选');
 
     fireEvent.click(screen.getByTestId('filter-source-qu'));
     expect(screen.getByTestId('collection-grid').children).toHaveLength(1);
     fireEvent.click(screen.getByTestId('filter-source-god'));
     expect(screen.getByTestId('collection-grid').children).toHaveLength(1);
-    fireEvent.click(screen.getByTestId('filter-source-all'));
 
-    // 按稀有度筛选：只看神卡
-    fireEvent.click(screen.getByTestId('filter-rarity-S'));
+    // 第 1 排“特殊”与第 2 排“只看区”组合
+    fireEvent.click(screen.getByTestId('filter-special'));
+    fireEvent.click(screen.getByTestId('filter-source-qu'));
     expect(screen.getByTestId('collection-grid').children).toHaveLength(1);
-    fireEvent.click(screen.getByTestId('filter-rarity-all'));
+    fireEvent.click(screen.getByTestId('filter-all'));
     expect(screen.getByTestId('collection-grid').children).toHaveLength(6);
 
-    // 1) 点开 S（神）卡：售卖触发不可售提醒，点赠送先二次确认后生成 HC1: 码并扣卡，再接收回来
+    // 1) 点开 S（神）卡：售卖触发不可售提醒，详情按钮为 售卖 / 锁定 / 全屏展示（无赠送）
     const sCard = sampleCards.find((c) => c.rarity === 'S')!;
     fireEvent.click(within(screen.getByTestId(`collection-card-${sCard.uid}`)).getByTestId('human-card-S'));
     expect(screen.getByTestId('card-inspect-modal')).toBeInTheDocument();
+    expect(screen.queryByTestId('inspect-gift-btn')).not.toBeInTheDocument();
+    expect(screen.getByTestId('inspect-lock-btn')).toBeInTheDocument();
+    // 详情页中允许放大六维图
+    expect(within(screen.getByTestId('card-inspect-modal')).getByTestId('radar-chart-trigger')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('inspect-sell-btn'));
     expect(screen.getByTestId('s-unsellable-alert')).toHaveTextContent('神级卡不可售卖');
     fireEvent.click(screen.getByTestId('s-unsellable-close-btn'));
 
-    // 全屏展示复用 FullscreenCardView
+    // 全屏展示复用 FullscreenCardView，且已隐藏底部提示小字
     fireEvent.click(screen.getByTestId('inspect-fullscreen-btn'));
-    expect(screen.getByTestId('fullscreen-card-view')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('fullscreen-card-view'));
+    const fsView = screen.getByTestId('fullscreen-card-view');
+    expect(fsView).toBeInTheDocument();
+    expect(fsView).not.toHaveTextContent(/点击空白处/);
+    fireEvent.click(fsView);
     await waitFor(() => {
       expect(screen.queryByTestId('fullscreen-card-view')).not.toBeInTheDocument();
     });
 
-    // 点赠送 -> 先确认不扣卡 -> 确认后扣卡生成 HC1: 码
-    fireEvent.click(screen.getByTestId('inspect-gift-btn'));
-    expect(screen.getByTestId('gift-confirm-dialog')).toBeInTheDocument();
-    expect(useGameStore.getState().collection.some((c) => c.uid === sCard.uid)).toBe(true);
-
-    fireEvent.click(screen.getByTestId('gift-confirm-submit-btn'));
-    expect(useGameStore.getState().collection.some((c) => c.uid === sCard.uid)).toBe(false);
-    // 等待超过退场动画时长 (220ms)，确保赠卡码面板不会因 card 被扣除变 null 而自动消失
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 220));
-    });
-    expect(screen.getByTestId('gift-code-result')).toBeInTheDocument();
-    const giftCode = (screen.getByTestId('gift-code-output') as HTMLTextAreaElement).value;
-    expect(giftCode.startsWith('HC1:')).toBe(true);
-    fireEvent.click(screen.getByTestId('gift-done-close-btn'));
+    // 关闭 S 卡详情
+    fireEvent.click(screen.getByTestId('inspect-close-btn'));
     await waitFor(() => {
-      expect(screen.queryByTestId('gift-code-result')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('card-inspect-modal')).not.toBeInTheDocument();
     });
 
-    // 接收赠卡码恢复神卡
-    fireEvent.change(screen.getByTestId('gift-redeem-input'), { target: { value: giftCode } });
-    fireEvent.click(screen.getByTestId('gift-redeem-btn'));
-    expect(useGameStore.getState().collection.some((c) => c.name === sCard.name && c.rarity === 'S')).toBe(true);
-
-    // 2) 点开 A（超人）卡：售卖弹出二次确认，确认后销毁加金币
+    // 2) 点开 A（超人）卡：锁定后售卖按钮禁用；解锁后可二次确认售出
     const aCard = sampleCards.find((c) => c.rarity === 'A')!;
     fireEvent.click(within(screen.getByTestId(`collection-card-${aCard.uid}`)).getByTestId('human-card-A'));
+    fireEvent.click(screen.getByTestId('inspect-lock-btn'));
+    expect(screen.getByTestId('inspect-sell-btn')).toBeDisabled();
+    expect(useGameStore.getState().collection.find((c) => c.uid === aCard.uid)?.isLocked).toBe(true);
+    fireEvent.click(screen.getByTestId('inspect-lock-btn'));
+    expect(screen.getByTestId('inspect-sell-btn')).not.toBeDisabled();
+
     fireEvent.click(screen.getByTestId('inspect-sell-btn'));
     expect(screen.getByTestId('sell-confirm-dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('confirm-sell-btn'));
@@ -444,7 +461,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     });
   });
 
-  it('unlocks BottomNav in 10-card summary and supports long-press unlimited multi-select sell/cancel in both Summary and ProfileView', async () => {
+  it('unlocks BottomNav in 10-card summary, disables swipe in summary, and supports 4-button selection bar with lock protection', async () => {
     vi.useFakeTimers();
     render(<App />);
     await act(async () => {
@@ -460,7 +477,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
       { ...sampleCards[3]!, uid: 'extra-b-1', name: '赵六' },
     ];
 
-    // 1) 十连总览状态：BottomNav 可自由切往商店/库存，且支持长按多选批量出售
+    // 1) 十连总览状态：BottomNav 可自由切往商店/库存，主壳左右滑动禁用，卡片右上角带方形锁定键
     act(() => {
       useGameStore.setState({
         collection: [...summaryCards],
@@ -482,11 +499,17 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     });
 
     expect(screen.getByTestId('tenpull-summary-grid')).toBeInTheDocument();
+    expect(screen.getByTestId('main-swipe-shell')).toHaveAttribute('data-swipe-blocked', 'true');
     expect(screen.getByTestId('nav-tab-shop')).not.toBeDisabled();
     expect(screen.getByTestId('nav-tab-profile')).not.toBeDisabled();
+    expect(screen.getByTestId('summary-floating-actions')).toBeInTheDocument();
     expect(screen.queryByText(/长按/)).not.toBeInTheDocument();
 
-    // 长按总览中的 D 卡进入选择模式
+    // 在总览右上角直接锁定 extra-b-1
+    fireEvent.click(screen.getByTestId('summary-lock-btn-extra-b-1'));
+    expect(useGameStore.getState().collection.find((c) => c.uid === 'extra-b-1')?.isLocked).toBe(true);
+
+    // 长按总览中的 D 卡进入选择模式（底部 4 按钮栏展开，悬浮按钮隐藏）
     const dUid = sampleCards.find((c) => c.rarity === 'D')!.uid;
     const summaryDCard = screen.getByTestId(`summary-card-${dUid}`);
     act(() => {
@@ -496,11 +519,19 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     });
 
     expect(screen.getByTestId('selection-action-bar')).toBeInTheDocument();
-    expect(screen.getByTestId('selection-sell-btn')).toHaveTextContent('出售');
+    expect(screen.queryByTestId('summary-floating-actions')).not.toBeInTheDocument();
+    expect(screen.getByTestId('selection-select-all-btn')).toHaveTextContent('全选');
+    expect(screen.getByTestId('selection-sell-btn')).toHaveTextContent(/出售\(\d+G\)/);
+    expect(screen.getByTestId('selection-lock-btn')).toHaveTextContent('锁定');
     expect(screen.getByTestId('selection-cancel-btn')).toHaveTextContent('取消');
     expect(screen.getByTestId(`selection-checkbox-${dUid}`).className).toContain('rounded-[7px]');
 
-    // 再多选 C 卡与额外两张普通卡（验证多选无上限）
+    // 已锁定卡片 extra-b-1 覆盖淡灰遮罩且不可选中
+    const lockedCardBox = screen.getByTestId('summary-card-extra-b-1');
+    expect(within(lockedCardBox).getByTestId('card-locked-mask')).toBeInTheDocument();
+    expect(screen.queryByTestId('selection-checkbox-extra-b-1')).not.toBeInTheDocument();
+
+    // 再多选 C 卡与额外两张普通卡
     const cUid = sampleCards.find((c) => c.rarity === 'C')!.uid;
     fireEvent.click(screen.getByTestId(`selection-checkbox-${cUid}`));
     fireEvent.click(screen.getByTestId('selection-checkbox-extra-d-1'));
@@ -518,9 +549,12 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     expect(useGameStore.getState().activeTab).toBe('profile');
     expect(useGameStore.getState().activePull).toBeNull();
 
-    // 2) 库存页面长按选择：验证取消、神卡禁售提示及超人/区二次确认
+    // 2) 库存页面：第 5 排全选按钮进入选择模式，支持批量锁定及自动移出已选集合
     const sUid = sampleCards.find((c) => c.rarity === 'S')!.uid;
     const aUid = sampleCards.find((c) => c.rarity === 'A')!.uid;
+    // 仓库列表卡片右上角不显示锁定按钮
+    expect(screen.queryByTestId(`summary-lock-btn-${sUid}`)).not.toBeInTheDocument();
+
     const invSCard = screen.getByTestId(`collection-card-${sUid}`);
     act(() => {
       fireEvent.pointerDown(invSCard, { button: 0, clientX: 80, clientY: 80 });
@@ -538,14 +572,22 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     fireEvent.click(screen.getByTestId('selection-cancel-btn'));
     expect(screen.queryByTestId('selection-action-bar')).not.toBeInTheDocument();
 
-    // 再次长按 A 卡并多选 B 卡，验证二次确认后批量出售
+    // 使用第 5 排全选按钮直接进入选择模式并全选未锁定卡牌（跳过已锁定的 extra-b-1）
+    fireEvent.click(screen.getByTestId('profile-select-all-btn'));
+    expect(screen.getByTestId('selection-action-bar')).toBeInTheDocument();
+    expect(screen.getByTestId('selection-select-all-btn')).toHaveAttribute('aria-pressed', 'true');
+    // 再次点击取消全选
+    fireEvent.click(screen.getByTestId('profile-select-all-btn'));
+    expect(screen.getByTestId('selection-sell-btn')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('selection-cancel-btn'));
+
+    // 再次长按 A 卡并批量出售，确认后 extra-b-1 仍被锁定保留
     const invACard = screen.getByTestId(`collection-card-${aUid}`);
     act(() => {
       fireEvent.pointerDown(invACard, { button: 0, clientX: 80, clientY: 80 });
       vi.advanceTimersByTime(480);
       fireEvent.pointerUp(invACard, { button: 0, clientX: 80, clientY: 80 });
     });
-    fireEvent.click(screen.getByTestId('selection-checkbox-extra-b-1'));
     const goldBeforeInvBatch = useGameStore.getState().gold;
     fireEvent.click(screen.getByTestId('selection-sell-btn'));
     expect(screen.getByTestId('sell-confirm-dialog')).toBeInTheDocument();
@@ -553,62 +595,38 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
 
     expect(useGameStore.getState().gold).toBeGreaterThan(goldBeforeInvBatch);
     expect(useGameStore.getState().collection.some((c) => c.uid === aUid)).toBe(false);
-    expect(useGameStore.getState().collection.some((c) => c.uid === 'extra-b-1')).toBe(false);
+    expect(useGameStore.getState().collection.some((c) => c.uid === 'extra-b-1')).toBe(true);
     expect(screen.queryByTestId('selection-action-bar')).not.toBeInTheDocument();
   });
 
-  it('aligns white stock strip bottom to 剩余 text and shifts upward with >= 20px gutter when all 7 pack rarities are stocked', async () => {
-    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      const testId = this.getAttribute('data-testid');
-      if (testId === 'open-pack-view') {
-        return { top: 80, left: 0, width: 390, height: 713, bottom: 793, right: 390, x: 0, y: 80, toJSON: () => ({}) } as DOMRect;
-      }
-      if (testId === 'pack-remaining-stock') {
-        return { top: 510, left: 160, width: 70, height: 18, bottom: 528, right: 230, x: 160, y: 510, toJSON: () => ({}) } as DOMRect;
-      }
-      if (testId === 'pack-left-stock-strips') {
-        const count = this.children.length;
-        const h = count * 42;
-        return { top: 0, left: 0, width: 76, height: h, bottom: h, right: 76, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-      }
-      if (testId?.startsWith('pack-tier-btn-')) {
-        return { top: 0, left: 0, width: 76, height: 42, bottom: 42, right: 76, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
-      }
-      return { top: 0, left: 0, width: 0, height: 0, bottom: 0, right: 0, x: 0, y: 0, toJSON: () => ({}) } as DOMRect;
+  it('renders bottom horizontal stock strips in rarity order with top fade mask and pure numbers', async () => {
+    render(<App />);
+    await waitFor(() => {
+      expect(useGameStore.getState().hydrated).toBe(true);
     });
 
-    try {
-      render(<App />);
-      await waitFor(() => {
-        expect(useGameStore.getState().hydrated).toBe(true);
+    act(() => {
+      useGameStore.setState({
+        packInventory: {
+          white: 1,
+          green: 2,
+          blue: 3,
+          purple: 4,
+          gold: 5,
+          orange: 6,
+          prismatic: 7,
+        },
       });
+    });
 
-      // 1) 仅有白色卡包（1条带 = 42px）：白色条带底边对齐“剩余 1”底边 (528 - 80 = 448 -> top = 448 - 42 = 406px)
-      const strips = screen.getByTestId('pack-left-stock-strips');
-      expect(strips.style.top).toBe('406px');
-
-      // 2) 拥有全部 7 种稀有度卡包（7条带 = 294px）：406 + 294 = 700 > 713 - 20 (693)，自动上移至 713 - 294 - 20 = 399px
-      act(() => {
-        useGameStore.setState({
-          packInventory: {
-            white: 1,
-            green: 2,
-            blue: 3,
-            purple: 4,
-            gold: 5,
-            orange: 6,
-            prismatic: 7,
-          },
-        });
-      });
-
-      const updatedStrips = screen.getByTestId('pack-left-stock-strips');
-      expect(updatedStrips.children).toHaveLength(7);
-      const topVal = Number.parseInt(updatedStrips.style.top, 10);
-      expect(topVal).toBe(399);
-      expect(topVal + 294).toBeLessThanOrEqual(713 - 20);
-    } finally {
-      rectSpy.mockRestore();
-    }
+    const strips = screen.getByTestId('pack-bottom-stock-strips');
+    expect(strips.children).toHaveLength(7);
+    const orderedTiers = Array.from(strips.children).map((el) => el.getAttribute('data-tier'));
+    expect(orderedTiers).toEqual(['white', 'green', 'blue', 'purple', 'gold', 'orange', 'prismatic']);
+    expect(strips.textContent).not.toContain('×');
+    expect(strips.textContent).not.toContain('x');
+    expect(screen.getByTestId('pack-tier-btn-white')).toHaveTextContent('1');
+    expect(screen.getByTestId('pack-tier-btn-prismatic')).toHaveTextContent('7');
+    expect(screen.getByTestId('pack-tier-btn-white').getAttribute('style')).toContain('to top');
   });
 });

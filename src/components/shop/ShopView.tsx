@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { RefreshCw } from 'lucide-react';
 import { PACK_CONFIG_MAP } from '../../data/packs';
 import { getNextRefreshCost } from '../../engine/shop';
@@ -13,6 +14,7 @@ function formatCountdownMs(ms: number): string {
 }
 
 export function ShopView() {
+  const activeTab = useGameStore((s) => s.activeTab);
   const gold = useGameStore((s) => s.gold);
   const shop = useGameStore((s) => s.shop);
   const buyShopSlotAction = useGameStore((s) => s.buyShopSlotAction);
@@ -76,41 +78,47 @@ export function ShopView() {
         ? 'grid-cols-1 sm:grid-cols-3'
         : 'grid-cols-1 sm:grid-cols-2';
 
+  const floatingRefreshControl =
+    activeTab === 'shop' ? (
+      <div
+        data-testid="shop-floating-refresh"
+        className="font-sans-ui fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-center gap-2.5 sm:right-8"
+      >
+        {shop.nextFreeRefreshAt !== null && remainingCooldownMs > 0 && (
+          <span
+            data-testid="shop-refresh-countdown"
+            className="rounded-[7px] border border-white/15 bg-[#1a1a1a]/90 px-2.5 py-2 text-xs text-neutral-300 shadow-lg backdrop-blur-xs tabular-nums"
+          >
+            {formatCountdownMs(remainingCooldownMs)}
+          </span>
+        )}
+
+        <button
+          type="button"
+          onClick={handleRefresh}
+          disabled={!hasFreeRefresh && gold < nextCost}
+          data-testid="shop-refresh-btn"
+          className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border px-4 py-2.5 text-sm font-semibold shadow-xl transition disabled:cursor-not-allowed disabled:opacity-45 ${
+            hasFreeRefresh
+              ? 'border-white bg-white text-[#1a1a1a] hover:bg-white/90'
+              : 'border-amber-300/60 bg-[#1a1a1a]/95 text-amber-100 hover:bg-amber-400/25'
+          }`}
+        >
+          <RefreshCw className="h-4 w-4" />
+          <span>
+            {hasFreeRefresh
+              ? `刷新(${shop.freeRefreshesLeft})`
+              : `刷新(${nextCost}G)`}
+          </span>
+        </button>
+      </div>
+    ) : null;
+
   return (
-    <div className="font-sans-ui space-y-5 text-white" data-testid="shop-view">
-      {/* 商店顶部：中号“卡包商店”与中号刷新按钮 + 纯数字倒计时 */}
+    <div className="font-sans-ui space-y-5 pb-24 text-white" data-testid="shop-view">
+      {/* 商店顶部：中号“卡包商店” */}
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-sm font-semibold text-white">卡包商店</h1>
-
-        <div className="flex items-center gap-3">
-          {shop.nextFreeRefreshAt !== null && remainingCooldownMs > 0 && (
-            <span
-              data-testid="shop-refresh-countdown"
-              className="text-sm text-neutral-300 tabular-nums"
-            >
-              {formatCountdownMs(remainingCooldownMs)}
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={!hasFreeRefresh && gold < nextCost}
-            data-testid="shop-refresh-btn"
-            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border px-3.5 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
-              hasFreeRefresh
-                ? 'border-white bg-white text-[#1a1a1a] hover:bg-white/90'
-                : 'border-amber-300/60 bg-amber-400/20 text-amber-100 hover:bg-amber-400/30'
-            }`}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>
-              {hasFreeRefresh
-                ? `刷新(${shop.freeRefreshesLeft})`
-                : `刷新(${nextCost}G)`}
-            </span>
-          </button>
-        </div>
       </div>
 
       {notice && (
@@ -138,6 +146,10 @@ export function ShopView() {
           />
         ))}
       </div>
+
+      {typeof document !== 'undefined'
+        ? createPortal(floatingRefreshControl, document.body)
+        : floatingRefreshControl}
     </div>
   );
 }

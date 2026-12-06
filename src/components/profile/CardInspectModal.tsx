@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Copy, Maximize2, Send, Trash2, X } from 'lucide-react';
+import { Lock, Maximize2, Trash2, Unlock, X } from 'lucide-react';
 import { isCardSellable } from '../../engine/pricing';
 import { useGameStore } from '../../store/useGameStore';
 import { HumanCard, RARITY_META } from '../../types/card';
@@ -17,9 +17,7 @@ interface CardInspectModalProps {
 type ModalSubState =
   | 'idle'
   | 's-unsellable'
-  | 'confirm-sell'
-  | 'confirm-gift'
-  | 'gift-done';
+  | 'confirm-sell';
 
 export function CardInspectModal({
   card,
@@ -29,23 +27,17 @@ export function CardInspectModal({
   onActionNotice,
 }: CardInspectModalProps) {
   const sellCollectionCard = useGameStore((s) => s.sellCollectionCard);
-  const giftCollectionCard = useGameStore((s) => s.giftCollectionCard);
+  const toggleCardLock = useGameStore((s) => s.toggleCardLock);
 
   const [subState, setSubState] = useState<ModalSubState>('idle');
-  const [giftCode, setGiftCode] = useState<string>('');
-  const [giftCardName, setGiftCardName] = useState<string>('');
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     if (!card) return;
     setSubState('idle');
-    setGiftCode('');
-    setGiftCardName('');
-    setCopied(false);
   }, [card?.uid]);
 
   useEffect(() => {
-    if (!card && subState !== 'gift-done') return;
+    if (!card) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSubState('idle');
@@ -54,12 +46,12 @@ export function CardInspectModal({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [card, subState, onClose]);
+  }, [card, onClose]);
 
-  const isVisible = Boolean(card) || subState === 'gift-done';
+  const isVisible = Boolean(card);
 
   const handleSellClick = () => {
-    if (!card) return;
+    if (!card || card.isLocked) return;
     if (!isCardSellable(card)) {
       setSubState('s-unsellable');
       return;
@@ -75,6 +67,12 @@ export function CardInspectModal({
     }
   };
 
+  const handleToggleLock = () => {
+    if (!card) return;
+    const nextLocked = toggleCardLock(card.uid);
+    onActionNotice?.(nextLocked ? `已锁定「${card.name}」` : `已解锁「${card.name}」`);
+  };
+
   const handleConfirmSell = () => {
     if (!card) return;
     const res = sellCollectionCard(card.uid);
@@ -85,29 +83,6 @@ export function CardInspectModal({
     if (res.sold) {
       onActionNotice?.(`已售出「${card.name}」，获得 ${res.goldEarned}G`);
       onClose();
-    }
-  };
-
-  const handleConfirmGift = () => {
-    if (!card) return;
-    const res = giftCollectionCard(card.uid);
-    if (!res.ok) {
-      onClose();
-      return;
-    }
-    setGiftCode(res.code);
-    setGiftCardName(res.card.name);
-    setSubState('gift-done');
-    onActionNotice?.(`已生成「${res.card.name}」赠卡码并从库存扣除`);
-  };
-
-  const handleCopyGiftCode = async () => {
-    if (!giftCode) return;
-    try {
-      await navigator.clipboard?.writeText(giftCode);
-      setCopied(true);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -123,63 +98,13 @@ export function CardInspectModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
-          onClick={() => {
-            if (subState !== 'gift-done') {
-              onClose();
-            }
-          }}
+          onClick={onClose}
           data-testid="card-inspect-modal"
           role="dialog"
           aria-modal="true"
           className="font-sans-ui fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/80 p-4 text-white backdrop-blur-xs"
         >
-          {subState === 'gift-done' ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              onClick={(e) => e.stopPropagation()}
-              data-testid="gift-code-result"
-              className="w-full max-w-md rounded-[7px] border border-white/20 bg-[#1a1a1a] p-5 text-white shadow-2xl"
-            >
-              <h3 className="text-lg font-bold text-white">赠卡码已生成</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-neutral-300">
-                人物卡「{giftCardName}」已从您的库存扣除。请将下方赠卡码复制发送给好友（关闭窗口后将无法再次查看）。
-              </p>
-
-              <textarea
-                readOnly
-                value={giftCode}
-                rows={4}
-                data-testid="gift-code-output"
-                onClick={(e) => (e.currentTarget as HTMLTextAreaElement).select()}
-                className="mt-3 w-full rounded-[7px] border border-white/18 bg-[#121212] p-2.5 text-xs text-white select-all focus:outline-none"
-              />
-
-              <div className="mt-4 flex gap-2">
-                <button
-                  type="button"
-                  onClick={handleCopyGiftCode}
-                  data-testid="gift-copy-btn"
-                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-white py-2.5 text-sm font-semibold text-[#1a1a1a] transition hover:bg-white/90"
-                >
-                  {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                  <span>{copied ? '已复制赠卡码' : '复制赠卡码'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubState('idle');
-                    onClose();
-                  }}
-                  data-testid="gift-done-close-btn"
-                  className="cursor-pointer rounded-[7px] border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/20"
-                >
-                  完成
-                </button>
-              </div>
-            </motion.div>
-          ) : (
-            card &&
+          {card &&
             meta && (
               <div
                 onClick={(e) => e.stopPropagation()}
@@ -203,32 +128,46 @@ export function CardInspectModal({
                   />
                 </div>
 
-                {/* 卡面正下方横排 3 个按钮 */}
+                {/* 卡面正下方横排 3 个按钮：售卖 / 锁定(解锁) / 全屏展示 */}
                 <div className="mt-4 grid w-[min(84vw,350px)] grid-cols-3 gap-2">
                   <button
                     type="button"
+                    disabled={Boolean(card.isLocked)}
                     onClick={handleSellClick}
                     data-testid="inspect-sell-btn"
-                    className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border px-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
-                      sellable
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border px-2 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
+                      sellable && !card.isLocked
                         ? 'border-amber-300/60 bg-amber-400/20 text-amber-100 hover:bg-amber-400/30'
                         : 'border-white/20 bg-white/10 text-white hover:bg-white/18'
                     }`}
                   >
                     <Trash2 className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">
-                      {sellable ? `售卖 (+${card.goldValue}G)` : '售卖 (不可售)'}
+                      {card.isLocked
+                        ? '已锁定'
+                        : sellable
+                          ? `售卖 (+${card.goldValue}G)`
+                          : '售卖 (不可售)'}
                     </span>
                   </button>
 
                   <button
                     type="button"
-                    onClick={() => setSubState('confirm-gift')}
-                    data-testid="inspect-gift-btn"
-                    className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border border-white/25 bg-white/12 px-2 py-2.5 text-xs font-semibold text-white transition hover:bg-white/22 sm:text-sm"
+                    onClick={handleToggleLock}
+                    data-testid="inspect-lock-btn"
+                    aria-pressed={Boolean(card.isLocked)}
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border px-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
+                      card.isLocked
+                        ? 'border-amber-300/70 bg-amber-400/25 text-amber-100 hover:bg-amber-400/35'
+                        : 'border-white/25 bg-white/12 text-white hover:bg-white/22'
+                    }`}
                   >
-                    <Send className="h-3.5 w-3.5 shrink-0" />
-                    <span>赠送</span>
+                    {card.isLocked ? (
+                      <Lock className="h-3.5 w-3.5 shrink-0" />
+                    ) : (
+                      <Unlock className="h-3.5 w-3.5 shrink-0" />
+                    )}
+                    <span>{card.isLocked ? '解锁' : '锁定'}</span>
                   </button>
 
                   <button
@@ -257,7 +196,7 @@ export function CardInspectModal({
                     >
                       <h4 className="text-sm font-bold text-white">神级卡不可售卖</h4>
                       <p className="mt-2 text-xs leading-relaxed text-neutral-300">
-                        「神」级名人卡仅可保留收藏或通过赠卡码转赠他人，无法直接售卖换取金币。
+                        「神」级名人卡仅可保留收藏，无法直接售卖换取金币。
                       </p>
                       <button
                         type="button"
@@ -312,46 +251,8 @@ export function CardInspectModal({
                   </div>
                 )}
 
-                {subState === 'confirm-gift' && (
-                  <div
-                    data-testid="gift-confirm-dialog"
-                    role="alertdialog"
-                    aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
-                    onClick={() => setSubState('idle')}
-                  >
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-2xl"
-                    >
-                      <h4 className="text-sm font-bold text-white">确认生成赠卡码？</h4>
-                      <p className="mt-2 text-xs leading-relaxed text-neutral-300">
-                        生成「{card.name}」的赠卡码后，该卡将立即从您的库存中扣除。
-                      </p>
-                      <div className="mt-4 flex gap-2">
-                        <button
-                          type="button"
-                          onClick={handleConfirmGift}
-                          data-testid="gift-confirm-submit-btn"
-                          className="flex-1 cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-white/90"
-                        >
-                          确认生成并扣除
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setSubState('idle')}
-                          data-testid="gift-confirm-cancel-btn"
-                          className="flex-1 cursor-pointer rounded-[7px] border border-white/20 bg-white/10 py-2 text-sm text-white transition hover:bg-white/20"
-                        >
-                          取消
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
-            )
-          )}
+            )}
         </motion.div>
       )}
     </AnimatePresence>

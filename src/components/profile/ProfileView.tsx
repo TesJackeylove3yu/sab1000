@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AlertCircle, ArrowDownUp, Gift } from 'lucide-react';
+import { AlertCircle, ArrowDownUp } from 'lucide-react';
+import { computeSpecialCollectionProgress } from '../../engine/collectionStats';
 import { getSellableCardsTotalGold, isCardSellable } from '../../engine/pricing';
 import { useGameStore } from '../../store/useGameStore';
 import { CORE_STAT_AXES, CoreStats, HumanCard, RARITY_META, RARITY_ORDER, Rarity } from '../../types/card';
 import { HumanCardView } from '../card/HumanCardView';
 import {
+  CardLockedOverlay,
   CardSelectCheckbox,
   SelectionActionBar,
   useCardSelection,
@@ -17,8 +19,7 @@ interface ProfileViewProps {
   externalNotice?: string | null;
 }
 
-type RarityFilter = 'all' | Rarity;
-type SourceFilter = 'all' | 'god' | 'qu' | 'ordinary';
+type SubCategoryFilter = 'all' | 'S' | 'F' | 'ordinary' | 'A' | 'B' | 'C' | 'D';
 type SortKey =
   | 'obtainedAt'
   | 'rarity'
@@ -30,24 +31,26 @@ type SortKey =
 const RARITY_DISPLAY_ORDER: readonly Rarity[] = [...RARITY_ORDER].reverse();
 
 export function ProfileView({
-  onZoomRadar,
+  onZoomRadar: _onZoomRadar,
   onInspectCard,
   externalNotice,
 }: ProfileViewProps) {
   const activeTab = useGameStore((s) => s.activeTab);
   const collection = useGameStore((s) => s.collection);
-  const redeemGiftCode = useGameStore((s) => s.redeemGiftCode);
+  const celebrities = useGameStore((s) => s.celebrities);
+  const discoveredSpecialIds = useGameStore((s) => s.discoveredSpecialIds);
   const sellCollectionCards = useGameStore((s) => s.sellCollectionCards);
+  const lockCards = useGameStore((s) => s.lockCards);
   const setActiveTab = useGameStore((s) => s.setActiveTab);
 
-  const [rarityFilter, setRarityFilter] = useState<RarityFilter>('all');
-  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
-  const [eraFilter, setEraFilter] = useState<string>('all');
+  // 第 1 排“特殊”“已锁定”可与第 2/3 排组合
+  const [specialOnly, setSpecialOnly] = useState<boolean>(false);
+  const [lockedOnly, setLockedOnly] = useState<boolean>(false);
+  const [subFilter, setSubFilter] = useState<SubCategoryFilter>('all');
   const [sortKey, setSortKey] = useState<SortKey>('obtainedAt');
   const [sortAsc, setSortAsc] = useState<boolean>(false);
 
-  const [giftInput, setGiftInput] = useState<string>('');
-  const [giftNotice, setGiftNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [sAlertOpen, setSAlertOpen] = useState(false);
   const [batchConfirmOpen, setBatchConfirmOpen] = useState(false);
 
@@ -56,6 +59,9 @@ export function ProfileView({
     selectedUids,
     exitSelection,
     toggleSelect,
+    clearSelection,
+    selectAll,
+    enterAndSelectAll,
     pruneSelection,
     getPressHandlers,
     consumeSuppressedClick,
@@ -69,16 +75,10 @@ export function ProfileView({
   }, [activeTab, exitSelection]);
 
   useEffect(() => {
-    pruneSelection(new Set(collection.map((c) => c.uid)));
+    pruneSelection(
+      new Set(collection.filter((c) => !c.isLocked).map((c) => c.uid)),
+    );
   }, [collection, pruneSelection]);
-
-  const availableEras = useMemo(() => {
-    const set = new Set<string>();
-    for (const c of collection) {
-      if (c.era) set.add(c.era);
-    }
-    return Array.from(set);
-  }, [collection]);
 
   const rarityCounts = useMemo(() => {
     const counts: Record<Rarity, number> = { F: 0, D: 0, C: 0, B: 0, A: 0, S: 0 };
@@ -88,13 +88,34 @@ export function ProfileView({
     return counts;
   }, [collection]);
 
+  const specialProgress = useMemo(
+    () => computeSpecialCollectionProgress(celebrities, discoveredSpecialIds),
+    [celebrities, discoveredSpecialIds],
+  );
+
   const filteredAndSorted = useMemo(() => {
     const filtered = collection.filter((card) => {
-      if (rarityFilter !== 'all' && card.rarity !== rarityFilter) return false;
-      if (sourceFilter === 'god' && card.rarity !== 'S') return false;
-      if (sourceFilter === 'qu' && card.rarity !== 'F') return false;
-      if (sourceFilter === 'ordinary' && card.isCelebrity) return false;
-      if (eraFilter !== 'all' && card.era !== eraFilter) return false;
+      if (specialOnly && !(card.isCelebrity && (card.rarity === 'S' || card.rarity === 'F'))) {
+        return false;
+      }
+      if (lockedOnly && !card.isLocked) {
+        return false;
+      }
+      switch (subFilter) {
+        case 'S':
+        case 'F':
+        case 'A':
+        case 'B':
+        case 'C':
+        case 'D':
+          if (card.rarity !== subFilter) return false;
+          break;
+        case 'ordinary':
+          if (card.isCelebrity) return false;
+          break;
+        default:
+          break;
+      }
       return true;
     });
 
@@ -129,9 +150,17 @@ export function ProfileView({
       }
       return sortAsc ? diff : -diff;
     });
-  }, [collection, rarityFilter, sourceFilter, eraFilter, sortKey, sortAsc]);
+  }, [collection, specialOnly, lockedOnly, subFilter, sortKey, sortAsc]);
 
-  const selectedCards = collection.filter((c) => selectedUids.has(c.uid));
+  const selectableFilteredUids = useMemo(
+    () => filteredAndSorted.filter((c) => !c.isLocked).map((c) => c.uid),
+    [filteredAndSorted],
+  );
+  const allFilteredSelected =
+    selectableFilteredUids.length > 0 &&
+    selectableFilteredUids.every((uid) => selectedUids.has(uid));
+
+  const selectedCards = collection.filter((c) => selectedUids.has(c.uid) && !c.isLocked);
   const selectedSellableCards = selectedCards.filter((c) => isCardSellable(c));
   const selectedHasS = selectedCards.some((c) => !isCardSellable(c));
   const selectedHasAF = selectedCards.some((c) => c.rarity === 'A' || c.rarity === 'F');
@@ -143,7 +172,7 @@ export function ProfileView({
     setBatchConfirmOpen(false);
     exitSelection();
     if (res.soldCount > 0) {
-      setGiftNotice({
+      setNotice({
         kind: 'ok',
         text: `已售出 ${res.soldCount} 张人物卡，获得 ${res.goldEarned}G`,
       });
@@ -166,101 +195,173 @@ export function ProfileView({
     executeBatchSell();
   };
 
-  const handleRedeemSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const res = redeemGiftCode(giftInput);
-    if (!res.ok) {
-      setGiftNotice({ kind: 'err', text: res.error });
+  const handleBatchLockClick = () => {
+    if (selectedUids.size === 0) return;
+    const lockedCount = lockCards(Array.from(selectedUids));
+    clearSelection();
+    if (lockedCount > 0) {
+      setNotice({
+        kind: 'ok',
+        text: `已锁定 ${lockedCount} 张人物卡`,
+      });
+    }
+  };
+
+  const handleToggleSelectAll = () => {
+    if (!selectionMode) {
+      enterAndSelectAll(selectableFilteredUids);
       return;
     }
-    const label = RARITY_META[res.card.rarity].label;
-    setGiftInput('');
-    setGiftNotice({
-      kind: 'ok',
-      text: `成功接收「${label}」人物卡「${res.card.name}」`,
-    });
+    if (allFilteredSelected) {
+      clearSelection();
+    } else {
+      selectAll(selectableFilteredUids);
+    }
+  };
+
+  const isAllFilterActive = !specialOnly && !lockedOnly && subFilter === 'all';
+  const toggleSubFilter = (target: Exclude<SubCategoryFilter, 'all'>) => {
+    setSubFilter((prev) => (prev === target ? 'all' : target));
   };
 
   const portalToBody = (node: ReactNode) =>
     typeof document !== 'undefined' ? createPortal(node, document.body) : node;
 
   return (
-    <div className="font-sans-ui space-y-5 pb-14 text-white" data-testid="profile-view">
-      {/* 顶部标题与纯汉字稀有度统计（无副标题小字） */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div
+      className="font-sans-ui space-y-5 pb-28 text-white"
+      data-testid="profile-view"
+      data-no-swipe={selectionMode ? 'true' : undefined}
+    >
+      {/* 顶部标题、纯汉字稀有度统计与同字号纯文本特殊卡收集进度 */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <h1 className="text-lg font-bold text-white sm:text-xl">人物库存</h1>
 
-        <div className="flex flex-wrap items-center gap-1.5" data-testid="collection-rarity-stats">
-          {RARITY_DISPLAY_ORDER.map((r) => (
-            <span
-              key={r}
-              className="rounded-[7px] border border-white/12 bg-white/[0.04] px-2.5 py-1 text-xs text-neutral-200 tabular-nums"
-            >
-              {RARITY_META[r].label} {rarityCounts[r]}
-            </span>
-          ))}
+        <div className="flex flex-col items-start gap-1.5 sm:items-end">
+          <div className="flex flex-wrap items-center gap-1.5" data-testid="collection-rarity-stats">
+            {RARITY_DISPLAY_ORDER.map((r) => (
+              <span
+                key={r}
+                className="rounded-[7px] border border-white/12 bg-white/[0.04] px-2.5 py-1 text-xs text-neutral-200 tabular-nums"
+              >
+                {RARITY_META[r].label} {rarityCounts[r]}
+              </span>
+            ))}
+          </div>
+
+          <p
+            data-testid="collection-special-progress"
+            className="text-xs text-neutral-300 tabular-nums"
+          >
+            {`特殊 ${specialProgress.unlockedSpecial}/${specialProgress.totalSpecial} 神${specialProgress.unlockedS}/${specialProgress.totalS} 区${specialProgress.unlockedF}/${specialProgress.totalF}`}
+          </p>
         </div>
       </div>
 
-      {/* 顶部赠卡码接收入口 */}
-      <form
-        onSubmit={handleRedeemSubmit}
-        className="flex flex-col gap-2 rounded-[7px] border border-white/12 bg-white/[0.03] p-3 sm:flex-row"
-      >
-        <input
-          type="text"
-          value={giftInput}
-          onChange={(e) => setGiftInput(e.target.value)}
-          placeholder="在此粘贴好友分享的赠卡码..."
-          data-testid="gift-redeem-input"
-          className="min-w-0 flex-1 rounded-[7px] border border-white/18 bg-[#121212] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-white/50 focus:outline-none"
-        />
-        <button
-          type="submit"
-          data-testid="gift-redeem-btn"
-          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-white px-4 py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-white/90"
-        >
-          <Gift className="h-4 w-4" />
-          <span>接收赠卡</span>
-        </button>
-      </form>
-
-      {(giftNotice || externalNotice) && (
+      {(notice || externalNotice) && (
         <div
           data-testid="profile-notice"
           className={`rounded-[7px] border px-3.5 py-2 text-xs ${
-            giftNotice?.kind === 'err'
+            notice?.kind === 'err'
               ? 'border-rose-400/40 bg-rose-500/15 text-rose-200'
               : 'border-white/20 bg-white/8 text-white'
           }`}
         >
-          {giftNotice ? giftNotice.text : externalNotice}
+          {notice ? notice.text : externalNotice}
         </div>
       )}
 
-      {/* 筛选与排序栏 */}
-      <div className="space-y-2.5 rounded-[7px] border border-white/12 bg-white/[0.03] p-3.5">
-        <div className="flex flex-wrap items-center gap-1.5">
+      {/* 精确 5 排筛选与排序卡片 */}
+      <div
+        data-testid="profile-filter-card"
+        className="space-y-2.5 rounded-[7px] border border-white/12 bg-white/[0.03] p-3.5"
+      >
+        {/* 第 1 排：全部 | 特殊 | 已锁定 */}
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="filter-row-1">
           <button
             type="button"
-            onClick={() => setRarityFilter('all')}
-            data-testid="filter-rarity-all"
+            onClick={() => {
+              setSpecialOnly(false);
+              setLockedOnly(false);
+              setSubFilter('all');
+            }}
+            data-testid="filter-all"
+            aria-pressed={isAllFilterActive}
             className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
-              rarityFilter === 'all'
+              isAllFilterActive
                 ? 'border-white bg-white text-[#1a1a1a]'
                 : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
             }`}
           >
             全部
           </button>
-          {RARITY_DISPLAY_ORDER.map((r) => (
+
+          <button
+            type="button"
+            onClick={() => setSpecialOnly((prev) => !prev)}
+            data-testid="filter-special"
+            aria-pressed={specialOnly}
+            className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
+              specialOnly
+                ? 'border-white bg-white text-[#1a1a1a]'
+                : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
+            }`}
+          >
+            特殊
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLockedOnly((prev) => !prev)}
+            data-testid="filter-locked"
+            aria-pressed={lockedOnly}
+            className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
+              lockedOnly
+                ? 'border-white bg-white text-[#1a1a1a]'
+                : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
+            }`}
+          >
+            已锁定
+          </button>
+        </div>
+
+        {/* 第 2 排：只看神 | 只看区 | 只看普通人 */}
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="filter-row-2">
+          {(
+            [
+              ['S', '只看神', 'filter-source-god'],
+              ['F', '只看区', 'filter-source-qu'],
+              ['ordinary', '只看普通人', 'filter-source-ordinary'],
+            ] as const
+          ).map(([key, label, testId]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => toggleSubFilter(key)}
+              data-testid={testId}
+              aria-pressed={subFilter === key}
+              className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
+                subFilter === key
+                  ? 'border-white bg-white text-[#1a1a1a]'
+                  : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* 第 3 排：超人 | 顶级 | 人上人 | NPC */}
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="filter-row-3">
+          {(['A', 'B', 'C', 'D'] as const).map((r) => (
             <button
               key={r}
               type="button"
-              onClick={() => setRarityFilter(r)}
+              onClick={() => toggleSubFilter(r)}
               data-testid={`filter-rarity-${r}`}
+              aria-pressed={subFilter === r}
               className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
-                rarityFilter === r
+                subFilter === r
                   ? 'border-white bg-white text-[#1a1a1a]'
                   : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
               }`}
@@ -270,81 +371,58 @@ export function ProfileView({
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                ['all', '全部来源'],
-                ['god', '仅看神'],
-                ['qu', '仅看区'],
-                ['ordinary', '仅看普通人'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setSourceFilter(key)}
-                data-testid={`filter-source-${key}`}
-                className={`cursor-pointer rounded-[7px] border px-2.5 py-1 text-xs transition ${
-                  sourceFilter === key
-                    ? 'border-white bg-white text-[#1a1a1a] font-medium'
-                    : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
-                }`}
-              >
-                {label}
-              </button>
+        {/* 第 4 排：排序选项（无时代筛选） */}
+        <div className="flex flex-wrap items-center gap-1.5" data-testid="filter-row-4">
+          <select
+            aria-label="排序方式"
+            value={sortKey}
+            onChange={(e) => setSortKey(e.target.value as SortKey)}
+            data-testid="sort-key-select"
+            className="rounded-[7px] border border-white/18 bg-[#121212] px-2.5 py-1 text-xs text-white focus:outline-none"
+          >
+            <option value="obtainedAt">最新获得</option>
+            <option value="rarity">稀有度</option>
+            <option value="totalScore">综合评分</option>
+            <option value="domainRank">领域排名</option>
+            <option value="goldValue">售卖价值</option>
+            {CORE_STAT_AXES.map((axis) => (
+              <option key={axis.key} value={axis.key}>
+                单项：{axis.label}
+              </option>
             ))}
+          </select>
 
-            <select
-              aria-label="按时代筛选"
-              value={eraFilter}
-              onChange={(e) => setEraFilter(e.target.value)}
-              data-testid="filter-era-select"
-              className="rounded-[7px] border border-white/18 bg-[#121212] px-2.5 py-1 text-xs text-white focus:outline-none"
-            >
-              <option value="all">全部时代</option>
-              {availableEras.map((era) => (
-                <option key={era} value={era}>
-                  {era}
-                </option>
-              ))}
-            </select>
-          </div>
+          <button
+            type="button"
+            onClick={() => setSortAsc((prev) => !prev)}
+            data-testid="sort-dir-btn"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] border border-white/18 bg-white/8 px-2.5 py-1 text-xs text-white transition hover:bg-white/16"
+          >
+            <ArrowDownUp className="h-3.5 w-3.5" />
+            <span>{sortAsc ? '升序' : '降序'}</span>
+          </button>
+        </div>
 
-          <div className="flex items-center gap-1.5">
-            <select
-              aria-label="排序方式"
-              value={sortKey}
-              onChange={(e) => setSortKey(e.target.value as SortKey)}
-              data-testid="sort-key-select"
-              className="rounded-[7px] border border-white/18 bg-[#121212] px-2.5 py-1 text-xs text-white focus:outline-none"
-            >
-              <option value="obtainedAt">最新获得</option>
-              <option value="rarity">稀有度</option>
-              <option value="totalScore">综合评分</option>
-              <option value="domainRank">领域排名</option>
-              <option value="goldValue">售卖价值</option>
-              {CORE_STAT_AXES.map((axis) => (
-                <option key={axis.key} value={axis.key}>
-                  单项：{axis.label}
-                </option>
-              ))}
-            </select>
-
-            <button
-              type="button"
-              onClick={() => setSortAsc((prev) => !prev)}
-              data-testid="sort-dir-btn"
-              className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] border border-white/18 bg-white/8 px-2.5 py-1 text-xs text-white transition hover:bg-white/16"
-            >
-              <ArrowDownUp className="h-3.5 w-3.5" />
-              <span>{sortAsc ? '升序' : '降序'}</span>
-            </button>
-          </div>
+        {/* 第 5 排：靠右放置全选按钮（未进入时直接进入选择模式并全选未锁定卡，已进入时与底栏全选双向同步） */}
+        <div className="flex items-center justify-end" data-testid="filter-row-5">
+          <button
+            type="button"
+            onClick={handleToggleSelectAll}
+            disabled={selectableFilteredUids.length === 0 && !selectionMode}
+            data-testid="profile-select-all-btn"
+            aria-pressed={selectionMode && allFilteredSelected}
+            className={`cursor-pointer rounded-[7px] border px-3.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
+              selectionMode && allFilteredSelected
+                ? 'border-white bg-white text-[#1a1a1a]'
+                : 'border-white/20 bg-white/8 text-white hover:bg-white/16'
+            }`}
+          >
+            全选
+          </button>
         </div>
       </div>
 
-      {/* 卡册展示网格（长按触发多选，无说明小字） */}
+      {/* 卡册展示网格（右上角无锁定键，禁用列表直接点击六维图，长按进入多选） */}
       {collection.length === 0 ? (
         <div
           data-testid="collection-empty-state"
@@ -352,7 +430,7 @@ export function ProfileView({
         >
           <p className="text-sm text-neutral-300">库存中还没有任何人物卡</p>
           <p className="mt-1 text-xs text-neutral-500">
-            前往开包页拆封卡包，或在上方输入赠卡码接收人物卡
+            前往开包页拆封卡包即可收集人物卡
           </p>
           <button
             type="button"
@@ -372,7 +450,9 @@ export function ProfileView({
           data-testid="collection-grid"
         >
           {filteredAndSorted.map((card) => {
-            const pressHandlers = getPressHandlers(card.uid, true);
+            const isLocked = Boolean(card.isLocked);
+            const canSelectItem = !isLocked;
+            const pressHandlers = getPressHandlers(card.uid, true, canSelectItem);
             const isSelected = selectedUids.has(card.uid);
 
             return (
@@ -380,9 +460,10 @@ export function ProfileView({
                 key={card.uid}
                 className="relative w-full select-none"
                 data-testid={`collection-card-${card.uid}`}
+                data-locked={isLocked ? 'true' : 'false'}
                 {...pressHandlers}
               >
-                {selectionMode && (
+                {selectionMode && canSelectItem && (
                   <CardSelectCheckbox
                     uid={card.uid}
                     cardName={card.name}
@@ -391,13 +472,17 @@ export function ProfileView({
                   />
                 )}
 
+                {selectionMode && isLocked && <CardLockedOverlay />}
+
                 <HumanCardView
                   card={card}
-                  onZoomRadar={selectionMode ? undefined : onZoomRadar}
+                  onZoomRadar={undefined}
                   onClick={(clickedCard) => {
                     if (consumeSuppressedClick(clickedCard.uid)) return;
                     if (selectionMode) {
-                      toggleSelect(clickedCard.uid);
+                      if (!isLocked) {
+                        toggleSelect(clickedCard.uid);
+                      }
                       return;
                     }
                     onInspectCard(clickedCard);
@@ -413,7 +498,12 @@ export function ProfileView({
       <SelectionActionBar
         open={activeTab === 'profile' && selectionMode}
         selectedCount={selectedUids.size}
+        selectedGoldTotal={selectedSellableGold}
+        allSelected={allFilteredSelected}
+        hasSelectable={selectableFilteredUids.length > 0}
+        onToggleSelectAll={handleToggleSelectAll}
         onSell={handleBatchSellClick}
+        onLock={handleBatchLockClick}
         onCancel={exitSelection}
       />
 
@@ -435,7 +525,7 @@ export function ProfileView({
               </div>
               <h4 className="text-sm font-bold text-white">神级卡不可售卖</h4>
               <p className="mt-2 text-xs leading-relaxed text-neutral-300">
-                「神」级名人卡仅可保留收藏或通过赠卡码转赠他人，无法直接售卖换取金币。
+                「神」级名人卡仅可保留收藏，无法直接售卖换取金币。
               </p>
               <button
                 type="button"

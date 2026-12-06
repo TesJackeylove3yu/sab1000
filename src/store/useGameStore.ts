@@ -19,7 +19,9 @@ import {
 } from '../engine/shop';
 import { authService, createGuestSession } from '../services/authService';
 import {
+  resolveCanonicalCelebrityId,
   syncCardsWithCelebrityLibrary,
+  syncDiscoveredSpecialIds,
   templateToHumanCard,
 } from '../services/celebrityLoader';
 import { playCardFlip, playLevelUp, playPackSelect, playSellCoin, setSfxMuted } from '../services/sfx';
@@ -127,6 +129,7 @@ export interface GameStoreState {
   pityCounter: number;
   packInventory: PackInventory;
   collection: HumanCard[];
+  discoveredSpecialIds: string[];
   shop: ShopState;
   sfxMuted: boolean;
   activePull: ActivePullSession | null;
@@ -154,7 +157,9 @@ export interface GameStoreState {
   refreshShopAction: (now?: number) => RefreshShopResult;
   syncShopTimers: (now?: number) => void;
 
-  // 库存售卖与赠卡 Actions
+  // 库存售卖与锁定 Actions
+  toggleCardLock: (uid: string) => boolean;
+  lockCards: (uids: readonly string[]) => number;
   sellCollectionCard: (uid: string) => SellCurrentCardResult;
   sellCollectionCards: (uids: readonly string[]) => BatchSellResult;
   sellSelectedInSummary: (uids: readonly string[]) => BatchSellResult;
@@ -181,6 +186,7 @@ function createInitialStoreValues() {
     pityCounter: 0,
     packInventory: createInitialPackInventory(),
     collection: [] as HumanCard[],
+    discoveredSpecialIds: [] as string[],
     shop: createInitialShopState(1),
     sfxMuted: false,
     activePull: null as ActivePullSession | null,
@@ -228,6 +234,7 @@ function extractPlayerSave(state: GameStoreState): PlayerSaveState {
     pityCounter: state.pityCounter,
     packInventory: state.packInventory,
     collection: state.collection,
+    discoveredSpecialIds: state.discoveredSpecialIds,
     shop: state.shop,
     activePull: state.activePull,
     legendaryQueue: state.legendaryQueue,
@@ -260,6 +267,28 @@ function applySaveStatePatch(
       }))
     : save.legendaryQueue;
 
+  const hadDiscoveredField = Array.isArray(save.discoveredSpecialIds);
+  const rawDiscovered = hadDiscoveredField
+    ? save.discoveredSpecialIds!
+    : Array.from(
+        new Set(
+          [
+            ...collectionSync.cards,
+            ...(nextActivePull?.cards ?? []),
+            ...nextQueue.map((item) => item.card),
+          ]
+            .filter(
+              (c) =>
+                c.isCelebrity &&
+                (c.rarity === 'S' || c.rarity === 'F') &&
+                typeof c.templateId === 'string' &&
+                c.templateId.trim().length > 0,
+            )
+            .map((c) => c.templateId!.trim()),
+        ),
+      );
+  const discoveredSync = syncDiscoveredSpecialIds(rawDiscovered, celebrities);
+
   return {
     patch: {
       level: save.level,
@@ -269,13 +298,24 @@ function applySaveStatePatch(
       pityCounter: save.pityCounter,
       packInventory: save.packInventory,
       collection: collectionSync.cards,
+      discoveredSpecialIds: discoveredSync.ids,
       shop: syncedShop,
       activePull: nextActivePull,
       legendaryQueue: nextQueue,
     },
     syncedWithPool:
-      collectionSync.changed || activePullSync.changed || queueCardsSync.changed,
+      collectionSync.changed ||
+      activePullSync.changed ||
+      queueCardsSync.changed ||
+      discoveredSync.changed ||
+      !hadDiscoveredField,
   };
+}
+
+function stripTransientNew(card: HumanCard): HumanCard {
+  if (!card.isNew) return card;
+  const { isNew: _ignored, ...rest } = card;
+  return rest;
 }
 
 function finalizePullToSummary(
@@ -285,7 +325,9 @@ function finalizePullToSummary(
   goldBonus: number,
 ): Partial<GameStoreState> {
   const soldSet = new Set(nextSoldUids);
-  const keptPackCards = session.cards.filter((c) => !soldSet.has(c.uid));
+  const keptPackCards = session.cards
+    .filter((c) => !soldSet.has(c.uid))
+    .map(stripTransientNew);
 
   const usedSerials = new Set([
     ...state.collection.map((c) => c.serialNumber),
@@ -307,12 +349,30 @@ function finalizePullToSummary(
     playLevelUp();
   }
 
+  const discoveredSet = new Set(state.discoveredSpecialIds);
+  let discoveredChanged = false;
   const nextQueue = [...state.legendaryQueue];
   const firstMilestone = Math.floor(state.level / 10) * 10 + 10;
+  const milestoneCollectionCards: HumanCard[] = [];
+
   levelResult.milestoneCards.forEach((milestoneCard, idx) => {
+    let revealCard = milestoneCard;
+    if (milestoneCard.isCelebrity && milestoneCard.templateId) {
+      const canonicalId = resolveCanonicalCelebrityId(
+        milestoneCard.templateId,
+        state.celebrities,
+      );
+      const isNew = !discoveredSet.has(canonicalId);
+      if (isNew) {
+        discoveredSet.add(canonicalId);
+        discoveredChanged = true;
+      }
+      revealCard = { ...milestoneCard, isNew };
+    }
+    milestoneCollectionCards.push(stripTransientNew(revealCard));
     nextQueue.push({
       id: createCardUid('rev-mile'),
-      card: milestoneCard,
+      card: revealCard,
       source: 'milestone',
       milestoneLevel: firstMilestone + idx * 10,
     });
@@ -326,7 +386,10 @@ function finalizePullToSummary(
     xpToNextLevel: levelResult.xpToNextLevel,
     gold: state.gold + goldBonus,
     packInventory: nextInventory,
-    collection: [...levelResult.milestoneCards, ...keptPackCards, ...state.collection],
+    collection: [...milestoneCollectionCards, ...keptPackCards, ...state.collection],
+    discoveredSpecialIds: discoveredChanged
+      ? Array.from(discoveredSet)
+      : state.discoveredSpecialIds,
     shop: nextShop,
     legendaryQueue: nextQueue,
     activePull: {
@@ -369,10 +432,17 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       state.legendaryQueue.map((item) => item.card),
       templates,
     );
+    const discoveredSync = syncDiscoveredSpecialIds(
+      state.discoveredSpecialIds,
+      templates,
+    );
 
     const nextPatch: Partial<GameStoreState> = { celebrities: templates };
     if (collectionSync.changed) {
       nextPatch.collection = collectionSync.cards;
+    }
+    if (discoveredSync.changed) {
+      nextPatch.discoveredSpecialIds = discoveredSync.ids;
     }
     if (state.activePull && activePullSync.changed) {
       nextPatch.activePull = {
@@ -433,7 +503,26 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       usedSerials,
     });
 
-    const firstCard = pull.cards[0]!;
+    const discoveredSet = new Set(state.discoveredSpecialIds);
+    let discoveredChanged = false;
+    const taggedCards = pull.cards.map((card) => {
+      if (
+        card.isCelebrity &&
+        (card.rarity === 'S' || card.rarity === 'F') &&
+        card.templateId
+      ) {
+        const canonicalId = resolveCanonicalCelebrityId(card.templateId, state.celebrities);
+        const isNew = !discoveredSet.has(canonicalId);
+        if (isNew) {
+          discoveredSet.add(canonicalId);
+          discoveredChanged = true;
+        }
+        return { ...card, isNew };
+      }
+      return card;
+    });
+
+    const firstCard = taggedCards[0]!;
     const nextQueue = [...state.legendaryQueue];
     if (firstCard.rarity === 'S' || firstCard.rarity === 'F') {
       nextQueue.push({
@@ -451,10 +540,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         [tier]: state.packInventory[tier] - 1,
       },
       pityCounter: pull.nextPityCounter,
+      discoveredSpecialIds: discoveredChanged
+        ? Array.from(discoveredSet)
+        : state.discoveredSpecialIds,
       legendaryQueue: nextQueue,
       activePull: {
         tier,
-        cards: pull.cards,
+        cards: taggedCards,
         activeIndex: 0,
         inSummary: false,
         soldUids: [],
@@ -515,7 +607,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     const currentCard = session.cards[session.activeIndex];
-    if (!currentCard) {
+    if (!currentCard || currentCard.isLocked) {
       return { sold: false, blockedByS: false, goldEarned: 0 };
     }
 
@@ -570,8 +662,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     const soldSet = new Set(session.soldUids);
-    const sellable = session.cards.filter((c) => !soldSet.has(c.uid) && isCardSellable(c));
-    const hasUnsoldS = session.cards.some((c) => !soldSet.has(c.uid) && !isCardSellable(c));
+    const sellable = session.cards.filter(
+      (c) => !soldSet.has(c.uid) && !c.isLocked && isCardSellable(c),
+    );
+    const hasUnsoldS = session.cards.some(
+      (c) => !soldSet.has(c.uid) && !c.isLocked && !isCardSellable(c),
+    );
 
     if (sellable.length === 0) {
       return { soldCount: 0, goldEarned: 0, blockedOnlyS: hasUnsoldS };
@@ -685,10 +781,82 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
   },
 
+  toggleCardLock: (uid) => {
+    const state = get();
+    const target =
+      state.collection.find((c) => c.uid === uid) ??
+      state.activePull?.cards.find((c) => c.uid === uid);
+    if (!target) {
+      return false;
+    }
+    const nextLocked = !Boolean(target.isLocked);
+    playPackSelect();
+
+    const nextCollection = state.collection.some((c) => c.uid === uid)
+      ? state.collection.map((c) => (c.uid === uid ? { ...c, isLocked: nextLocked } : c))
+      : state.collection;
+
+    const nextActivePull =
+      state.activePull && state.activePull.cards.some((c) => c.uid === uid)
+        ? {
+            ...state.activePull,
+            cards: state.activePull.cards.map((c) =>
+              c.uid === uid ? { ...c, isLocked: nextLocked } : c,
+            ),
+          }
+        : state.activePull;
+
+    set({
+      collection: nextCollection,
+      activePull: nextActivePull,
+    });
+    return nextLocked;
+  },
+
+  lockCards: (uids) => {
+    const uidSet = new Set(uids);
+    if (uidSet.size === 0) return 0;
+    const state = get();
+    let changedCount = 0;
+
+    const nextCollection = state.collection.map((c) => {
+      if (uidSet.has(c.uid) && !c.isLocked) {
+        changedCount += 1;
+        return { ...c, isLocked: true };
+      }
+      return c;
+    });
+
+    let activePullChanged = false;
+    const nextActivePull = state.activePull
+      ? {
+          ...state.activePull,
+          cards: state.activePull.cards.map((c) => {
+            if (uidSet.has(c.uid) && !c.isLocked) {
+              activePullChanged = true;
+              return { ...c, isLocked: true };
+            }
+            return c;
+          }),
+        }
+      : null;
+
+    if (changedCount === 0 && !activePullChanged) {
+      return 0;
+    }
+
+    playPackSelect();
+    set({
+      collection: changedCount > 0 ? nextCollection : state.collection,
+      activePull: activePullChanged ? nextActivePull : state.activePull,
+    });
+    return Math.max(changedCount, activePullChanged ? uidSet.size : 0);
+  },
+
   sellCollectionCard: (uid) => {
     const state = get();
     const target = state.collection.find((c) => c.uid === uid);
-    if (!target) {
+    if (!target || target.isLocked) {
       return { sold: false, blockedByS: false, goldEarned: 0 };
     }
     if (!isCardSellable(target)) {
@@ -710,7 +878,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       return { soldCount: 0, goldEarned: 0, skippedSCount: 0 };
     }
 
-    const selected = state.collection.filter((c) => uidSet.has(c.uid));
+    const selected = state.collection.filter((c) => uidSet.has(c.uid) && !c.isLocked);
     const sellable = selected.filter((c) => isCardSellable(c));
     const skippedSCount = selected.length - sellable.length;
 
@@ -739,7 +907,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     const uidSet = new Set(uids);
     const alreadySoldSet = new Set(session.soldUids);
-    const candidates = session.cards.filter((c) => uidSet.has(c.uid) && !alreadySoldSet.has(c.uid));
+    const candidates = session.cards.filter(
+      (c) => uidSet.has(c.uid) && !alreadySoldSet.has(c.uid) && !c.isLocked,
+    );
     const sellable = candidates.filter((c) => isCardSellable(c));
     const skippedSCount = candidates.length - sellable.length;
 
@@ -964,6 +1134,7 @@ useGameStore.subscribe((state, prevState) => {
     state.pityCounter !== prevState.pityCounter ||
     state.packInventory !== prevState.packInventory ||
     state.collection !== prevState.collection ||
+    state.discoveredSpecialIds !== prevState.discoveredSpecialIds ||
     state.shop !== prevState.shop ||
     state.activePull !== prevState.activePull ||
     state.legendaryQueue !== prevState.legendaryQueue;

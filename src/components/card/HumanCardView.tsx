@@ -11,6 +11,7 @@ interface HumanCardViewProps {
   onZoomRadar?: (card: HumanCard) => void;
   onClick?: (card: HumanCard) => void;
   enableTilt?: boolean;
+  showNewBadge?: boolean;
   className?: string;
 }
 
@@ -98,6 +99,7 @@ export function HumanCardView({
   onZoomRadar,
   onClick,
   enableTilt = true,
+  showNewBadge = false,
   className = '',
 }: HumanCardViewProps) {
   const meta = RARITY_META[card.rarity];
@@ -214,7 +216,7 @@ export function HumanCardView({
         <div className="relative z-10 flex h-full w-full flex-col pt-[2.6cqw] pb-[1.3cqw]">
           {/* 1. 顶部信息栏 [中号 无衬线 + 通栏横线] */}
           <header
-            className={`mx-[4.0cqw] flex items-center justify-between border-b pb-[1.2cqw] text-[3.6cqw] font-medium leading-none tracking-tight ${inkBorder}`}
+            className={`relative mx-[4.0cqw] flex items-center justify-between border-b pb-[1.2cqw] text-[3.6cqw] font-medium leading-none tracking-tight ${inkBorder}`}
           >
             <span className="truncate px-[0.7cqw]">{card.gender}</span>
             <span aria-hidden="true" className="opacity-45">|</span>
@@ -223,6 +225,17 @@ export function HumanCardView({
             <span className="truncate px-[0.7cqw]">{card.civilization}</span>
             <span aria-hidden="true" className="opacity-45">|</span>
             <span className="truncate px-[0.7cqw]">{card.occupation}</span>
+
+            {showNewBadge && card.isNew && (
+              <span
+                data-testid="card-new-badge"
+                className={`pointer-events-none absolute left-0 top-[calc(100%+2px)] z-30 inline-flex items-center justify-center rounded-none px-[1.2cqw] py-[0.55cqw] text-[3.6cqw] font-bold leading-none opacity-80 ${
+                  isDark ? 'bg-white text-[#17171C]' : 'bg-[#1a1a1a] text-white'
+                }`}
+              >
+                新
+              </span>
+            )}
           </header>
 
           {/* 2. 主体 + L 型线框架（L 竖线中线位于 x = 3.4 + 1.0 = 4.4cqw；右侧天赋框右边界于 right = 4.0cqw） */}
@@ -244,12 +257,12 @@ export function HumanCardView({
                     ))}
                   </div>
 
-                  <div className="flex flex-col items-end text-right">
+                  <div className="flex shrink-0 flex-col items-end text-right">
                     <span className="text-[2.85cqw] font-medium leading-tight opacity-85">
                       {isS ? (card.domainName ?? '领域排名') : '综合评分'}
                     </span>
                     <span
-                      className={`mt-[0.25cqw] text-[9.4cqw] font-bold leading-[0.95] tracking-tight tabular-nums ${
+                      className={`mt-[0.25cqw] text-[10.8cqw] font-bold leading-[0.9] tracking-tight tabular-nums ${
                         isS ? 's-rank-prism-text' : ''
                       }`}
                       data-testid="card-rank-score"
@@ -361,7 +374,7 @@ export function HumanCardView({
                       {card.originalName}
                     </p>
                     <h2
-                      className={`font-songti-name -ml-[1.4cqw] mt-[0.4cqw] truncate font-bold leading-[1.06] tracking-tight ${getChineseNameFontSizeClass(
+                      className={`font-songti-name -ml-[1.4cqw] translate-x-[2px] mt-[0.4cqw] truncate font-bold leading-[1.06] tracking-tight ${getChineseNameFontSizeClass(
                         card.name,
                       )}`}
                       data-testid="card-chinese-name"
@@ -381,7 +394,7 @@ export function HumanCardView({
 
             {/* 3. 最底部 L 线外：高度严格为 1 gutter (3.2cqw)，直抵下方稀有度彩色细线边框；12 位编号在其中垂直居中且与天赋栏/六维图右对齐 */}
             <footer
-              className="flex h-[3.2cqw] items-center justify-end text-right text-[2.25cqw] leading-none tracking-[0.06em] opacity-80 tabular-nums"
+              className="flex h-[3.2cqw] items-center justify-end text-right text-[2.25cqw] leading-none tracking-[0.06em] opacity-40 tabular-nums"
               data-testid="card-serial-footer"
             >
               {card.serialNumber}

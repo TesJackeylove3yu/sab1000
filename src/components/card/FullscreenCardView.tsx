@@ -65,10 +65,6 @@ export function FullscreenCardView({
               enableTilt={true}
             />
           </motion.div>
-
-          <p className="mt-4 text-xs text-slate-300/75">
-            点击空白处退出全屏 · 点击右下角六维图可放大数值
-          </p>
         </motion.div>
       )}
     </AnimatePresence>
