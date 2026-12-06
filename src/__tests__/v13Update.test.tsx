@@ -296,4 +296,73 @@ describe('V1.3 naming, discovery tracking, legacy migration, and lock protection
     });
     expect(screen.getByTestId('sell-all-btn')).toHaveTextContent('卖出全部（0G）');
   });
+
+  it('prompts confirmation before sell-all when unlocked F special card is present and formats left-aligned profile progress', async () => {
+    const templates = loadCelebrities();
+    const fTemplate = templates.find((t) => t.rarity === 'F')!;
+    const preview = buildPhase0PreviewCards();
+    const fCard: HumanCard = {
+      ...preview.find((c) => c.rarity === 'F')!,
+      uid: 'summary-f-warn-1',
+      templateId: fTemplate.id,
+      isCelebrity: true,
+      rarity: 'F',
+      name: fTemplate.name,
+      goldValue: 0,
+    };
+    const dCard: HumanCard = {
+      ...preview.find((c) => c.rarity === 'D')!,
+      uid: 'summary-d-warn-1',
+    };
+
+    useGameStore.getState().setCelebrities(templates);
+    useGameStore.setState({
+      hydrated: true,
+      gold: 50,
+      collection: [fCard, dCard],
+      discoveredSpecialIds: [fTemplate.id],
+      activePull: {
+        tier: 'white',
+        cards: [fCard, dCard],
+        activeIndex: 1,
+        inSummary: true,
+        soldUids: [],
+        settledXp: true,
+        gainedXp: 301,
+        rewardedPacks: [],
+        newLevel: 1,
+        levelsGained: 0,
+        milestoneCount: 0,
+      },
+    });
+
+    render(<App />);
+    await waitFor(() => {
+      expect(screen.getByTestId('sell-all-btn')).toBeInTheDocument();
+    });
+
+    // 点一键卖出时包含未锁定 F 卡：先弹出提醒，点取消保留全部卡
+    fireEvent.click(screen.getByTestId('sell-all-btn'));
+    const dialog = screen.getByTestId('sell-all-special-confirm-dialog');
+    expect(dialog).toHaveTextContent(`${fTemplate.name}即将被卖出，确定要出售他吗？`);
+
+    fireEvent.click(screen.getByTestId('sell-all-special-cancel-btn'));
+    expect(screen.queryByTestId('sell-all-special-confirm-dialog')).not.toBeInTheDocument();
+    expect(useGameStore.getState().collection).toHaveLength(2);
+    expect(useGameStore.getState().gold).toBe(50);
+
+    // 再次点一键卖出并点确定：卖出包含 F 卡在内的全部可售未锁定卡
+    fireEvent.click(screen.getByTestId('sell-all-btn'));
+    fireEvent.click(screen.getByTestId('sell-all-special-confirm-btn'));
+    expect(screen.queryByTestId('sell-all-special-confirm-dialog')).not.toBeInTheDocument();
+    expect(useGameStore.getState().collection).toHaveLength(0);
+    expect(useGameStore.getState().gold).toBe(50 + dCard.goldValue);
+
+    // 切换到库存页验证左对齐与间距分隔格式（特殊 X/Y | 神 X/Y | 区 X/Y）
+    fireEvent.click(screen.getByTestId('nav-tab-profile'));
+    const progressEl = screen.getByTestId('collection-special-progress');
+    expect(progressEl.className).toContain('mt-3.5');
+    expect(progressEl.className).toContain('gap-x-3');
+    expect(progressEl.textContent).toMatch(/^特殊 \d+\/\d+\|神 \d+\/\d+\|区 \d+\/\d+$/);
+  });
 });

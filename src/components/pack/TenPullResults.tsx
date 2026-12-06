@@ -60,6 +60,7 @@ export function TenPullResults({
 
   const [sAlertOpen, setSAlertOpen] = useState(false);
   const [batchConfirmOpen, setBatchConfirmOpen] = useState(false);
+  const [sellAllSpecialConfirmOpen, setSellAllSpecialConfirmOpen] = useState(false);
   const [summaryNotice, setSummaryNotice] = useState<string | null>(null);
 
   // 3.1 连点景深递进动效状态
@@ -179,6 +180,7 @@ export function TenPullResults({
     if (!isSummaryGrid) {
       exitSelection();
       setBatchConfirmOpen(false);
+      setSellAllSpecialConfirmOpen(false);
       setSummaryNotice(null);
     }
   }, [isSummaryGrid, exitSelection]);
@@ -194,6 +196,9 @@ export function TenPullResults({
 
   const unsoldSellableCards = session.cards.filter(
     (c) => !soldSet.has(c.uid) && !c.isLocked && isCardSellable(c),
+  );
+  const unsoldSellableSpecialCards = unsoldSellableCards.filter(
+    (c) => c.isCelebrity && c.rarity === 'F',
   );
   const sellableTotalGold = getSellableCardsTotalGold(unsoldSellableCards);
 
@@ -218,11 +223,20 @@ export function TenPullResults({
     }
   };
 
-  const handleSellAllClick = () => {
+  const executeSellAll = () => {
+    setSellAllSpecialConfirmOpen(false);
     const res = onSellAllInSummary();
     if (res.blockedOnlyS) {
       setSAlertOpen(true);
     }
+  };
+
+  const handleSellAllClick = () => {
+    if (unsoldSellableSpecialCards.length > 0) {
+      setSellAllSpecialConfirmOpen(true);
+      return;
+    }
+    executeSellAll();
   };
 
   const selectedSummaryCards = session.cards.filter(
@@ -345,6 +359,47 @@ export function TenPullResults({
                 type="button"
                 onClick={() => setBatchConfirmOpen(false)}
                 data-testid="cancel-sell-btn"
+                className="flex-1 cursor-pointer rounded-[7px] border border-white/20 bg-white/10 py-2 text-sm text-white transition hover:bg-white/20"
+              >
+                取消
+              </button>
+            </div>
+          </div>
+        </div>,
+      )
+    : null;
+
+  const sellAllSpecialNames = unsoldSellableSpecialCards.map((c) => c.name).join('、');
+  const sellAllSpecialConfirmModal = sellAllSpecialConfirmOpen
+    ? portalToBody(
+        <div
+          onClick={() => setSellAllSpecialConfirmOpen(false)}
+          data-testid="sell-all-special-confirm-dialog"
+          role="alertdialog"
+          aria-modal="true"
+          className="font-sans-ui fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 text-white"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+          >
+            <h4 className="text-sm font-bold text-white">即将卖出特殊卡</h4>
+            <p className="mt-2 text-xs leading-relaxed text-neutral-300">
+              {`${sellAllSpecialNames}即将被卖出，确定要出售他吗？`}
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={executeSellAll}
+                data-testid="sell-all-special-confirm-btn"
+                className="flex-1 cursor-pointer rounded-[7px] bg-amber-400 py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-amber-300"
+              >
+                确定
+              </button>
+              <button
+                type="button"
+                onClick={() => setSellAllSpecialConfirmOpen(false)}
+                data-testid="sell-all-special-cancel-btn"
                 className="flex-1 cursor-pointer rounded-[7px] border border-white/20 bg-white/10 py-2 text-sm text-white transition hover:bg-white/20"
               >
                 取消
@@ -501,6 +556,7 @@ export function TenPullResults({
 
         {sReminderModal}
         {batchConfirmModal}
+        {sellAllSpecialConfirmModal}
       </div>
     );
   }

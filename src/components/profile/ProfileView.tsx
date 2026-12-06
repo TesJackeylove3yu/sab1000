@@ -233,11 +233,11 @@ export function ProfileView({
       data-testid="profile-view"
       data-no-swipe={selectionMode ? 'true' : undefined}
     >
-      {/* 顶部标题、纯汉字稀有度统计与同字号纯文本特殊卡收集进度 */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <h1 className="text-lg font-bold text-white sm:text-xl">人物库存</h1>
+      {/* 顶部标题、纯汉字稀有度统计与左对齐纯文本特殊卡收集进度 */}
+      <div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-lg font-bold text-white sm:text-xl">人物库存</h1>
 
-        <div className="flex flex-col items-start gap-1.5 sm:items-end">
           <div className="flex flex-wrap items-center gap-1.5" data-testid="collection-rarity-stats">
             {RARITY_DISPLAY_ORDER.map((r) => (
               <span
@@ -248,14 +248,18 @@ export function ProfileView({
               </span>
             ))}
           </div>
-
-          <p
-            data-testid="collection-special-progress"
-            className="text-xs text-neutral-300 tabular-nums"
-          >
-            {`特殊 ${specialProgress.unlockedSpecial}/${specialProgress.totalSpecial} 神${specialProgress.unlockedS}/${specialProgress.totalS} 区${specialProgress.unlockedF}/${specialProgress.totalF}`}
-          </p>
         </div>
+
+        <p
+          data-testid="collection-special-progress"
+          className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-300 tabular-nums"
+        >
+          <span>{`特殊 ${specialProgress.unlockedSpecial}/${specialProgress.totalSpecial}`}</span>
+          <span aria-hidden="true" className="text-white/25">|</span>
+          <span>{`神 ${specialProgress.unlockedS}/${specialProgress.totalS}`}</span>
+          <span aria-hidden="true" className="text-white/25">|</span>
+          <span>{`区 ${specialProgress.unlockedF}/${specialProgress.totalF}`}</span>
+        </p>
       </div>
 
       {(notice || externalNotice) && (
