@@ -1,0 +1,3115 @@
+{
+  "openings": [
+    {
+      "id": "op-ai-mxdogqbe-0",
+      "text": "身为{occupation}的你每日起早贪黑，",
+      "allowedEras": [
+        "古代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": [
+        "D",
+        "C",
+        "B",
+        "A"
+      ],
+      "statMods": {},
+      "talentTags": [
+        "frugal"
+      ]
+    },
+    {
+      "id": "op-01",
+      "text": "打小就比村口老牛还倔，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 12,
+        "luck": -4
+      },
+      "talentTags": [
+        "strength",
+        "stubborn"
+      ]
+    },
+    {
+      "id": "op-02",
+      "text": "抓周时闭眼抓走了半块干粮，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 6,
+        "wealth": -6
+      },
+      "talentTags": [
+        "foodie",
+        "survival"
+      ]
+    },
+    {
+      "id": "op-03",
+      "text": "顶着一张人畜无害的笑脸，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "appearance": 14,
+        "fame": 6
+      },
+      "talentTags": [
+        "charm",
+        "social"
+      ]
+    },
+    {
+      "id": "op-04",
+      "text": "十岁就能把全街账本倒背如流，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 14,
+        "wealth": 8
+      },
+      "talentTags": [
+        "scholar",
+        "trade"
+      ]
+    },
+    {
+      "id": "op-05",
+      "text": "从小走路总爱盯着天空发呆，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 8,
+        "luck": -6
+      },
+      "talentTags": [
+        "weird",
+        "scholar"
+      ]
+    },
+    {
+      "id": "op-06",
+      "text": "出生那天隔壁屋顶正好飞过喜鹊，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 14
+      },
+      "talentTags": [
+        "luck"
+      ]
+    },
+    {
+      "id": "op-07",
+      "text": "家境普通但嗓门大过十条街，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 12,
+        "physique": 6
+      },
+      "talentTags": [
+        "social",
+        "leader"
+      ]
+    },
+    {
+      "id": "op-08",
+      "text": "被邻居一致评为“这娃手稳”，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 8,
+        "physique": 6
+      },
+      "talentTags": [
+        "craft"
+      ]
+    },
+    {
+      "id": "op-09",
+      "text": "曾发誓这辈子绝不干{occupation}，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": -4,
+        "fame": 8
+      },
+      "talentTags": [
+        "irony",
+        "adapt"
+      ]
+    },
+    {
+      "id": "op-10",
+      "text": "打娘胎里就自带三分慢半拍，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 6,
+        "physique": -6
+      },
+      "talentTags": [
+        "lazy",
+        "calm"
+      ]
+    },
+    {
+      "id": "op-11",
+      "text": "在{civilization}集市边捡废品长大的，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 8,
+        "survival": 0,
+        "luck": 6
+      },
+      "talentTags": [
+        "survival",
+        "trade"
+      ]
+    },
+    {
+      "id": "op-12",
+      "text": "十里八乡唯一能单手拎水缸的娃，",
+      "allowedEras": [
+        "上古",
+        "古典",
+        "古代",
+        "近代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 16
+      },
+      "talentTags": [
+        "strength"
+      ]
+    },
+    {
+      "id": "op-13",
+      "text": "靠一套祖传冷笑话闯荡{era}，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 10,
+        "appearance": 6
+      },
+      "talentTags": [
+        "wit",
+        "social"
+      ]
+    },
+    {
+      "id": "op-14",
+      "text": "当年差两分就能拜入名师门下，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 10,
+        "luck": -6
+      },
+      "talentTags": [
+        "scholar",
+        "unlucky"
+      ]
+    },
+    {
+      "id": "op-15",
+      "text": "刚学会写字就先给自己刻了印章，",
+      "allowedEras": [
+        "古典",
+        "古代",
+        "近代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 10,
+        "appearance": 6
+      },
+      "talentTags": [
+        "art",
+        "charm"
+      ]
+    },
+    {
+      "id": "op-16",
+      "text": "在{civilization}码头听了半辈子洋哨，",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "travel": 0,
+        "fame": 6,
+        "wealth": 8
+      },
+      "talentTags": [
+        "travel",
+        "trade"
+      ]
+    },
+    {
+      "id": "op-17",
+      "text": "每天睡不够十小时坚决不起床，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 6,
+        "intellect": -4
+      },
+      "talentTags": [
+        "lazy"
+      ]
+    },
+    {
+      "id": "op-18",
+      "text": "人称“走路带风、回头率百分百”，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "appearance": 16,
+        "fame": 8
+      },
+      "talentTags": [
+        "charm"
+      ]
+    },
+    {
+      "id": "op-19",
+      "text": "家里穷得只剩一屋子破旧手稿，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 14,
+        "wealth": -10
+      },
+      "talentTags": [
+        "scholar",
+        "frugal"
+      ]
+    },
+    {
+      "id": "op-20",
+      "text": "连蒙带猜竟然次次避开所有倒霉事，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 16
+      },
+      "talentTags": [
+        "luck",
+        "survival"
+      ]
+    },
+    {
+      "id": "op-21",
+      "text": "天生对铜板响声比对情歌还敏感，",
+      "allowedEras": [
+        "古典",
+        "古代",
+        "近代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 16,
+        "appearance": -4
+      },
+      "talentTags": [
+        "trade"
+      ]
+    },
+    {
+      "id": "op-22",
+      "text": "半夜不睡觉专爱拆家里的钟表和锁，",
+      "allowedEras": [
+        "古代",
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 12,
+        "luck": -4
+      },
+      "talentTags": [
+        "craft",
+        "tech"
+      ]
+    },
+    {
+      "id": "op-23",
+      "text": "三岁掉进染缸爬出来居然毫发无伤，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 12,
+        "luck": 8
+      },
+      "talentTags": [
+        "survival",
+        "strength"
+      ]
+    },
+    {
+      "id": "op-24",
+      "text": "在{era}茶馆当过三年义务捧哏，",
+      "allowedEras": [
+        "古代",
+        "近代",
+        "现代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 10,
+        "social": 0,
+        "intellect": 6
+      },
+      "talentTags": [
+        "social",
+        "wit"
+      ]
+    },
+    {
+      "id": "op-25",
+      "text": "出门自带三分贵气其实兜里没几个钱，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "appearance": 14,
+        "wealth": -8
+      },
+      "talentTags": [
+        "charm",
+        "frugal"
+      ]
+    },
+    {
+      "id": "op-26",
+      "text": "对着星空能一眼认出哪颗星昨天没亮，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 14
+      },
+      "talentTags": [
+        "scholar",
+        "insight"
+      ]
+    },
+    {
+      "id": "op-27",
+      "text": "总把别人的秘密当成公开广播记不住，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 8,
+        "luck": -8
+      },
+      "talentTags": [
+        "social",
+        "blunt"
+      ]
+    },
+    {
+      "id": "op-28",
+      "text": "哪怕在荒岛也能三天搓出舒服躺椅，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 8,
+        "intellect": 8
+      },
+      "talentTags": [
+        "craft",
+        "survival"
+      ]
+    },
+    {
+      "id": "op-29",
+      "text": "刚入行就被老师傅夸“比骡子还能扛”，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 16
+      },
+      "talentTags": [
+        "strength",
+        "endurance"
+      ]
+    },
+    {
+      "id": "op-30",
+      "text": "买菜永远多送一根葱的神秘亲和力，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 10,
+        "appearance": 8
+      },
+      "talentTags": [
+        "charm",
+        "luck"
+      ]
+    },
+    {
+      "id": "op-31",
+      "text": "把{civilization}方言说得像吟诗一般动听，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "appearance": 10,
+        "fame": 10
+      },
+      "talentTags": [
+        "art",
+        "social"
+      ]
+    },
+    {
+      "id": "op-32",
+      "text": "手里没块表但能精准卡点赶上末班车，",
+      "allowedEras": [
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 10,
+        "intellect": 6
+      },
+      "talentTags": [
+        "calm",
+        "luck"
+      ]
+    },
+    {
+      "id": "op-33",
+      "text": "一紧张就疯狂记笔记反而记住全套流程，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 12,
+        "physique": -4
+      },
+      "talentTags": [
+        "memory",
+        "scholar"
+      ]
+    },
+    {
+      "id": "op-34",
+      "text": "自幼跟在游方郎中后头认遍了野草，",
+      "allowedEras": [
+        "上古",
+        "古典",
+        "古代",
+        "近代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 10,
+        "physique": 8
+      },
+      "talentTags": [
+        "survival",
+        "craft"
+      ]
+    },
+    {
+      "id": "op-35",
+      "text": "从不跟风却总莫名其妙站在风口正中，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 14,
+        "wealth": 8
+      },
+      "talentTags": [
+        "luck",
+        "trade"
+      ]
+    },
+    {
+      "id": "op-36",
+      "text": "因为长得实在太像通缉令常被多看两眼，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 12,
+        "appearance": -8
+      },
+      "talentTags": [
+        "weird",
+        "stealth"
+      ]
+    },
+    {
+      "id": "op-37",
+      "text": "只要手里捏着工具立刻变成另外一个人，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 10,
+        "physique": 8
+      },
+      "talentTags": [
+        "craft",
+        "focus"
+      ]
+    },
+    {
+      "id": "op-38",
+      "text": "当年全靠一手工整蝇头小楷免了杂役，",
+      "allowedEras": [
+        "古典",
+        "古代",
+        "近代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 12,
+        "appearance": 6
+      },
+      "talentTags": [
+        "art",
+        "scholar"
+      ]
+    },
+    {
+      "id": "op-39",
+      "text": "在罗马大道边靠给路人指路攒下第一桶金，",
+      "allowedEras": [
+        "古典"
+      ],
+      "allowedCultures": [
+        "mediterranean-classical"
+      ],
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 12,
+        "travel": 0,
+        "fame": 6
+      },
+      "talentTags": [
+        "trade",
+        "travel"
+      ]
+    },
+    {
+      "id": "op-40",
+      "text": "对着计算器发誓要把每分钱花在刀刃上，",
+      "allowedEras": [
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 14,
+        "luck": -4
+      },
+      "talentTags": [
+        "frugal",
+        "trade"
+      ]
+    },
+    {
+      "id": "op-41",
+      "text": "号称“十里内任何风吹草动先听见一半”，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 8,
+        "physique": 8
+      },
+      "talentTags": [
+        "insight",
+        "stealth"
+      ]
+    },
+    {
+      "id": "op-42",
+      "text": "原本只想摸鱼结果把同事全卷飞了，",
+      "allowedEras": [
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 12,
+        "fame": 8
+      },
+      "talentTags": [
+        "focus",
+        "irony"
+      ]
+    },
+    {
+      "id": "op-43",
+      "text": "生在兵荒马乱年头却愣是吃胖了十斤，",
+      "allowedEras": [
+        "上古",
+        "古典",
+        "古代",
+        "近代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 12,
+        "luck": 10
+      },
+      "talentTags": [
+        "foodie",
+        "survival"
+      ]
+    },
+    {
+      "id": "op-44",
+      "text": "每次搬家都能从旧箱底翻出值钱老物件，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 10,
+        "luck": 12
+      },
+      "talentTags": [
+        "luck",
+        "trade"
+      ]
+    },
+    {
+      "id": "op-45",
+      "text": "写诗凑不齐韵脚干脆改行去搞实业，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 12,
+        "art": 0,
+        "intellect": 6
+      },
+      "talentTags": [
+        "trade",
+        "adapt"
+      ]
+    },
+    {
+      "id": "op-46",
+      "text": "平时沉默寡言一到讲价环节口若悬河，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 14,
+        "fame": 6
+      },
+      "talentTags": [
+        "trade",
+        "social"
+      ]
+    },
+    {
+      "id": "op-47",
+      "text": "连自家狗都能精准听懂他吹的三种口哨，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "charm": 0,
+        "appearance": 6,
+        "luck": 8
+      },
+      "talentTags": [
+        "weird",
+        "charm"
+      ]
+    },
+    {
+      "id": "op-48",
+      "text": "把一本正经的冷幽默刻进了骨子里，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 10,
+        "fame": 10
+      },
+      "talentTags": [
+        "wit",
+        "calm"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "ev-ai-mxdogqbe-0",
+      "text": "顾客嫌弃你的手艺不够精湛，",
+      "allowedEras": [
+        "古代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": [
+        "D",
+        "C",
+        "B",
+        "A"
+      ],
+      "statMods": {},
+      "talentTags": [
+        "blunt"
+      ]
+    },
+    {
+      "id": "ev-d01",
+      "text": "当了三十年{occupation}从未迟到过一秒，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "physique": 6,
+        "luck": -2
+      },
+      "talentTags": [
+        "endurance",
+        "calm"
+      ]
+    },
+    {
+      "id": "ev-d02",
+      "text": "因记错日子提前三天赶集反捡了个大漏，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "luck": 14,
+        "intellect": -6
+      },
+      "talentTags": [
+        "luck",
+        "unlucky"
+      ]
+    },
+    {
+      "id": "ev-d03",
+      "text": "把坏掉的桌椅修成了勉强能站立的抽象雕塑，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "craft": 0,
+        "fame": 8,
+        "intellect": -4
+      },
+      "talentTags": [
+        "craft",
+        "weird"
+      ]
+    },
+    {
+      "id": "ev-d04",
+      "text": "帮全巷子街坊顺路带货带成了义务驿站，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "fame": 10,
+        "physique": 8
+      },
+      "talentTags": [
+        "social",
+        "endurance"
+      ]
+    },
+    {
+      "id": "ev-d05",
+      "text": "省吃俭用三十年把铜板藏在床脚忘了密码，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "wealth": 10,
+        "intellect": -8
+      },
+      "talentTags": [
+        "frugal",
+        "unlucky"
+      ]
+    },
+    {
+      "id": "ev-d06",
+      "text": "因为太老实被骗子感动反手还了一半本金，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "luck": 10,
+        "wealth": -6
+      },
+      "talentTags": [
+        "charm",
+        "unlucky"
+      ]
+    },
+    {
+      "id": "ev-d07",
+      "text": "在{occupation}岗上练就了一秒入睡的绝技，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "physique": 10,
+        "intellect": -4
+      },
+      "talentTags": [
+        "lazy",
+        "endurance"
+      ]
+    },
+    {
+      "id": "ev-d08",
+      "text": "每逢下雨必踩水坑却顺手救起三只落水猫，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "luck": -8,
+        "appearance": 10
+      },
+      "talentTags": [
+        "unlucky",
+        "charm"
+      ]
+    },
+    {
+      "id": "ev-d09",
+      "text": "抄账抄到手抖依然把小数点对得严丝合缝，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "intellect": 12,
+        "physique": -6
+      },
+      "talentTags": [
+        "memory",
+        "focus"
+      ]
+    },
+    {
+      "id": "ev-d10",
+      "text": "把一锅煮糊的杂烩卖成了街头限量黑暗料理，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "wealth": 8,
+        "fame": 10
+      },
+      "talentTags": [
+        "foodie",
+        "adapt"
+      ]
+    },
+    {
+      "id": "ev-d11",
+      "text": "曾为找回半块银角子翻遍整条排水沟，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "wealth": 6,
+        "physique": 8
+      },
+      "talentTags": [
+        "frugal",
+        "stubborn"
+      ]
+    },
+    {
+      "id": "ev-d12",
+      "text": "在{civilization}集市和鹅吵架吵出了全街围观，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "fame": 14,
+        "intellect": -6
+      },
+      "talentTags": [
+        "weird",
+        "social"
+      ]
+    },
+    {
+      "id": "ev-d13",
+      "text": "独自看守仓库五年连一只老鼠都没敢多吃，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "physique": 8,
+        "stealth": 0,
+        "intellect": 4
+      },
+      "talentTags": [
+        "endurance",
+        "calm"
+      ]
+    },
+    {
+      "id": "ev-d14",
+      "text": "买东西永远只买打折区却意外挑中真古董，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "luck": 18,
+        "wealth": 8
+      },
+      "talentTags": [
+        "luck",
+        "frugal"
+      ]
+    },
+    {
+      "id": "ev-d15",
+      "text": "每天绕远路三里只为多摸一把巷口大黄狗，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "physique": 10,
+        "appearance": 6
+      },
+      "talentTags": [
+        "endurance",
+        "charm"
+      ]
+    },
+    {
+      "id": "ev-d16",
+      "text": "干{occupation}顺带帮邻居修屋顶修出第二副业，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "craft": 0,
+        "physique": 10,
+        "wealth": 6
+      },
+      "talentTags": [
+        "craft",
+        "strength"
+      ]
+    },
+    {
+      "id": "ev-d17",
+      "text": "出门必迷路但每次迷路都能碰上好吃的小摊，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "luck": 8,
+        "intellect": -8
+      },
+      "talentTags": [
+        "foodie",
+        "unlucky"
+      ]
+    },
+    {
+      "id": "ev-d18",
+      "text": "被老板骂了十年愣是靠脸皮厚熬成了老师傅，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "physique": 8,
+        "fame": 6
+      },
+      "talentTags": [
+        "endurance",
+        "calm"
+      ]
+    },
+    {
+      "id": "ev-d19",
+      "text": "在庙会上蒙眼套圈一套套中了老板的保温壶，",
+      "allowedEras": [
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "luck": 16,
+        "fame": 8
+      },
+      "talentTags": [
+        "luck",
+        "weird"
+      ]
+    },
+    {
+      "id": "ev-d20",
+      "text": "写了八年日记全是“今日晴，晚饭多吃一碗”，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "physique": 10,
+        "fame": -4
+      },
+      "talentTags": [
+        "foodie",
+        "lazy"
+      ]
+    },
+    {
+      "id": "ev-d21",
+      "text": "拿工具当筷子夹菜居然夹得比谁都稳当，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "physique": 8,
+        "craft": 0,
+        "intellect": 4
+      },
+      "talentTags": [
+        "craft",
+        "weird"
+      ]
+    },
+    {
+      "id": "ev-d22",
+      "text": "把{era}最枯燥的杂活干出了莫名的仪式感，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "D"
+      ],
+      "statMods": {
+        "appearance": 6,
+        "intellect": 6
+      },
+      "talentTags": [
+        "calm",
+        "focus"
+      ]
+    },
+    {
+      "id": "ev-c01",
+      "text": "闭眼摸一下原料就能判断是不是以次充好，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "intellect": 12,
+        "wealth": 8
+      },
+      "talentTags": [
+        "insight",
+        "craft"
+      ]
+    },
+    {
+      "id": "ev-c02",
+      "text": "靠一把算盘把精明商贩算得当场怀疑人生，",
+      "allowedEras": [
+        "古代",
+        "近代",
+        "现代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "intellect": 14,
+        "wealth": 12
+      },
+      "talentTags": [
+        "trade",
+        "scholar"
+      ]
+    },
+    {
+      "id": "ev-c03",
+      "text": "暴雨夜单手护住货箱涉水过桥滴水未沾，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "physique": 16,
+        "fame": 8
+      },
+      "talentTags": [
+        "strength",
+        "endurance"
+      ]
+    },
+    {
+      "id": "ev-c04",
+      "text": "凭一张好嘴把滞销积压货卖成了全城抢手货，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "wealth": 14,
+        "fame": 10
+      },
+      "talentTags": [
+        "trade",
+        "social"
+      ]
+    },
+    {
+      "id": "ev-c05",
+      "text": "干{occupation}干到邻城同行专程坐船来偷师，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "fame": 14,
+        "intellect": 8
+      },
+      "talentTags": [
+        "craft",
+        "fame"
+      ]
+    },
+    {
+      "id": "ev-c06",
+      "text": "能同时记住三十桌客人的忌口与欠账明细，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "intellect": 14,
+        "social": 0
+      },
+      "talentTags": [
+        "memory",
+        "social"
+      ]
+    },
+    {
+      "id": "ev-c07",
+      "text": "在大雪封山那年硬是保住了全片区物资运转，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "physique": 12,
+        "fame": 12
+      },
+      "talentTags": [
+        "leader",
+        "endurance"
+      ]
+    },
+    {
+      "id": "ev-c08",
+      "text": "只听脚步声就知道来的客人打算砍几折价格，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "insight": 0,
+        "intellect": 10,
+        "wealth": 12
+      },
+      "talentTags": [
+        "insight",
+        "trade"
+      ]
+    },
+    {
+      "id": "ev-c09",
+      "text": "把{civilization}老手艺改良后省了一半力气，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "intellect": 12,
+        "craft": 0
+      },
+      "talentTags": [
+        "craft",
+        "tech"
+      ]
+    },
+    {
+      "id": "ev-c10",
+      "text": "靠颜值和礼貌让暴躁顾客每次都笑着多掏钱，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "appearance": 16,
+        "wealth": 10
+      },
+      "talentTags": [
+        "charm",
+        "social"
+      ]
+    },
+    {
+      "id": "ev-c11",
+      "text": "遇上地痞找茬三句话让对方主动帮忙扫了地，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "fame": 12,
+        "wit": 0,
+        "intellect": 10
+      },
+      "talentTags": [
+        "wit",
+        "social"
+      ]
+    },
+    {
+      "id": "ev-c12",
+      "text": "连续七天挑灯抢修在天亮前把设备盘活了，",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "physique": 10,
+        "intellect": 14
+      },
+      "talentTags": [
+        "focus",
+        "tech"
+      ]
+    },
+    {
+      "id": "ev-c13",
+      "text": "精通七种方言无论走到哪个码头都像本地人，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "fame": 10,
+        "travel": 0,
+        "intellect": 10
+      },
+      "talentTags": [
+        "travel",
+        "social"
+      ]
+    },
+    {
+      "id": "ev-c14",
+      "text": "在同行恶性价格战里靠死磕品控逆势涨粉，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "wealth": 14,
+        "fame": 10
+      },
+      "talentTags": [
+        "trade",
+        "stubborn"
+      ]
+    },
+    {
+      "id": "ev-c15",
+      "text": "能把废旧边角料拼出全街最抢手的实用小件，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "intellect": 10,
+        "wealth": 10
+      },
+      "talentTags": [
+        "craft",
+        "frugal"
+      ]
+    },
+    {
+      "id": "ev-c16",
+      "text": "每次关键节点都能提前五分钟闻出不对劲，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "luck": 14,
+        "insight": 0,
+        "intellect": 8
+      },
+      "talentTags": [
+        "insight",
+        "luck"
+      ]
+    },
+    {
+      "id": "ev-c17",
+      "text": "在{era}危机中冷静调度十家商户稳住了物价，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "wealth": 12,
+        "fame": 12
+      },
+      "talentTags": [
+        "leader",
+        "trade"
+      ]
+    },
+    {
+      "id": "ev-c18",
+      "text": "一双铁脚板日行八十里从不需要别人接替，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "physique": 18
+      },
+      "talentTags": [
+        "strength",
+        "travel"
+      ]
+    },
+    {
+      "id": "ev-c19",
+      "text": "把繁琐的{occupation}流程简化成三步口诀，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "intellect": 14,
+        "fame": 8
+      },
+      "talentTags": [
+        "scholar",
+        "craft"
+      ]
+    },
+    {
+      "id": "ev-c20",
+      "text": "靠帮全城孤寡老人修门窗攒下了惊人口碑，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "fame": 16,
+        "appearance": 6
+      },
+      "talentTags": [
+        "charm",
+        "craft"
+      ]
+    },
+    {
+      "id": "ev-c21",
+      "text": "买下的荒地三年后正好修通了主干道大涨，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "wealth": 16,
+        "luck": 14
+      },
+      "talentTags": [
+        "luck",
+        "trade"
+      ]
+    },
+    {
+      "id": "ev-c22",
+      "text": "随手画的草图被同行当成秘籍传抄了半个省，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "C"
+      ],
+      "statMods": {
+        "intellect": 12,
+        "art": 0,
+        "fame": 12
+      },
+      "talentTags": [
+        "art",
+        "craft"
+      ]
+    },
+    {
+      "id": "ev-b01",
+      "text": "在行会比武上用边角料三刻钟搓出镇店名器，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 14,
+        "fame": 12
+      },
+      "talentTags": [
+        "craft",
+        "focus"
+      ]
+    },
+    {
+      "id": "ev-b02",
+      "text": "仅凭半张残图带队绕过暗礁提前五天靠岸，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 14,
+        "luck": 10
+      },
+      "talentTags": [
+        "travel",
+        "leader"
+      ]
+    },
+    {
+      "id": "ev-b03",
+      "text": "在危机前夜果断清仓反而净赚三倍稳坐钓鱼台，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "wealth": 18,
+        "intellect": 10
+      },
+      "talentTags": [
+        "trade",
+        "insight"
+      ]
+    },
+    {
+      "id": "ev-b04",
+      "text": "当众连讲四个时辰行规硬是把对手讲服了，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "fame": 16,
+        "intellect": 12
+      },
+      "talentTags": [
+        "wit",
+        "social"
+      ]
+    },
+    {
+      "id": "ev-b05",
+      "text": "徒手扛起坍塌石梁硬撑半柱香救出全队人，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "physique": 22,
+        "fame": 10
+      },
+      "talentTags": [
+        "strength",
+        "leader"
+      ]
+    },
+    {
+      "id": "ev-b06",
+      "text": "把冷门到发霉的{occupation}干成了国宝级标杆，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "fame": 16,
+        "intellect": 12
+      },
+      "talentTags": [
+        "craft",
+        "stubborn"
+      ]
+    },
+    {
+      "id": "ev-b07",
+      "text": "连破三起同行伪造账目案被聘为首席顾问，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 18,
+        "wealth": 10
+      },
+      "talentTags": [
+        "insight",
+        "scholar"
+      ]
+    },
+    {
+      "id": "ev-b08",
+      "text": "因气质太出众被画师拉去当模特结果画作名震全城，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "appearance": 22,
+        "fame": 14
+      },
+      "talentTags": [
+        "charm",
+        "art"
+      ]
+    },
+    {
+      "id": "ev-b09",
+      "text": "在{era}大旱之年靠私修水渠救活了十万亩良田，",
+      "allowedEras": [
+        "上古",
+        "古典",
+        "古代",
+        "近代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 14,
+        "fame": 16
+      },
+      "talentTags": [
+        "leader",
+        "craft"
+      ]
+    },
+    {
+      "id": "ev-b10",
+      "text": "深夜独自重构核心系统一举扛住十倍流量洪峰，",
+      "allowedEras": [
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 20,
+        "fame": 10
+      },
+      "talentTags": [
+        "tech",
+        "focus"
+      ]
+    },
+    {
+      "id": "ev-b11",
+      "text": "一眼看穿百年古玩赝品让造假大师当场鞠躬，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 16,
+        "insight": 0,
+        "wealth": 12
+      },
+      "talentTags": [
+        "insight",
+        "art"
+      ]
+    },
+    {
+      "id": "ev-b12",
+      "text": "靠独门配方把一家小铺子铺成了跨城连锁，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "wealth": 20,
+        "fame": 10
+      },
+      "talentTags": [
+        "trade",
+        "leader"
+      ]
+    },
+    {
+      "id": "ev-b13",
+      "text": "顶着零下四十度风雪徒步送回关键观测数据，",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "physique": 20,
+        "intellect": 10
+      },
+      "talentTags": [
+        "endurance",
+        "survival"
+      ]
+    },
+    {
+      "id": "ev-b14",
+      "text": "三次在倒闭边缘起死回生把对手全都熬退休了，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "luck": 18,
+        "wealth": 12
+      },
+      "talentTags": [
+        "luck",
+        "endurance"
+      ]
+    },
+    {
+      "id": "ev-b15",
+      "text": "能把零基础学徒在半年内带成独当一面的骨干，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 12,
+        "fame": 14
+      },
+      "talentTags": [
+        "leader",
+        "scholar"
+      ]
+    },
+    {
+      "id": "ev-b16",
+      "text": "在{civilization}谈判桌上寸步不让拿回全部主动权，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 14,
+        "fame": 16
+      },
+      "talentTags": [
+        "wit",
+        "leader"
+      ]
+    },
+    {
+      "id": "ev-b17",
+      "text": "写下的行业实测笔记至今仍被后辈奉为圣经，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 16,
+        "fame": 14
+      },
+      "talentTags": [
+        "scholar",
+        "memory"
+      ]
+    },
+    {
+      "id": "ev-b18",
+      "text": "只看背影就能凭步伐频率在人海里锁定目标，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "intellect": 14,
+        "stealth": 0,
+        "physique": 10
+      },
+      "talentTags": [
+        "insight",
+        "stealth"
+      ]
+    },
+    {
+      "id": "ev-b19",
+      "text": "临危接手烂摊子三个月扭亏为盈惊呆全场，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "wealth": 16,
+        "leader": 0,
+        "intellect": 12
+      },
+      "talentTags": [
+        "leader",
+        "trade"
+      ]
+    },
+    {
+      "id": "ev-b20",
+      "text": "接连躲过三场历史级天灾还能顺手救下整船人，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "luck": 20,
+        "physique": 10
+      },
+      "talentTags": [
+        "luck",
+        "survival"
+      ]
+    },
+    {
+      "id": "ev-b21",
+      "text": "一曲独奏让原本剑拔弩张的双方放下武器干杯，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "appearance": 14,
+        "fame": 16
+      },
+      "talentTags": [
+        "art",
+        "charm"
+      ]
+    },
+    {
+      "id": "ev-b22",
+      "text": "把{occupation}这门苦差事干得比皇室御匠还体面，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "B"
+      ],
+      "statMods": {
+        "appearance": 12,
+        "intellect": 12,
+        "fame": 10
+      },
+      "talentTags": [
+        "craft",
+        "charm"
+      ]
+    },
+    {
+      "id": "ev-a01",
+      "text": "七天七夜不合眼在草稿纸上推平了百年计算误差，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "intellect": 26,
+        "physique": -6
+      },
+      "talentTags": [
+        "scholar",
+        "focus"
+      ]
+    },
+    {
+      "id": "ev-a02",
+      "text": "暴雨塌方时徒手硬撑巨木半小时护住全队生还，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "physique": 28,
+        "wealth": -6
+      },
+      "talentTags": [
+        "strength",
+        "survival"
+      ]
+    },
+    {
+      "id": "ev-a03",
+      "text": "单枪匹马把濒临破产的小行当卷成全行业定价权，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "wealth": 26,
+        "fame": 10
+      },
+      "talentTags": [
+        "trade",
+        "leader"
+      ]
+    },
+    {
+      "id": "ev-a04",
+      "text": "仅凭一场惊艳全场的亮相让半座城市记住其名，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "appearance": 26,
+        "fame": 16
+      },
+      "talentTags": [
+        "charm",
+        "art"
+      ]
+    },
+    {
+      "id": "ev-a05",
+      "text": "连避五次必死绝境后顺手捡到了改变命运的密钥，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "luck": 28,
+        "fame": 8
+      },
+      "talentTags": [
+        "luck",
+        "survival"
+      ]
+    },
+    {
+      "id": "ev-a06",
+      "text": "独自在无人敢涉足的禁区完成零失误极限作业，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "intellect": 18,
+        "physique": 16
+      },
+      "talentTags": [
+        "focus",
+        "calm"
+      ]
+    },
+    {
+      "id": "ev-a07",
+      "text": "振臂一呼就能让互相拆台的三大公会联手干活，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "fame": 26,
+        "intellect": 10
+      },
+      "talentTags": [
+        "leader",
+        "social"
+      ]
+    },
+    {
+      "id": "ev-a08",
+      "text": "把一门快失传的技艺推到近乎艺术极致的巅峰，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "intellect": 22,
+        "appearance": 12
+      },
+      "talentTags": [
+        "craft",
+        "art"
+      ]
+    },
+    {
+      "id": "ev-a09",
+      "text": "提前十年精准预判技术浪潮并悄悄买断所有专利，",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "intellect": 20,
+        "wealth": 22
+      },
+      "talentTags": [
+        "insight",
+        "trade"
+      ]
+    },
+    {
+      "id": "ev-a10",
+      "text": "靠一套令人拍案叫绝的开源工具养活半个行业，",
+      "allowedEras": [
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "intellect": 24,
+        "fame": 18
+      },
+      "talentTags": [
+        "tech",
+        "scholar"
+      ]
+    },
+    {
+      "id": "ev-a11",
+      "text": "在{era}最黑暗的寒冬里以一己之力点亮一方灯火，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "fame": 22,
+        "physique": 12
+      },
+      "talentTags": [
+        "leader",
+        "endurance"
+      ]
+    },
+    {
+      "id": "ev-a12",
+      "text": "用零预算撬动百万级资源堪称空手套白狼祖师，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "wealth": 24,
+        "wit": 0,
+        "fame": 14
+      },
+      "talentTags": [
+        "trade",
+        "wit"
+      ]
+    },
+    {
+      "id": "ev-a13",
+      "text": "在深海或极地绝境下脉搏稳如钟表完成核心任务，",
+      "allowedEras": [
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "physique": 22,
+        "intellect": 16
+      },
+      "talentTags": [
+        "calm",
+        "survival"
+      ]
+    },
+    {
+      "id": "ev-a14",
+      "text": "风姿绝代且学识渊博被整个{civilization}文坛追捧，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "appearance": 24,
+        "intellect": 14
+      },
+      "talentTags": [
+        "charm",
+        "scholar"
+      ]
+    },
+    {
+      "id": "ev-a15",
+      "text": "以超凡直觉在千钧一发之际按下急停挽救整座工程，",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "luck": 22,
+        "insight": 0,
+        "intellect": 16
+      },
+      "talentTags": [
+        "insight",
+        "luck"
+      ]
+    },
+    {
+      "id": "ev-a16",
+      "text": "横跨三大洲孤身完成测绘把空白地图全部填满，",
+      "allowedEras": [
+        "古代",
+        "近代",
+        "现代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "physique": 20,
+        "intellect": 18
+      },
+      "talentTags": [
+        "travel",
+        "endurance"
+      ]
+    },
+    {
+      "id": "ev-a17",
+      "text": "一双巧手精密到连显微镜都挑不出半点偏差，",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "intellect": 22,
+        "craft": 0,
+        "physique": 10
+      },
+      "talentTags": [
+        "craft",
+        "focus"
+      ]
+    },
+    {
+      "id": "ev-a18",
+      "text": "随手写的匿名专栏竟然直接左右了全国舆论风向，",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "fame": 26,
+        "intellect": 14
+      },
+      "talentTags": [
+        "wit",
+        "fame"
+      ]
+    },
+    {
+      "id": "ev-a19",
+      "text": "在危机四伏的暗流中全身而退还能顺手抄底暴富，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "luck": 22,
+        "wealth": 22
+      },
+      "talentTags": [
+        "luck",
+        "trade"
+      ]
+    },
+    {
+      "id": "ev-a20",
+      "text": "把{occupation}做到了让后世史官专门单开一页的程度，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "fame": 24,
+        "intellect": 16
+      },
+      "talentTags": [
+        "fame",
+        "craft"
+      ]
+    },
+    {
+      "id": "ev-a21",
+      "text": "过目不忘到翻一遍档案就能现场复现全部细节，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "intellect": 28
+      },
+      "talentTags": [
+        "memory",
+        "scholar"
+      ]
+    },
+    {
+      "id": "ev-a22",
+      "text": "举手投足自带压场气势令所有浮躁之徒瞬间噤声，",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": [
+        "A"
+      ],
+      "statMods": {
+        "appearance": 20,
+        "fame": 20
+      },
+      "talentTags": [
+        "leader",
+        "charm"
+      ]
+    }
+  ],
+  "closings": [
+    {
+      "id": "cl-ai-mxdogqbe-0",
+      "text": "你只好默默多送了一把葱。",
+      "allowedEras": [
+        "古代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": [
+        "D",
+        "C",
+        "B",
+        "A"
+      ],
+      "statMods": {},
+      "talentTags": [
+        "adapt"
+      ]
+    },
+    {
+      "id": "cl-01",
+      "text": "至今仍是街坊茶余饭后的头号谈资。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 6
+      },
+      "talentTags": [
+        "social"
+      ]
+    },
+    {
+      "id": "cl-02",
+      "text": "顺便在历史书页边留了半个签名。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 8
+      },
+      "talentTags": [
+        "fame"
+      ]
+    },
+    {
+      "id": "cl-03",
+      "text": "可惜当年没人记得给他发个锦旗。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": -4
+      },
+      "talentTags": [
+        "irony"
+      ]
+    },
+    {
+      "id": "cl-04",
+      "text": "临终前还在叮嘱后人别乱动工具箱。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 4
+      },
+      "talentTags": [
+        "craft",
+        "stubborn"
+      ]
+    },
+    {
+      "id": "cl-05",
+      "text": "据传曾和某位历史名人在酒馆擦肩借过火。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 8
+      },
+      "talentTags": [
+        "luck"
+      ]
+    },
+    {
+      "id": "cl-06",
+      "text": "后来街角还专门为这事立了块小木牌。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 8
+      },
+      "talentTags": [
+        "fame"
+      ]
+    },
+    {
+      "id": "cl-07",
+      "text": "退休后转头就去海边开起了钓鱼小摊。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 4
+      },
+      "talentTags": [
+        "lazy",
+        "calm"
+      ]
+    },
+    {
+      "id": "cl-08",
+      "text": "最后把半辈子积蓄全换成了满屋子好吃的。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": -4,
+        "physique": 4
+      },
+      "talentTags": [
+        "foodie"
+      ]
+    },
+    {
+      "id": "cl-09",
+      "text": "至今同行聚会还得先敬他三杯才敢开席。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 10
+      },
+      "talentTags": [
+        "leader"
+      ]
+    },
+    {
+      "id": "cl-10",
+      "text": "只是那本记得密密麻麻的账本至今没人看懂。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 6
+      },
+      "talentTags": [
+        "weird",
+        "scholar"
+      ]
+    },
+    {
+      "id": "cl-11",
+      "text": "临走还顺手把门锁修好了才放心出门。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 4
+      },
+      "talentTags": [
+        "craft"
+      ]
+    },
+    {
+      "id": "cl-12",
+      "text": "据说过得比当年的大人物还滋润三分。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 8,
+        "luck": 6
+      },
+      "talentTags": [
+        "luck",
+        "wealth"
+      ]
+    },
+    {
+      "id": "cl-13",
+      "text": "只可惜这番传奇全记在了买菜用的纸背面。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": -4,
+        "humor": 0
+      },
+      "talentTags": [
+        "irony",
+        "frugal"
+      ]
+    },
+    {
+      "id": "cl-14",
+      "text": "直到八十岁还能一口气爬上城楼看日落。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 10
+      },
+      "talentTags": [
+        "endurance",
+        "strength"
+      ]
+    },
+    {
+      "id": "cl-15",
+      "text": "据野史说他其实在现场悄悄按过两次快门。",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 6,
+        "fame": 4
+      },
+      "talentTags": [
+        "stealth",
+        "luck"
+      ]
+    },
+    {
+      "id": "cl-16",
+      "text": "后来有人出高价买他那双磨破的旧鞋。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 6,
+        "fame": 6
+      },
+      "talentTags": [
+        "trade",
+        "fame"
+      ]
+    },
+    {
+      "id": "cl-17",
+      "text": "平生最大遗憾是那次大事件刚好睡过头了。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": -4
+      },
+      "talentTags": [
+        "lazy",
+        "irony"
+      ]
+    },
+    {
+      "id": "cl-18",
+      "text": "但本人坚称自己只是恰好路过顺手帮了个忙。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "appearance": 4,
+        "fame": 4
+      },
+      "talentTags": [
+        "calm",
+        "wit"
+      ]
+    },
+    {
+      "id": "cl-19",
+      "text": "传世手稿里夹着三张写了菜谱的草纸。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 4
+      },
+      "talentTags": [
+        "foodie",
+        "scholar"
+      ]
+    },
+    {
+      "id": "cl-20",
+      "text": "连对门最抠门的掌柜见了他都得客气让三分。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 6,
+        "fame": 6
+      },
+      "talentTags": [
+        "trade",
+        "social"
+      ]
+    },
+    {
+      "id": "cl-21",
+      "text": "据说他的招牌微笑曾救活过三条街的生意。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "appearance": 10
+      },
+      "talentTags": [
+        "charm"
+      ]
+    },
+    {
+      "id": "cl-22",
+      "text": "至今本地博物馆还留着他当年用的那把旧尺子。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 8
+      },
+      "talentTags": [
+        "craft",
+        "fame"
+      ]
+    },
+    {
+      "id": "cl-23",
+      "text": "唯独对方向感这件事他到老也没抢救回来。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": -4
+      },
+      "talentTags": [
+        "unlucky",
+        "weird"
+      ]
+    },
+    {
+      "id": "cl-24",
+      "text": "但凡当时多带一把伞，历史或许就改写了。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": -4
+      },
+      "talentTags": [
+        "irony",
+        "unlucky"
+      ]
+    },
+    {
+      "id": "cl-25",
+      "text": "徒弟们至今仍在破译他留下的暗语笔记。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 8
+      },
+      "talentTags": [
+        "scholar",
+        "weird"
+      ]
+    },
+    {
+      "id": "cl-26",
+      "text": "每逢换季大家就想念他当年那句神准预报。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 6,
+        "luck": 4
+      },
+      "talentTags": [
+        "insight"
+      ]
+    },
+    {
+      "id": "cl-27",
+      "text": "其实他真正想当的是个无忧无虑的包租公。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 8
+      },
+      "talentTags": [
+        "lazy",
+        "trade"
+      ]
+    },
+    {
+      "id": "cl-28",
+      "text": "曾与某位开国元勋在雨檐下共用过半块饼。",
+      "allowedEras": [
+        "上古",
+        "古典",
+        "古代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 8,
+        "fame": 6
+      },
+      "talentTags": [
+        "luck",
+        "foodie"
+      ]
+    },
+    {
+      "id": "cl-29",
+      "text": "代码注释里至今还留着他写的一首打油诗。",
+      "allowedEras": [
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 6,
+        "fame": 4
+      },
+      "talentTags": [
+        "tech",
+        "wit"
+      ]
+    },
+    {
+      "id": "cl-30",
+      "text": "当年那场全城大停电其实是他拉错了总闸。",
+      "allowedEras": [
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 6,
+        "luck": -6
+      },
+      "talentTags": [
+        "irony",
+        "unlucky"
+      ]
+    },
+    {
+      "id": "cl-31",
+      "text": "到头来发现最值钱的竟然是那份好心态。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 6,
+        "physique": 4
+      },
+      "talentTags": [
+        "calm"
+      ]
+    },
+    {
+      "id": "cl-32",
+      "text": "最后把所有获奖证书都拿去垫了桌脚。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 4
+      },
+      "talentTags": [
+        "calm",
+        "irony"
+      ]
+    },
+    {
+      "id": "cl-33",
+      "text": "走南闯北半生行李箱里永远只装两套衣服。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 6
+      },
+      "talentTags": [
+        "travel",
+        "frugal"
+      ]
+    },
+    {
+      "id": "cl-34",
+      "text": "连竞争对手在回忆录里都不得不竖个大拇指。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 10
+      },
+      "talentTags": [
+        "fame",
+        "leader"
+      ]
+    },
+    {
+      "id": "cl-35",
+      "text": "可惜那项专利因为忘了续费白白造福了全行业。",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": -6,
+        "fame": 10
+      },
+      "talentTags": [
+        "tech",
+        "irony"
+      ]
+    },
+    {
+      "id": "cl-36",
+      "text": "每逢大考前总有学生来摸摸他曾坐过的石墩。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 6,
+        "luck": 6
+      },
+      "talentTags": [
+        "scholar",
+        "luck"
+      ]
+    },
+    {
+      "id": "cl-37",
+      "text": "据传他在某次世纪大拍卖里不小心举错了手。",
+      "allowedEras": [
+        "近代",
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 8,
+        "luck": 6
+      },
+      "talentTags": [
+        "trade",
+        "luck"
+      ]
+    },
+    {
+      "id": "cl-38",
+      "text": "一辈子没出过远门却把各地美食地图背得滚瓜烂熟。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 4
+      },
+      "talentTags": [
+        "foodie",
+        "memory"
+      ]
+    },
+    {
+      "id": "cl-39",
+      "text": "结果把原本严肃的行业年会办成了相声专场。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "fame": 10
+      },
+      "talentTags": [
+        "wit",
+        "social"
+      ]
+    },
+    {
+      "id": "cl-40",
+      "text": "至今没人弄明白他当年怎么凭一双草鞋翻过雪山的。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 10,
+        "luck": 6
+      },
+      "talentTags": [
+        "survival",
+        "strength"
+      ]
+    },
+    {
+      "id": "cl-41",
+      "text": "反正账面上最后还多出三两银子没人认领。",
+      "allowedEras": [
+        "古典",
+        "古代",
+        "近代"
+      ],
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": "all",
+      "statMods": {
+        "wealth": 8
+      },
+      "talentTags": [
+        "trade",
+        "luck"
+      ]
+    },
+    {
+      "id": "cl-42",
+      "text": "顺手种在后院的那棵果树后来成了全城地标。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 6,
+        "fame": 4
+      },
+      "talentTags": [
+        "luck",
+        "calm"
+      ]
+    },
+    {
+      "id": "cl-43",
+      "text": "临别前还教会了驿站老板一套高效率排班法。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 6,
+        "leader": 0
+      },
+      "talentTags": [
+        "leader",
+        "adapt"
+      ]
+    },
+    {
+      "id": "cl-44",
+      "text": "据说只有他自己知道那块石头底下压着什么。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 6
+      },
+      "talentTags": [
+        "stealth",
+        "weird"
+      ]
+    },
+    {
+      "id": "cl-45",
+      "text": "靠一套自创的养生操愣是比同行多干了二十年。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "physique": 12
+      },
+      "talentTags": [
+        "endurance",
+        "survival"
+      ]
+    },
+    {
+      "id": "cl-46",
+      "text": "每到发薪日全厂人都排着队请他帮忙看合同。",
+      "allowedEras": [
+        "现代",
+        "当代"
+      ],
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "intellect": 8,
+        "social": 0
+      },
+      "talentTags": [
+        "insight",
+        "social"
+      ]
+    },
+    {
+      "id": "cl-47",
+      "text": "结果证明“再试最后一次”还真让他试成了。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 8,
+        "stub": 0
+      },
+      "talentTags": [
+        "stubborn",
+        "luck"
+      ]
+    },
+    {
+      "id": "cl-48",
+      "text": "只留下“活着嘛，最重要的是开心”这句名言。",
+      "allowedEras": "all",
+      "allowedCultures": "all",
+      "allowedRarities": "all",
+      "statMods": {
+        "luck": 6,
+        "appearance": 4
+      },
+      "talentTags": [
+        "wit",
+        "calm"
+      ]
+    }
+  ]
+}

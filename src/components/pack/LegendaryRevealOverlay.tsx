@@ -4,7 +4,7 @@ import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { FastForward, Sparkles } from 'lucide-react';
 import { playLegendaryBuildUp, playLegendaryBurst, playLegendaryStep } from '../../services/sfx';
 import { LegendaryRevealItem } from '../../store/useGameStore';
-import { HumanCard } from '../../types/card';
+import { HumanCard, RARITY_META } from '../../types/card';
 import { HumanCardView } from '../card/HumanCardView';
 
 interface LegendaryRevealOverlayProps {
@@ -36,8 +36,10 @@ function LegendaryRevealStage({
   const timersRef = useRef<number[]>([]);
 
   const { card } = item;
-  const rarity = card.rarity === 'F' ? 'F' : 'S';
-  const isS = rarity === 'S';
+  const isS = card.rarity === 'S';
+  const isF = card.rarity === 'F';
+  const sfxRarity: 'S' | 'F' = isS ? 'S' : 'F';
+  const rarityLabel = RARITY_META[card.rarity]?.label ?? card.rarity;
 
   const clearScheduledTimers = () => {
     for (const id of timersRef.current) {
@@ -48,7 +50,7 @@ function LegendaryRevealStage({
 
   useEffect(() => {
     clearScheduledTimers();
-    playLegendaryBuildUp(rarity);
+    playLegendaryBuildUp(sfxRarity);
 
     const timers: number[] = [];
     for (let idx = 0; idx < 6; idx += 1) {
@@ -57,7 +59,7 @@ function LegendaryRevealStage({
         window.setTimeout(() => {
           setStepIndex(idx);
           setSubPhase('focus');
-          playLegendaryStep(idx, rarity);
+          playLegendaryStep(idx, sfxRarity);
         }, startAt),
       );
       timers.push(
@@ -70,7 +72,7 @@ function LegendaryRevealStage({
     timers.push(
       window.setTimeout(() => {
         setIsRevealed(true);
-        playLegendaryBurst(rarity);
+        playLegendaryBurst(sfxRarity);
       }, 6 * STEP_TOTAL_MS),
     );
 
@@ -79,7 +81,7 @@ function LegendaryRevealStage({
     return () => {
       clearScheduledTimers();
     };
-  }, [item.id, rarity]);
+  }, [item.id, sfxRarity]);
 
   const stepValues = [
     card.gender,
@@ -95,7 +97,7 @@ function LegendaryRevealStage({
     if (!isRevealed) {
       clearScheduledTimers();
       setIsRevealed(true);
-      playLegendaryBurst(rarity);
+      playLegendaryBurst(sfxRarity);
     } else {
       onComplete();
     }
@@ -113,7 +115,7 @@ function LegendaryRevealStage({
       data-rarity={card.rarity}
       role="dialog"
       aria-modal="true"
-      aria-label={`${isS ? '神' : '区'}级名人专属揭晓`}
+      aria-label={`${rarityLabel}级名人专属揭晓`}
       className="font-sans-ui fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-black p-4"
     >
       {/* 极微弱幕布氛围光晕：仅作用于揭晓或极暗衬底，不显露任何边框或轮廓 */}
@@ -121,7 +123,7 @@ function LegendaryRevealStage({
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
           isRevealed ? 'opacity-100' : 'opacity-25'
-        } ${isS ? 'legendary-aura-s' : 'legendary-aura-f'}`}
+        } ${isF ? 'legendary-aura-f' : 'legendary-aura-s'}`}
       />
 
       {/* 里程碑提示标签 */}
@@ -227,7 +229,7 @@ function LegendaryRevealStage({
             <div
               data-testid="legendary-burst-rect"
               className={`aspect-[2/3] w-[min(86vw,390px)] rounded-none ${
-                isS ? 'legendary-burst-s' : 'legendary-burst-f'
+                isF ? 'legendary-burst-f' : 'legendary-burst-s'
               }`}
             />
           </div>
@@ -262,7 +264,7 @@ function LegendaryRevealStage({
               type="button"
               onClick={onComplete}
               data-testid="legendary-continue-btn"
-              className={`relative z-10 mt-5 cursor-pointer rounded-[7px] border px-6 py-2 text-xs font-semibold tracking-wide transition ${
+              className={`relative z-10 mt-5 cursor-pointer rounded-[7px] border px-6 py-2 text-xs font-semibold tracking-wide ${
                 isS
                   ? 'border-sky-300/60 bg-sky-500/25 text-white hover:bg-sky-500/40'
                   : 'border-white/40 bg-white/15 text-white hover:bg-white/25'
@@ -279,7 +281,7 @@ function LegendaryRevealStage({
         type="button"
         onClick={handleSkip}
         data-testid="skip-legendary-btn"
-        className="fixed right-5 bottom-5 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border border-white/18 bg-white/8 px-3.5 py-1.5 text-xs font-medium text-white/75 transition hover:bg-white/18 hover:text-white"
+        className="fixed right-5 bottom-5 z-30 inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border border-white/18 bg-white/8 px-3.5 py-1.5 text-xs font-medium text-white/75 hover:bg-white/18 hover:text-white"
       >
         <FastForward className="h-3.5 w-3.5" />
         <span>{isRevealed ? '继续' : '跳过动画'}</span>

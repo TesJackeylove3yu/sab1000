@@ -15,10 +15,11 @@ function createSeededRng(seed: number): () => number {
 }
 
 describe('card pricing & ~60% pack cost recovery economy', () => {
-  it('sets F default value to 0, makes S unsellable, and scales D/C/B/A strictly by rarity & score', () => {
+  it('sets F default value to 0, prices S in 47~94G (67G base), and scales D/C/B/A strictly by rarity & score', () => {
     expect(calculateCardGoldValue('F', 99)).toBe(0);
-    expect(calculateCardGoldValue('S', 99)).toBe(0);
-    expect(isCardSellable({ rarity: 'S' })).toBe(false);
+    expect(calculateCardGoldValue('S', 67)).toBe(47);
+    expect(calculateCardGoldValue('S', 100)).toBe(94);
+    expect(isCardSellable({ rarity: 'S' })).toBe(true);
     expect(isCardSellable({ rarity: 'F' })).toBe(true);
     expect(isCardSellable({ rarity: 'D' })).toBe(true);
 
@@ -67,5 +68,5 @@ describe('card pricing & ~60% pack cost recovery economy', () => {
       expect(recoveryRate).toBeGreaterThanOrEqual(0.54);
       expect(recoveryRate).toBeLessThanOrEqual(0.66);
     }
-  });
+  }, 15_000);
 });

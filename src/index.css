@@ -28,14 +28,14 @@
 }
 
 /* ============================================================================
-   全局按钮按压回弹反馈 & 移动端滚动阻尼
+   全局按钮非对称按压反馈（快按 50ms / 弹性回弹 200ms）& 移动端滚动/离屏优化
    ============================================================================ */
 
 button {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
-    transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
     opacity 150ms ease,
     background-color 150ms ease,
     border-color 150ms ease,
@@ -43,12 +43,30 @@ button {
 }
 
 button:not(:disabled):active {
+  transition-duration: 50ms;
+  transition-timing-function: ease-out;
   transform: scale(0.91);
 }
 
 .mobile-scroll-smooth {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+}
+
+/* 非激活离屏 Tab 暂停内部无限 CSS 动画并隔离重绘 */
+.tab-inactive {
+  contain: layout style paint;
+}
+
+.tab-inactive,
+.tab-inactive * {
+  animation-play-state: paused !important;
+}
+
+/* 仓库长列表卡片视口外跳过绘制 */
+.profile-card-item {
+  content-visibility: auto;
+  contain-intrinsic-size: 200px 300px;
 }
 
 /* ============================================================================
@@ -111,12 +129,15 @@ button:not(:disabled):active {
   100% { opacity: 0.3; }
 }
 
+@media (max-width: 767px) {
+  .starry-stars-layer-b {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .starry-stars-layer,
   .starry-stars-layer-b,
-  .s-card-prism-ring,
-  .s-holo-sweep,
-  .s-rank-prism-text,
   .pack-foil-sheen,
   .pack-prismatic-foil,
   .legendary-burst-s,
@@ -155,23 +176,8 @@ button:not(:disabled):active {
 }
 
 /* ============================================================================
-   稀有度双线 / 切角典藏边框 + S 卡动态炫彩流光边框
+   稀有度双线 / 切角典藏边框（S 卡静态棱彩渐变，去除动态光效降低卡顿）
    ============================================================================ */
-
-@property --prism-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes prismRotate {
-  0% {
-    --prism-angle: 0deg;
-  }
-  100% {
-    --prism-angle: 360deg;
-  }
-}
 
 .rarity-frame-F {
   background: linear-gradient(145deg, #52525b 0%, #27272a 48%, #a1a1aa 100%);
@@ -207,22 +213,19 @@ button:not(:disabled):active {
 }
 
 .s-card-prism-ring {
-  background: conic-gradient(
-    from var(--prism-angle),
-    #ff2a85 0deg,
-    #ff8800 55deg,
-    #facc15 110deg,
-    #10b981 170deg,
-    #06b6d4 225deg,
-    #6366f1 280deg,
-    #ec4899 325deg,
-    #ff2a85 360deg
+  background: linear-gradient(
+    135deg,
+    #ff2a85 0%,
+    #ff8800 18%,
+    #facc15 36%,
+    #10b981 54%,
+    #06b6d4 72%,
+    #6366f1 88%,
+    #ec4899 100%
   );
-  animation: prismRotate 3.4s linear infinite;
   box-shadow:
-    0 22px 54px -8px rgba(56, 189, 248, 0.55),
-    0 0 34px -2px rgba(244, 114, 182, 0.52),
-    0 0 56px -6px rgba(99, 102, 241, 0.36);
+    0 18px 42px -10px rgba(56, 189, 248, 0.4),
+    0 0 24px -4px rgba(244, 114, 182, 0.36);
 }
 
 @keyframes holoSweepFlow {
@@ -237,52 +240,51 @@ button:not(:disabled):active {
   }
 }
 
-/* S 卡常驻全息彩虹微光流扫 + 悬停聚光 */
-.s-holo-sweep {
-  background: linear-gradient(
-    118deg,
-    rgba(255, 42, 133, 0.08) 0%,
-    rgba(250, 204, 21, 0.09) 22%,
-    rgba(16, 185, 129, 0.08) 44%,
-    rgba(6, 182, 212, 0.13) 66%,
-    rgba(124, 58, 237, 0.1) 84%,
-    rgba(255, 42, 133, 0.08) 100%
-  );
-  background-size: 240% 240%;
-  animation: holoSweepFlow 5.5s ease-in-out infinite;
-  mix-blend-mode: multiply;
+.rarity-frame-grid {
+  box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.5) !important;
 }
 
-.s-holo-sheen {
+.s-card-prism-ring-grid {
   background: linear-gradient(
+    135deg,
+    #ff2a85 0%,
+    #ff8800 18%,
+    #facc15 36%,
+    #10b981 54%,
+    #06b6d4 72%,
+    #6366f1 88%,
+    #ec4899 100%
+  );
+  box-shadow:
+    0 8px 18px -6px rgba(56, 189, 248, 0.36),
+    0 0 12px -4px rgba(244, 114, 182, 0.32);
+}
+
+.s-rank-prism-text-grid {
+  background-image: linear-gradient(
     115deg,
-    transparent 15%,
-    rgba(255, 59, 154, 0.22) 30%,
-    rgba(255, 238, 0, 0.2) 44%,
-    rgba(0, 212, 255, 0.26) 56%,
-    rgba(124, 58, 237, 0.2) 70%,
-    transparent 85%
+    #0284c7 0%,
+    #7c3aed 34%,
+    #db2777 68%,
+    #059669 100%
   );
-  mix-blend-mode: multiply;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
-/* S 卡排名数字专属动态炫彩流光文字 */
+/* S 卡排名数字静态炫彩文字（无动态流光，保持流畅） */
 .s-rank-prism-text {
   background-image: linear-gradient(
     115deg,
     #0284c7 0%,
-    #7c3aed 22%,
-    #db2777 45%,
-    #d97706 68%,
-    #059669 84%,
-    #0284c7 100%
+    #7c3aed 34%,
+    #db2777 68%,
+    #059669 100%
   );
-  background-size: 240% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: holoSweepFlow 4.2s linear infinite;
-  filter: drop-shadow(0 1px 6px rgba(56, 189, 248, 0.32));
 }
 
 /* ============================================================================

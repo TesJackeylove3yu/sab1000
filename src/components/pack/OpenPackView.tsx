@@ -45,7 +45,7 @@ const STRIP_VISUAL_MAP: Readonly<Record<PackTier, StripVisualConfig>> = {
   prismatic: {
     background:
       'linear-gradient(135deg, #ff2a85 0%, #ff8800 22%, #facc15 42%, #10b981 62%, #38bdf8 82%, #a855f7 100%)',
-    textClass: 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)]',
+    textClass: 'text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.85)]',
   },
 };
 
@@ -138,9 +138,9 @@ export function OpenPackView({ onZoomRadar, onInspectCard }: OpenPackViewProps) 
                 aria-label={`${cfg.label} 剩余 ${count}`}
                 aria-pressed={isSelected}
                 style={maskStyle}
-                className={`-mb-[7px] flex flex-1 cursor-pointer items-center justify-center rounded-[7px] border-0 pb-[7px] text-center text-xs font-bold tabular-nums transition-all ${
+                className={`-mb-[7px] flex h-[52px] flex-1 origin-bottom cursor-pointer items-center justify-center rounded-[7px] border-0 pb-[7px] text-center text-xs font-bold tabular-nums transition-[transform,opacity] ${
                   visual.textClass
-                } ${isSelected ? 'h-[52px] opacity-100' : 'h-[43px] opacity-75 hover:opacity-95'}`}
+                } ${isSelected ? 'scale-y-100 opacity-100' : 'scale-y-[0.83] opacity-75 hover:opacity-95'}`}
               >
                 <span>{count}</span>
               </button>

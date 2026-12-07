@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 import { HumanCard } from '../../types/card';
 
 interface CelebrityPortraitProps {
@@ -137,8 +137,9 @@ const CELEBRITY_SPECS: Readonly<Record<string, CelebrityVisualSpec>> = {
 };
 
 function getDefaultSpec(card: HumanCard): CelebrityVisualSpec {
-  return card.rarity === 'F'
-    ? {
+  switch (card.rarity) {
+    case 'F':
+      return {
         bgTop: '#2c252b',
         bgBottom: '#141116',
         skin: '#e8c4a8',
@@ -147,8 +148,53 @@ function getDefaultSpec(card: HumanCard): CelebrityVisualSpec {
         hair: '#27272a',
         accent: '#a1a1aa',
         hairStyle: 'turing-part',
-      }
-    : {
+      };
+    case 'A':
+      return {
+        bgTop: '#3c2b16',
+        bgBottom: '#1c1409',
+        skin: '#f3d6c1',
+        coat: '#78350f',
+        collar: '#fef3c7',
+        hair: '#451a03',
+        accent: '#f59e0b',
+        hairStyle: 'turing-part',
+      };
+    case 'B':
+      return {
+        bgTop: '#2e1d44',
+        bgBottom: '#160d24',
+        skin: '#f3d6c1',
+        coat: '#4c1d95',
+        collar: '#ede9fe',
+        hair: '#2e1065',
+        accent: '#a78bfa',
+        hairStyle: 'turing-part',
+      };
+    case 'C':
+      return {
+        bgTop: '#1d324d',
+        bgBottom: '#0f1b2b',
+        skin: '#f3d6c1',
+        coat: '#1e3a8a',
+        collar: '#e0f2fe',
+        hair: '#1e293b',
+        accent: '#60a5fa',
+        hairStyle: 'turing-part',
+      };
+    case 'D':
+      return {
+        bgTop: '#2b333d',
+        bgBottom: '#14181f',
+        skin: '#f1d4be',
+        coat: '#334155',
+        collar: '#e2e8f0',
+        hair: '#1e293b',
+        accent: '#94a3b8',
+        hairStyle: 'turing-part',
+      };
+    default:
+      return {
         bgTop: '#1f324d',
         bgBottom: '#101929',
         skin: '#f3d6c1',
@@ -158,12 +204,13 @@ function getDefaultSpec(card: HumanCard): CelebrityVisualSpec {
         accent: '#38bdf8',
         hairStyle: 'turing-part',
       };
+  }
 }
 
 /**
  * S/F 级历史名人彩色肖像（参考真实历史人物特征，无脸部脏阴影）
  */
-export function CelebrityPortrait({ card, className = '' }: CelebrityPortraitProps) {
+export const CelebrityPortrait = memo(function CelebrityPortrait({ card, className = '' }: CelebrityPortraitProps) {
   const rawId = useId();
   const safeId = rawId.replace(/:/g, '');
   const gradId = `celeb-bg-${safeId}`;
@@ -343,4 +390,4 @@ export function CelebrityPortrait({ card, className = '' }: CelebrityPortraitPro
       )}
     </svg>
   );
-}
+});

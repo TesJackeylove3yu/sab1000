@@ -36,7 +36,7 @@ export function FullscreenCardView({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#1a1a1a]/95 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#1a1a1a]/96 p-4"
           data-testid="fullscreen-card-view"
           role="dialog"
           aria-modal="true"
@@ -46,7 +46,7 @@ export function FullscreenCardView({
             type="button"
             onClick={onClose}
             aria-label="退出全屏展示"
-            className="absolute top-4 right-4 cursor-pointer rounded-[7px] border border-white/15 bg-white/10 p-2 text-white/80 transition hover:bg-white/20 hover:text-white"
+            className="absolute top-4 right-4 cursor-pointer rounded-[7px] border border-white/15 bg-white/10 p-2 text-white/80 hover:bg-white/20 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>

@@ -9,7 +9,8 @@ import {
   openPackTenPull,
   SF_PROBABILITY_CAP,
 } from '../engine/gacha';
-import { CelebrityTemplate, Rarity } from '../types/card';
+import { Rarity } from '../types/card';
+import { SpecialCardRuntime } from '../types/specialCard';
 
 function createSeededRng(seed: number): () => number {
   let state = seed >>> 0;
@@ -21,15 +22,20 @@ function createSeededRng(seed: number): () => number {
   };
 }
 
-function loadCelebritiesFromDisk(): CelebrityTemplate[] {
-  const filePath = resolve(process.cwd(), 'public/data/celebrities.json');
-  return JSON.parse(readFileSync(filePath, 'utf-8')) as CelebrityTemplate[];
+function loadSpecialsFromDisk(): SpecialCardRuntime[] {
+  const sCards = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
+  ) as SpecialCardRuntime[];
+  const fCards = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
+  ) as SpecialCardRuntime[];
+  return [...sCards, ...fCards];
 }
 
 describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', () => {
-  const celebrities = loadCelebritiesFromDisk();
-  const sTemplateIds = new Set(celebrities.filter((c) => c.rarity === 'S').map((c) => c.id));
-  const fTemplateIds = new Set(celebrities.filter((c) => c.rarity === 'F').map((c) => c.id));
+  const specialCards = loadSpecialsFromDisk();
+  const sTemplateIds = new Set(specialCards.filter((c) => c.rarity === 'S').map((c) => c.id));
+  const fTemplateIds = new Set(specialCards.filter((c) => c.rarity === 'F').map((c) => c.id));
 
   it('strictly caps S <= 1% and F <= 1% across all 7 packs and levels up to 250', () => {
     for (const tier of PACK_TIER_ORDER) {
@@ -63,7 +69,7 @@ describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', 
         packTier: 'green',
         level: 1,
         pityCounter: pity,
-        celebrities,
+        specialCards,
         rng,
         now: 1764790000000 + i,
       });
@@ -109,7 +115,7 @@ describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', 
         packTier: 'prismatic',
         level: 120,
         pityCounter: pity,
-        celebrities,
+        specialCards,
         rng,
         now: 1764790000000 + i,
       });
@@ -135,7 +141,7 @@ describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', 
         packTier: 'white',
         level: 1,
         pityCounter: pity,
-        celebrities,
+        specialCards,
         rng: worstLuckRng,
       });
       expect(draw.triggeredPity).toBe(false);
@@ -151,7 +157,7 @@ describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', 
       packTier: 'white',
       level: 1,
       pityCounter: pity,
-      celebrities,
+      specialCards,
       rng: worstLuckRng,
     });
     expect(thousandth.triggeredPity).toBe(true);
@@ -166,7 +172,7 @@ describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', 
       packTier: 'blue',
       level: 25,
       pityCounter: 995,
-      celebrities,
+      specialCards,
       rng,
       now: 1764790000000,
     });

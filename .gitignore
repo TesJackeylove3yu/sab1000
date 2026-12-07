@@ -2,4 +2,8 @@ node_modules/
 dist/
 .vite/
 *.local
+*.local.json
+.env.local
+editor-secrets.local.json
 .DS_Store
+content/

@@ -1,7 +1,7 @@
-import { HumanCard, PackTier } from './card';
+import { HumanCard, PackTier, Rarity } from './card';
 import { PackInventory, ShopState } from './shop';
 
-export type NavTab = 'shop' | 'pack' | 'profile';
+export type NavTab = 'shop' | 'pack' | 'synthesis' | 'profile';
 
 export interface LegendaryRevealItem {
   id: string;
@@ -41,14 +41,57 @@ export interface AuthSession {
   createdAt: number | null;
 }
 
+export interface StoredSpecialCardRef {
+  uid: string;
+  serialNumber: string;
+  isCelebrity: true;
+  templateId: string;
+  rarity: Rarity;
+  obtainedAt: number;
+  isLocked?: boolean;
+  snapshotAge?: number;
+  birthDate: string;
+  deathDate: string | null;
+  ageDisplay: string;
+  remainingLifespan?: string;
+  fallbackName?: string;
+  legacyFallback?: HumanCard;
+}
+
+export type StoredCollectionItem = HumanCard | StoredSpecialCardRef;
+
+export interface PlayerMetaSaveState {
+  version: 2;
+  level: number;
+  currentXp: number;
+  gold: number;
+  pityNewSCounter: number;
+  specialDupStreak: number;
+  packInventory: PackInventory;
+  shop: ShopState;
+  activePull: ActivePullSession | null;
+  legendaryQueue: LegendaryRevealItem[];
+  discoveredSpecialIds: string[];
+  updatedAt: number;
+}
+
+export interface PlayerCollectionSaveState {
+  version: 2;
+  items: StoredCollectionItem[];
+  updatedAt: number;
+}
+
 export interface PlayerSaveState {
-  version: 1;
+  version: 1 | 2;
   level: number;
   currentXp: number;
   gold: number;
   pityCounter: number;
+  pityNewSCounter?: number;
+  specialDupStreak?: number;
   packInventory: PackInventory;
   collection: HumanCard[];
+  storedCollection?: StoredCollectionItem[];
   shop: ShopState;
   activePull: ActivePullSession | null;
   legendaryQueue: LegendaryRevealItem[];
@@ -71,7 +114,19 @@ export interface AuthAdapter {
     saveState: PlayerSaveState;
     knownAccounts: string[];
   }>;
-  saveCurrentState(session: AuthSession, saveState: PlayerSaveState): Promise<void>;
+  saveCurrentState(
+    session: AuthSession,
+    saveState: PlayerSaveState,
+    options?: { skipSanitize?: boolean },
+  ): Promise<void>;
+  saveMetaState?(
+    session: AuthSession,
+    metaState: PlayerMetaSaveState,
+  ): Promise<void>;
+  saveCollectionState?(
+    session: AuthSession,
+    collectionState: PlayerCollectionSaveState,
+  ): Promise<void>;
   register(
     username: string,
     password: string,

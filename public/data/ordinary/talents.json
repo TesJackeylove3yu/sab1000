@@ -1,0 +1,1965 @@
+[
+  {
+    "id": "tal-ai-mxdogqbe-0",
+    "name": "逢吃必胖",
+    "grade": "F",
+    "tags": [
+      "foodie",
+      "appearance"
+    ]
+  },
+  {
+    "id": "tal-ai-mxdogqbe-1",
+    "name": "迷之砍价",
+    "grade": "D",
+    "tags": [
+      "trade",
+      "wit"
+    ]
+  },
+  {
+    "id": "tal-ai-mxdogqbe-2",
+    "name": "催眠大师",
+    "grade": "D",
+    "tags": [
+      "social",
+      "calm"
+    ]
+  },
+  {
+    "id": "tal-ai-mxdogqbe-3",
+    "name": "摸鱼达人",
+    "grade": "F",
+    "tags": [
+      "lazy",
+      "focus"
+    ]
+  },
+  {
+    "id": "tf-01",
+    "name": "拖延成性",
+    "grade": "F",
+    "tags": [
+      "lazy",
+      "irony"
+    ]
+  },
+  {
+    "id": "tf-02",
+    "name": "临阵怯场",
+    "grade": "F",
+    "tags": [
+      "unlucky",
+      "social"
+    ]
+  },
+  {
+    "id": "tf-03",
+    "name": "健忘漏项",
+    "grade": "F",
+    "tags": [
+      "unlucky",
+      "memory"
+    ]
+  },
+  {
+    "id": "tf-04",
+    "name": "方向感零",
+    "grade": "F",
+    "tags": [
+      "unlucky",
+      "travel"
+    ]
+  },
+  {
+    "id": "tf-05",
+    "name": "玻璃心态",
+    "grade": "F",
+    "tags": [
+      "unlucky",
+      "calm"
+    ]
+  },
+  {
+    "id": "tf-06",
+    "name": "择偶盲区",
+    "grade": "F",
+    "tags": [
+      "charm",
+      "irony"
+    ]
+  },
+  {
+    "id": "tf-07",
+    "name": "易招谣言",
+    "grade": "F",
+    "tags": [
+      "fame",
+      "weird"
+    ]
+  },
+  {
+    "id": "tf-08",
+    "name": "理财黑洞",
+    "grade": "F",
+    "tags": [
+      "trade",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-09",
+    "name": "体弱易感",
+    "grade": "F",
+    "tags": [
+      "survival"
+    ]
+  },
+  {
+    "id": "tf-10",
+    "name": "失眠常客",
+    "grade": "F",
+    "tags": [
+      "lazy",
+      "weird"
+    ]
+  },
+  {
+    "id": "tf-11",
+    "name": "口直得罪",
+    "grade": "F",
+    "tags": [
+      "blunt",
+      "social"
+    ]
+  },
+  {
+    "id": "tf-12",
+    "name": "雨天必摔",
+    "grade": "F",
+    "tags": [
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-13",
+    "name": "晕船体质",
+    "grade": "F",
+    "tags": [
+      "travel",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-14",
+    "name": "工具克星",
+    "grade": "F",
+    "tags": [
+      "craft",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-15",
+    "name": "三分钟热",
+    "grade": "F",
+    "tags": [
+      "lazy",
+      "focus"
+    ]
+  },
+  {
+    "id": "tf-16",
+    "name": "固执盲从",
+    "grade": "F",
+    "tags": [
+      "stubborn"
+    ]
+  },
+  {
+    "id": "tf-17",
+    "name": "偏听偏信",
+    "grade": "F",
+    "tags": [
+      "irony",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-18",
+    "name": "账目迷糊",
+    "grade": "F",
+    "tags": [
+      "trade",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-19",
+    "name": "睡过头王",
+    "grade": "F",
+    "tags": [
+      "lazy",
+      "irony"
+    ]
+  },
+  {
+    "id": "tf-20",
+    "name": "饭桶体质",
+    "grade": "F",
+    "tags": [
+      "foodie",
+      "frugal"
+    ]
+  },
+  {
+    "id": "tf-21",
+    "name": "社恐发作",
+    "grade": "F",
+    "tags": [
+      "social",
+      "stealth"
+    ]
+  },
+  {
+    "id": "tf-22",
+    "name": "越忙越乱",
+    "grade": "F",
+    "tags": [
+      "calm",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-23",
+    "name": "买啥跌啥",
+    "grade": "F",
+    "tags": [
+      "trade",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-24",
+    "name": "密码遗忘",
+    "grade": "F",
+    "tags": [
+      "tech",
+      "memory"
+    ]
+  },
+  {
+    "id": "tf-25",
+    "name": "冷场之王",
+    "grade": "F",
+    "tags": [
+      "wit",
+      "social"
+    ]
+  },
+  {
+    "id": "tf-26",
+    "name": "喝水塞牙",
+    "grade": "F",
+    "tags": [
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-27",
+    "name": "错峰出行",
+    "grade": "F",
+    "tags": [
+      "travel",
+      "irony"
+    ]
+  },
+  {
+    "id": "tf-28",
+    "name": "手残拆家",
+    "grade": "F",
+    "tags": [
+      "craft",
+      "weird"
+    ]
+  },
+  {
+    "id": "tf-29",
+    "name": "重度路痴",
+    "grade": "F",
+    "tags": [
+      "travel",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-30",
+    "name": "反向立旗",
+    "grade": "F",
+    "tags": [
+      "irony",
+      "luck"
+    ]
+  },
+  {
+    "id": "tf-31",
+    "name": "熬夜冠军",
+    "grade": "F",
+    "tags": [
+      "focus",
+      "lazy"
+    ]
+  },
+  {
+    "id": "tf-32",
+    "name": "抠门过头",
+    "grade": "F",
+    "tags": [
+      "frugal",
+      "irony"
+    ]
+  },
+  {
+    "id": "tf-33",
+    "name": "谜之自信",
+    "grade": "F",
+    "tags": [
+      "bluff",
+      "wit"
+    ]
+  },
+  {
+    "id": "tf-34",
+    "name": "错字连篇",
+    "grade": "F",
+    "tags": [
+      "scholar",
+      "unlucky"
+    ]
+  },
+  {
+    "id": "tf-35",
+    "name": "吃瓜误事",
+    "grade": "F",
+    "tags": [
+      "social",
+      "irony"
+    ]
+  },
+  {
+    "id": "tf-36",
+    "name": "自带降智",
+    "grade": "F",
+    "tags": [
+      "weird",
+      "irony"
+    ]
+  },
+  {
+    "id": "td-01",
+    "name": "扫码飞快",
+    "grade": "D",
+    "tags": [
+      "tech",
+      "adapt"
+    ]
+  },
+  {
+    "id": "td-02",
+    "name": "早起习惯",
+    "grade": "D",
+    "tags": [
+      "endurance",
+      "calm"
+    ]
+  },
+  {
+    "id": "td-03",
+    "name": "脚程耐走",
+    "grade": "D",
+    "tags": [
+      "travel",
+      "endurance"
+    ]
+  },
+  {
+    "id": "td-04",
+    "name": "手脚麻利",
+    "grade": "D",
+    "tags": [
+      "craft",
+      "adapt"
+    ]
+  },
+  {
+    "id": "td-05",
+    "name": "记账工整",
+    "grade": "D",
+    "tags": [
+      "trade",
+      "memory"
+    ]
+  },
+  {
+    "id": "td-06",
+    "name": "耐得寂寞",
+    "grade": "D",
+    "tags": [
+      "calm",
+      "endurance"
+    ]
+  },
+  {
+    "id": "td-07",
+    "name": "挑水不洒",
+    "grade": "D",
+    "tags": [
+      "strength",
+      "endurance"
+    ]
+  },
+  {
+    "id": "td-08",
+    "name": "辨认路标",
+    "grade": "D",
+    "tags": [
+      "travel"
+    ]
+  },
+  {
+    "id": "td-09",
+    "name": "省吃俭用",
+    "grade": "D",
+    "tags": [
+      "frugal"
+    ]
+  },
+  {
+    "id": "td-10",
+    "name": "火候凭感",
+    "grade": "D",
+    "tags": [
+      "foodie",
+      "craft"
+    ]
+  },
+  {
+    "id": "td-11",
+    "name": "抄写端正",
+    "grade": "D",
+    "tags": [
+      "scholar",
+      "art"
+    ]
+  },
+  {
+    "id": "td-12",
+    "name": "夜路不怵",
+    "grade": "D",
+    "tags": [
+      "survival",
+      "stealth"
+    ]
+  },
+  {
+    "id": "td-13",
+    "name": "修补旧物",
+    "grade": "D",
+    "tags": [
+      "craft",
+      "frugal"
+    ]
+  },
+  {
+    "id": "td-14",
+    "name": "辨识天候",
+    "grade": "D",
+    "tags": [
+      "insight",
+      "survival"
+    ]
+  },
+  {
+    "id": "td-15",
+    "name": "守时守约",
+    "grade": "D",
+    "tags": [
+      "calm",
+      "focus"
+    ]
+  },
+  {
+    "id": "td-16",
+    "name": "温和倾听",
+    "grade": "D",
+    "tags": [
+      "social",
+      "charm"
+    ]
+  },
+  {
+    "id": "td-17",
+    "name": "打包规整",
+    "grade": "D",
+    "tags": [
+      "craft",
+      "travel"
+    ]
+  },
+  {
+    "id": "td-18",
+    "name": "随遇而安",
+    "grade": "D",
+    "tags": [
+      "calm",
+      "lazy"
+    ]
+  },
+  {
+    "id": "td-19",
+    "name": "顺手捡漏",
+    "grade": "D",
+    "tags": [
+      "luck",
+      "frugal"
+    ]
+  },
+  {
+    "id": "td-20",
+    "name": "多带一把",
+    "grade": "D",
+    "tags": [
+      "survival",
+      "calm"
+    ]
+  },
+  {
+    "id": "td-21",
+    "name": "砍价抹零",
+    "grade": "D",
+    "tags": [
+      "trade",
+      "frugal"
+    ]
+  },
+  {
+    "id": "td-22",
+    "name": "一秒入睡",
+    "grade": "D",
+    "tags": [
+      "lazy",
+      "endurance"
+    ]
+  },
+  {
+    "id": "td-23",
+    "name": "嘴甜礼貌",
+    "grade": "D",
+    "tags": [
+      "charm",
+      "social"
+    ]
+  },
+  {
+    "id": "td-24",
+    "name": "认路本能",
+    "grade": "D",
+    "tags": [
+      "travel",
+      "survival"
+    ]
+  },
+  {
+    "id": "td-25",
+    "name": "大胃能扛",
+    "grade": "D",
+    "tags": [
+      "foodie",
+      "strength"
+    ]
+  },
+  {
+    "id": "td-26",
+    "name": "摸鱼不抓",
+    "grade": "D",
+    "tags": [
+      "stealth",
+      "lazy"
+    ]
+  },
+  {
+    "id": "td-27",
+    "name": "狗缘极佳",
+    "grade": "D",
+    "tags": [
+      "charm",
+      "weird"
+    ]
+  },
+  {
+    "id": "td-28",
+    "name": "杂活全包",
+    "grade": "D",
+    "tags": [
+      "adapt",
+      "craft"
+    ]
+  },
+  {
+    "id": "td-29",
+    "name": "冷笑话王",
+    "grade": "D",
+    "tags": [
+      "wit",
+      "social"
+    ]
+  },
+  {
+    "id": "td-30",
+    "name": "扛饿耐渴",
+    "grade": "D",
+    "tags": [
+      "survival",
+      "endurance"
+    ]
+  },
+  {
+    "id": "td-31",
+    "name": "废品再利用",
+    "grade": "D",
+    "tags": [
+      "craft",
+      "frugal"
+    ]
+  },
+  {
+    "id": "td-32",
+    "name": "面善好借",
+    "grade": "D",
+    "tags": [
+      "charm",
+      "trade"
+    ]
+  },
+  {
+    "id": "td-33",
+    "name": "小病自愈",
+    "grade": "D",
+    "tags": [
+      "survival",
+      "strength"
+    ]
+  },
+  {
+    "id": "td-34",
+    "name": "顺路捎带",
+    "grade": "D",
+    "tags": [
+      "social",
+      "travel"
+    ]
+  },
+  {
+    "id": "td-35",
+    "name": "硬扛加班",
+    "grade": "D",
+    "tags": [
+      "endurance",
+      "stubborn"
+    ]
+  },
+  {
+    "id": "td-36",
+    "name": "打折雷达",
+    "grade": "D",
+    "tags": [
+      "frugal",
+      "luck"
+    ]
+  },
+  {
+    "id": "tc-01",
+    "name": "熬夜耐受",
+    "grade": "C",
+    "tags": [
+      "endurance",
+      "focus"
+    ]
+  },
+  {
+    "id": "tc-02",
+    "name": "古籍辨纸",
+    "grade": "C",
+    "tags": [
+      "scholar",
+      "insight"
+    ]
+  },
+  {
+    "id": "tc-03",
+    "name": "静气凝神",
+    "grade": "C",
+    "tags": [
+      "calm",
+      "focus"
+    ]
+  },
+  {
+    "id": "tc-04",
+    "name": "水手信服",
+    "grade": "C",
+    "tags": [
+      "leader",
+      "travel"
+    ]
+  },
+  {
+    "id": "tc-05",
+    "name": "心算敏捷",
+    "grade": "C",
+    "tags": [
+      "scholar",
+      "trade"
+    ]
+  },
+  {
+    "id": "tc-06",
+    "name": "谈吐得体",
+    "grade": "C",
+    "tags": [
+      "social",
+      "charm"
+    ]
+  },
+  {
+    "id": "tc-07",
+    "name": "过目半忘",
+    "grade": "C",
+    "tags": [
+      "memory",
+      "irony"
+    ]
+  },
+  {
+    "id": "tc-08",
+    "name": "精打细算",
+    "grade": "C",
+    "tags": [
+      "trade",
+      "frugal"
+    ]
+  },
+  {
+    "id": "tc-09",
+    "name": "识人眉眼",
+    "grade": "C",
+    "tags": [
+      "insight",
+      "social"
+    ]
+  },
+  {
+    "id": "tc-10",
+    "name": "抗压稳重",
+    "grade": "C",
+    "tags": [
+      "calm",
+      "endurance"
+    ]
+  },
+  {
+    "id": "tc-11",
+    "name": "手艺娴熟",
+    "grade": "C",
+    "tags": [
+      "craft"
+    ]
+  },
+  {
+    "id": "tc-12",
+    "name": "择机避险",
+    "grade": "C",
+    "tags": [
+      "survival",
+      "luck"
+    ]
+  },
+  {
+    "id": "tc-13",
+    "name": "长途耐力",
+    "grade": "C",
+    "tags": [
+      "travel",
+      "strength"
+    ]
+  },
+  {
+    "id": "tc-14",
+    "name": "通晓方言",
+    "grade": "C",
+    "tags": [
+      "social",
+      "travel"
+    ]
+  },
+  {
+    "id": "tc-15",
+    "name": "善借人脉",
+    "grade": "C",
+    "tags": [
+      "social",
+      "trade"
+    ]
+  },
+  {
+    "id": "tc-16",
+    "name": "杂学旁通",
+    "grade": "C",
+    "tags": [
+      "scholar",
+      "adapt"
+    ]
+  },
+  {
+    "id": "tc-17",
+    "name": "临事沉稳",
+    "grade": "C",
+    "tags": [
+      "calm",
+      "leader"
+    ]
+  },
+  {
+    "id": "tc-18",
+    "name": "精细校准",
+    "grade": "C",
+    "tags": [
+      "craft",
+      "tech"
+    ]
+  },
+  {
+    "id": "tc-19",
+    "name": "一耳辨真伪",
+    "grade": "C",
+    "tags": [
+      "insight",
+      "craft"
+    ]
+  },
+  {
+    "id": "tc-20",
+    "name": "嘴皮利索",
+    "grade": "C",
+    "tags": [
+      "wit",
+      "social"
+    ]
+  },
+  {
+    "id": "tc-21",
+    "name": "雨中不乱",
+    "grade": "C",
+    "tags": [
+      "calm",
+      "survival"
+    ]
+  },
+  {
+    "id": "tc-22",
+    "name": "死磕品控",
+    "grade": "C",
+    "tags": [
+      "stubborn",
+      "craft"
+    ]
+  },
+  {
+    "id": "tc-23",
+    "name": "暗语破译",
+    "grade": "C",
+    "tags": [
+      "scholar",
+      "stealth"
+    ]
+  },
+  {
+    "id": "tc-24",
+    "name": "旧物翻新",
+    "grade": "C",
+    "tags": [
+      "craft",
+      "art"
+    ]
+  },
+  {
+    "id": "tc-25",
+    "name": "单手扛鼎",
+    "grade": "C",
+    "tags": [
+      "strength"
+    ]
+  },
+  {
+    "id": "tc-26",
+    "name": "街巷活地图",
+    "grade": "C",
+    "tags": [
+      "travel",
+      "memory"
+    ]
+  },
+  {
+    "id": "tc-27",
+    "name": "抢修达人",
+    "grade": "C",
+    "tags": [
+      "tech",
+      "craft"
+    ]
+  },
+  {
+    "id": "tc-28",
+    "name": "口诀大师",
+    "grade": "C",
+    "tags": [
+      "scholar",
+      "memory"
+    ]
+  },
+  {
+    "id": "tc-29",
+    "name": "笑面砍价",
+    "grade": "C",
+    "tags": [
+      "charm",
+      "trade"
+    ]
+  },
+  {
+    "id": "tc-30",
+    "name": "风向嗅觉",
+    "grade": "C",
+    "tags": [
+      "luck",
+      "insight"
+    ]
+  },
+  {
+    "id": "tc-31",
+    "name": "菜品研发",
+    "grade": "C",
+    "tags": [
+      "foodie",
+      "craft"
+    ]
+  },
+  {
+    "id": "tc-32",
+    "name": "不屈脾气",
+    "grade": "C",
+    "tags": [
+      "stubborn"
+    ]
+  },
+  {
+    "id": "tc-33",
+    "name": "口碑攒局",
+    "grade": "C",
+    "tags": [
+      "fame",
+      "social"
+    ]
+  },
+  {
+    "id": "tc-34",
+    "name": "暗处留神",
+    "grade": "C",
+    "tags": [
+      "stealth",
+      "insight"
+    ]
+  },
+  {
+    "id": "tc-35",
+    "name": "速记高手",
+    "grade": "C",
+    "tags": [
+      "memory",
+      "focus"
+    ]
+  },
+  {
+    "id": "tc-36",
+    "name": "妙语解围",
+    "grade": "C",
+    "tags": [
+      "wit",
+      "charm"
+    ]
+  },
+  {
+    "id": "tb-01",
+    "name": "巧手精修",
+    "grade": "B",
+    "tags": [
+      "craft",
+      "focus"
+    ]
+  },
+  {
+    "id": "tb-02",
+    "name": "抗晕抗寒",
+    "grade": "B",
+    "tags": [
+      "survival",
+      "endurance"
+    ]
+  },
+  {
+    "id": "tb-03",
+    "name": "精密手绘",
+    "grade": "B",
+    "tags": [
+      "art",
+      "craft"
+    ]
+  },
+  {
+    "id": "tb-04",
+    "name": "冷峻决断",
+    "grade": "B",
+    "tags": [
+      "leader",
+      "calm"
+    ]
+  },
+  {
+    "id": "tb-05",
+    "name": "危机止损",
+    "grade": "B",
+    "tags": [
+      "trade",
+      "insight"
+    ]
+  },
+  {
+    "id": "tb-06",
+    "name": "独具慧眼",
+    "grade": "B",
+    "tags": [
+      "insight",
+      "art"
+    ]
+  },
+  {
+    "id": "tb-07",
+    "name": "号召百工",
+    "grade": "B",
+    "tags": [
+      "leader",
+      "fame"
+    ]
+  },
+  {
+    "id": "tb-08",
+    "name": "商机嗅觉",
+    "grade": "B",
+    "tags": [
+      "trade",
+      "luck"
+    ]
+  },
+  {
+    "id": "tb-09",
+    "name": "过目成诵",
+    "grade": "B",
+    "tags": [
+      "memory",
+      "scholar"
+    ]
+  },
+  {
+    "id": "tb-10",
+    "name": "百步穿杨",
+    "grade": "B",
+    "tags": [
+      "strength",
+      "focus"
+    ]
+  },
+  {
+    "id": "tb-11",
+    "name": "辨伪存真",
+    "grade": "B",
+    "tags": [
+      "insight",
+      "scholar"
+    ]
+  },
+  {
+    "id": "tb-12",
+    "name": "游刃有余",
+    "grade": "B",
+    "tags": [
+      "adapt",
+      "wit"
+    ]
+  },
+  {
+    "id": "tb-13",
+    "name": "风度卓然",
+    "grade": "B",
+    "tags": [
+      "charm",
+      "appearance"
+    ]
+  },
+  {
+    "id": "tb-14",
+    "name": "逆境翻盘",
+    "grade": "B",
+    "tags": [
+      "luck",
+      "endurance"
+    ]
+  },
+  {
+    "id": "tb-15",
+    "name": "强健筋骨",
+    "grade": "B",
+    "tags": [
+      "strength"
+    ]
+  },
+  {
+    "id": "tb-16",
+    "name": "多语流利",
+    "grade": "B",
+    "tags": [
+      "social",
+      "travel"
+    ]
+  },
+  {
+    "id": "tb-17",
+    "name": "账海寻针",
+    "grade": "B",
+    "tags": [
+      "insight",
+      "trade"
+    ]
+  },
+  {
+    "id": "tb-18",
+    "name": "临危不乱",
+    "grade": "B",
+    "tags": [
+      "calm",
+      "survival"
+    ]
+  },
+  {
+    "id": "tb-19",
+    "name": "系统重构",
+    "grade": "B",
+    "tags": [
+      "tech",
+      "focus"
+    ]
+  },
+  {
+    "id": "tb-20",
+    "name": "三刻出精品",
+    "grade": "B",
+    "tags": [
+      "craft",
+      "tech"
+    ]
+  },
+  {
+    "id": "tb-21",
+    "name": "孤帆远航",
+    "grade": "B",
+    "tags": [
+      "travel",
+      "leader"
+    ]
+  },
+  {
+    "id": "tb-22",
+    "name": "铁舌辩才",
+    "grade": "B",
+    "tags": [
+      "wit",
+      "social"
+    ]
+  },
+  {
+    "id": "tb-23",
+    "name": "点化门徒",
+    "grade": "B",
+    "tags": [
+      "leader",
+      "scholar"
+    ]
+  },
+  {
+    "id": "tb-24",
+    "name": "一掷回本",
+    "grade": "B",
+    "tags": [
+      "trade",
+      "luck"
+    ]
+  },
+  {
+    "id": "tb-25",
+    "name": "极寒耐受",
+    "grade": "B",
+    "tags": [
+      "endurance",
+      "survival"
+    ]
+  },
+  {
+    "id": "tb-26",
+    "name": "绝处逢生",
+    "grade": "B",
+    "tags": [
+      "luck",
+      "survival"
+    ]
+  },
+  {
+    "id": "tb-27",
+    "name": "声震四方",
+    "grade": "B",
+    "tags": [
+      "fame",
+      "art"
+    ]
+  },
+  {
+    "id": "tb-28",
+    "name": "步态锁踪",
+    "grade": "B",
+    "tags": [
+      "stealth",
+      "insight"
+    ]
+  },
+  {
+    "id": "tb-29",
+    "name": "食谱宗匠",
+    "grade": "B",
+    "tags": [
+      "foodie",
+      "art"
+    ]
+  },
+  {
+    "id": "tb-30",
+    "name": "百折不挠",
+    "grade": "B",
+    "tags": [
+      "stubborn",
+      "endurance"
+    ]
+  },
+  {
+    "id": "tb-31",
+    "name": "暗度陈仓",
+    "grade": "B",
+    "tags": [
+      "stealth",
+      "wit"
+    ]
+  },
+  {
+    "id": "tb-32",
+    "name": "巧夺天工",
+    "grade": "B",
+    "tags": [
+      "craft",
+      "art"
+    ]
+  },
+  {
+    "id": "tb-33",
+    "name": "人望如山",
+    "grade": "B",
+    "tags": [
+      "fame",
+      "leader"
+    ]
+  },
+  {
+    "id": "tb-34",
+    "name": "妙手回春",
+    "grade": "B",
+    "tags": [
+      "craft",
+      "survival"
+    ]
+  },
+  {
+    "id": "tb-35",
+    "name": "御风破浪",
+    "grade": "B",
+    "tags": [
+      "travel",
+      "strength"
+    ]
+  },
+  {
+    "id": "tb-36",
+    "name": "冷面笑匠",
+    "grade": "B",
+    "tags": [
+      "wit",
+      "calm"
+    ]
+  },
+  {
+    "id": "ta-01",
+    "name": "星象定位",
+    "grade": "A",
+    "tags": [
+      "scholar",
+      "travel"
+    ]
+  },
+  {
+    "id": "ta-02",
+    "name": "极压体魄",
+    "grade": "A",
+    "tags": [
+      "strength",
+      "survival"
+    ]
+  },
+  {
+    "id": "ta-03",
+    "name": "声呐直觉",
+    "grade": "A",
+    "tags": [
+      "insight",
+      "tech"
+    ]
+  },
+  {
+    "id": "ta-04",
+    "name": "零失误操",
+    "grade": "A",
+    "tags": [
+      "focus",
+      "craft"
+    ]
+  },
+  {
+    "id": "ta-05",
+    "name": "洞察先机",
+    "grade": "A",
+    "tags": [
+      "insight",
+      "trade"
+    ]
+  },
+  {
+    "id": "ta-06",
+    "name": "铁腕统筹",
+    "grade": "A",
+    "tags": [
+      "leader"
+    ]
+  },
+  {
+    "id": "ta-07",
+    "name": "点石成金",
+    "grade": "A",
+    "tags": [
+      "trade",
+      "wealth"
+    ]
+  },
+  {
+    "id": "ta-08",
+    "name": "倾城风仪",
+    "grade": "A",
+    "tags": [
+      "charm",
+      "art"
+    ]
+  },
+  {
+    "id": "ta-09",
+    "name": "百毒不侵",
+    "grade": "A",
+    "tags": [
+      "survival",
+      "strength"
+    ]
+  },
+  {
+    "id": "ta-10",
+    "name": "推演未来",
+    "grade": "A",
+    "tags": [
+      "scholar",
+      "insight"
+    ]
+  },
+  {
+    "id": "ta-11",
+    "name": "一代宗师",
+    "grade": "A",
+    "tags": [
+      "craft",
+      "fame"
+    ]
+  },
+  {
+    "id": "ta-12",
+    "name": "绝境生门",
+    "grade": "A",
+    "tags": [
+      "luck",
+      "survival"
+    ]
+  },
+  {
+    "id": "ta-13",
+    "name": "言出法随",
+    "grade": "A",
+    "tags": [
+      "wit",
+      "leader"
+    ]
+  },
+  {
+    "id": "ta-14",
+    "name": "天工巧思",
+    "grade": "A",
+    "tags": [
+      "craft",
+      "tech"
+    ]
+  },
+  {
+    "id": "ta-15",
+    "name": "气场压阵",
+    "grade": "A",
+    "tags": [
+      "leader",
+      "charm"
+    ]
+  },
+  {
+    "id": "ta-16",
+    "name": "跨界融合",
+    "grade": "A",
+    "tags": [
+      "adapt",
+      "scholar"
+    ]
+  },
+  {
+    "id": "ta-17",
+    "name": "千里奔袭",
+    "grade": "A",
+    "tags": [
+      "travel",
+      "strength"
+    ]
+  },
+  {
+    "id": "ta-18",
+    "name": "福缘深厚",
+    "grade": "A",
+    "tags": [
+      "luck"
+    ]
+  },
+  {
+    "id": "ta-19",
+    "name": "神算鬼谋",
+    "grade": "A",
+    "tags": [
+      "scholar",
+      "wit"
+    ]
+  },
+  {
+    "id": "ta-20",
+    "name": "万夫莫当",
+    "grade": "A",
+    "tags": [
+      "strength",
+      "endurance"
+    ]
+  },
+  {
+    "id": "ta-21",
+    "name": "记忆宫殿",
+    "grade": "A",
+    "tags": [
+      "memory",
+      "scholar"
+    ]
+  },
+  {
+    "id": "ta-22",
+    "name": "空手起家",
+    "grade": "A",
+    "tags": [
+      "trade",
+      "adapt"
+    ]
+  },
+  {
+    "id": "ta-23",
+    "name": "开源布道",
+    "grade": "A",
+    "tags": [
+      "tech",
+      "fame"
+    ]
+  },
+  {
+    "id": "ta-24",
+    "name": "稳如泰山",
+    "grade": "A",
+    "tags": [
+      "calm",
+      "focus"
+    ]
+  },
+  {
+    "id": "ta-25",
+    "name": "无声潜行",
+    "grade": "A",
+    "tags": [
+      "stealth"
+    ]
+  },
+  {
+    "id": "ta-26",
+    "name": "一语定乾坤",
+    "grade": "A",
+    "tags": [
+      "wit",
+      "fame"
+    ]
+  },
+  {
+    "id": "ta-27",
+    "name": "微米手稳",
+    "grade": "A",
+    "tags": [
+      "craft",
+      "focus"
+    ]
+  },
+  {
+    "id": "ta-28",
+    "name": "行业定价权",
+    "grade": "A",
+    "tags": [
+      "trade",
+      "leader"
+    ]
+  },
+  {
+    "id": "ta-29",
+    "name": "逆天改命",
+    "grade": "A",
+    "tags": [
+      "luck",
+      "stubborn"
+    ]
+  },
+  {
+    "id": "ta-30",
+    "name": "名动九州",
+    "grade": "A",
+    "tags": [
+      "fame",
+      "social"
+    ]
+  },
+  {
+    "id": "ta-31",
+    "name": "御膳之巅",
+    "grade": "A",
+    "tags": [
+      "foodie",
+      "art"
+    ]
+  },
+  {
+    "id": "ta-32",
+    "name": "苦行绝巅",
+    "grade": "A",
+    "tags": [
+      "endurance",
+      "stubborn"
+    ]
+  },
+  {
+    "id": "ta-33",
+    "name": "风雅绝代",
+    "grade": "A",
+    "tags": [
+      "art",
+      "charm"
+    ]
+  },
+  {
+    "id": "ta-34",
+    "name": "深空算力",
+    "grade": "A",
+    "tags": [
+      "tech",
+      "scholar"
+    ]
+  },
+  {
+    "id": "ta-35",
+    "name": "化险为夷",
+    "grade": "A",
+    "tags": [
+      "luck",
+      "calm"
+    ]
+  },
+  {
+    "id": "ta-36",
+    "name": "孤身踏荒",
+    "grade": "A",
+    "tags": [
+      "travel",
+      "survival"
+    ]
+  },
+  {
+    "id": "ts-01",
+    "name": "深海胆魄",
+    "grade": "S",
+    "tags": [
+      "calm",
+      "survival"
+    ]
+  },
+  {
+    "id": "ts-02",
+    "name": "天选气运",
+    "grade": "S",
+    "tags": [
+      "luck"
+    ]
+  },
+  {
+    "id": "ts-03",
+    "name": "绝对直觉",
+    "grade": "S",
+    "tags": [
+      "insight"
+    ]
+  },
+  {
+    "id": "ts-04",
+    "name": "超凡悟性",
+    "grade": "S",
+    "tags": [
+      "scholar",
+      "focus"
+    ]
+  },
+  {
+    "id": "ts-05",
+    "name": "百年一遇",
+    "grade": "S",
+    "tags": [
+      "fame",
+      "art"
+    ]
+  },
+  {
+    "id": "ts-06",
+    "name": "极限掌控",
+    "grade": "S",
+    "tags": [
+      "focus",
+      "tech"
+    ]
+  },
+  {
+    "id": "ts-07",
+    "name": "破壁先驱",
+    "grade": "S",
+    "tags": [
+      "tech",
+      "stubborn"
+    ]
+  },
+  {
+    "id": "ts-08",
+    "name": "不世之才",
+    "grade": "S",
+    "tags": [
+      "scholar",
+      "craft"
+    ]
+  },
+  {
+    "id": "ts-09",
+    "name": "千军难敌",
+    "grade": "S",
+    "tags": [
+      "strength",
+      "leader"
+    ]
+  },
+  {
+    "id": "ts-10",
+    "name": "造化钟灵",
+    "grade": "S",
+    "tags": [
+      "charm",
+      "luck"
+    ]
+  },
+  {
+    "id": "ts-11",
+    "name": "洞穿本质",
+    "grade": "S",
+    "tags": [
+      "insight",
+      "scholar"
+    ]
+  },
+  {
+    "id": "ts-12",
+    "name": "时代之眼",
+    "grade": "S",
+    "tags": [
+      "insight",
+      "fame"
+    ]
+  },
+  {
+    "id": "ts-13",
+    "name": "孤勇传奇",
+    "grade": "S",
+    "tags": [
+      "survival",
+      "strength"
+    ]
+  },
+  {
+    "id": "ts-14",
+    "name": "逢凶化吉",
+    "grade": "S",
+    "tags": [
+      "luck",
+      "survival"
+    ]
+  },
+  {
+    "id": "ts-15",
+    "name": "天命所归",
+    "grade": "S",
+    "tags": [
+      "leader",
+      "luck"
+    ]
+  },
+  {
+    "id": "ts-16",
+    "name": "万象归宗",
+    "grade": "S",
+    "tags": [
+      "adapt",
+      "scholar"
+    ]
+  },
+  {
+    "id": "ts-17",
+    "name": "无双风华",
+    "grade": "S",
+    "tags": [
+      "charm",
+      "art"
+    ]
+  },
+  {
+    "id": "ts-18",
+    "name": "执掌枢机",
+    "grade": "S",
+    "tags": [
+      "leader",
+      "trade"
+    ]
+  },
+  {
+    "id": "ts-19",
+    "name": "算尽天机",
+    "grade": "S",
+    "tags": [
+      "scholar",
+      "memory"
+    ]
+  },
+  {
+    "id": "ts-20",
+    "name": "金刚不坏",
+    "grade": "S",
+    "tags": [
+      "strength",
+      "endurance"
+    ]
+  },
+  {
+    "id": "ts-21",
+    "name": "聚宝灵枢",
+    "grade": "S",
+    "tags": [
+      "trade",
+      "wealth"
+    ]
+  },
+  {
+    "id": "ts-22",
+    "name": "鬼斧神工",
+    "grade": "S",
+    "tags": [
+      "craft",
+      "art"
+    ]
+  },
+  {
+    "id": "ts-23",
+    "name": "踏破星海",
+    "grade": "S",
+    "tags": [
+      "travel",
+      "tech"
+    ]
+  },
+  {
+    "id": "ts-24",
+    "name": "妙语生花",
+    "grade": "S",
+    "tags": [
+      "wit",
+      "social"
+    ]
+  },
+  {
+    "id": "ts-25",
+    "name": "踏雪无痕",
+    "grade": "S",
+    "tags": [
+      "stealth"
+    ]
+  },
+  {
+    "id": "ts-26",
+    "name": "铁血意志",
+    "grade": "S",
+    "tags": [
+      "stubborn",
+      "endurance"
+    ]
+  },
+  {
+    "id": "ts-27",
+    "name": "食神附体",
+    "grade": "S",
+    "tags": [
+      "foodie",
+      "luck"
+    ]
+  },
+  {
+    "id": "ts-28",
+    "name": "万众瞩目",
+    "grade": "S",
+    "tags": [
+      "fame",
+      "charm"
+    ]
+  },
+  {
+    "id": "ts-29",
+    "name": "零维跃迁",
+    "grade": "S",
+    "tags": [
+      "tech",
+      "insight"
+    ]
+  },
+  {
+    "id": "ts-30",
+    "name": "心静如渊",
+    "grade": "S",
+    "tags": [
+      "calm"
+    ]
+  },
+  {
+    "id": "ts-31",
+    "name": "言辞如剑",
+    "grade": "S",
+    "tags": [
+      "wit",
+      "leader"
+    ]
+  },
+  {
+    "id": "ts-32",
+    "name": "天地同寿",
+    "grade": "S",
+    "tags": [
+      "endurance",
+      "survival"
+    ]
+  },
+  {
+    "id": "ts-33",
+    "name": "千面化形",
+    "grade": "S",
+    "tags": [
+      "adapt",
+      "stealth"
+    ]
+  },
+  {
+    "id": "ts-34",
+    "name": "富可敌国",
+    "grade": "S",
+    "tags": [
+      "trade",
+      "fame"
+    ]
+  },
+  {
+    "id": "ts-35",
+    "name": "绝世匠魂",
+    "grade": "S",
+    "tags": [
+      "craft",
+      "focus"
+    ]
+  },
+  {
+    "id": "ts-36",
+    "name": "太初灵光",
+    "grade": "S",
+    "tags": [
+      "weird",
+      "luck"
+    ]
+  }
+]

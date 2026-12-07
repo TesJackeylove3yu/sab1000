@@ -202,7 +202,7 @@ export function CardSelectCheckbox({
       data-testid={`selection-checkbox-${uid}`}
       aria-label={selected ? `取消选择 ${cardName}` : `选择 ${cardName}`}
       aria-pressed={selected}
-      className={`absolute top-2 left-2 z-30 flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] border transition ${
+      className={`absolute top-2 left-2 z-30 flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] border ${
         selected
           ? 'border-white bg-white text-[#1a1a1a] shadow-md'
           : 'border-white/75 bg-black/60 text-transparent hover:border-white'
@@ -241,7 +241,7 @@ export function SelectionActionBar({
   return portalToBody(
     <div
       data-testid="selection-action-bar"
-      className="font-sans-ui fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-[#1a1a1a]/96 px-3 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md sm:px-6"
+      className="font-sans-ui fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-[#1a1a1a]/96 px-3 pt-2.5 pb-[max(12px,env(safe-area-inset-bottom))] sm:px-6"
     >
       <div className="mx-auto flex max-w-3xl flex-col gap-[10px] sm:flex-row sm:items-center sm:justify-center sm:gap-3">
         {/* 第 1 行（移动端 42% / 58%）：全选 + 出售(XXG) */}
@@ -252,7 +252,7 @@ export function SelectionActionBar({
             onClick={onToggleSelectAll}
             data-testid="selection-select-all-btn"
             aria-pressed={allSelected}
-            className={`flex h-[54px] basis-[42%] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border px-3 text-[15px] font-semibold leading-none transition disabled:cursor-not-allowed disabled:opacity-45 sm:w-[136px] sm:basis-auto sm:text-base ${
+            className={`flex h-[54px] basis-[42%] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border px-3 text-[15px] font-semibold leading-none disabled:cursor-not-allowed disabled:opacity-45 sm:w-[136px] sm:basis-auto sm:text-base ${
               allSelected
                 ? 'border-white bg-white text-[#1a1a1a]'
                 : 'border-white/25 bg-white/10 text-white hover:bg-white/18'
@@ -266,7 +266,7 @@ export function SelectionActionBar({
             disabled={selectedCount === 0}
             onClick={onSell}
             data-testid="selection-sell-btn"
-            className="flex h-[54px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-amber-300/70 bg-amber-400 px-3 text-[15px] font-semibold leading-none text-[#1a1a1a] shadow-lg transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-45 sm:w-[160px] sm:flex-none sm:text-base"
+            className="flex h-[54px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-amber-300/70 bg-amber-400 px-3 text-[15px] font-semibold leading-none text-[#1a1a1a] shadow-lg hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-45 sm:w-[160px] sm:flex-none sm:text-base"
           >
             {`出售(${selectedGoldTotal}G)`}
           </button>
@@ -279,7 +279,7 @@ export function SelectionActionBar({
             disabled={selectedCount === 0}
             onClick={onLock}
             data-testid="selection-lock-btn"
-            className="flex h-[54px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-white/25 bg-white/12 px-3 text-[15px] font-semibold leading-none text-white transition hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-45 sm:w-[136px] sm:flex-none sm:text-base"
+            className="flex h-[54px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-white/25 bg-white/12 px-3 text-[15px] font-semibold leading-none text-white hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-45 sm:w-[136px] sm:flex-none sm:text-base"
           >
             锁定
           </button>
@@ -288,7 +288,7 @@ export function SelectionActionBar({
             type="button"
             onClick={onCancel}
             data-testid="selection-cancel-btn"
-            className="flex h-[54px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-white/25 bg-white/8 px-3 text-[15px] font-medium leading-none text-white transition hover:bg-white/16 sm:w-[136px] sm:flex-none sm:text-base"
+            className="flex h-[54px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-white/25 bg-white/8 px-3 text-[15px] font-medium leading-none text-white hover:bg-white/16 sm:w-[136px] sm:flex-none sm:text-base"
           >
             取消
           </button>

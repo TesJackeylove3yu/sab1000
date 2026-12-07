@@ -1,0 +1,56 @@
+[
+  {
+    "era": "上古",
+    "layer": "ancient",
+    "minBirthYear": -2200,
+    "maxBirthYear": -501,
+    "minLifespan": 28,
+    "maxLifespan": 66,
+    "livingChance": 0
+  },
+  {
+    "era": "古典",
+    "layer": "ancient",
+    "minBirthYear": -500,
+    "maxBirthYear": 499,
+    "minLifespan": 32,
+    "maxLifespan": 72,
+    "livingChance": 0
+  },
+  {
+    "era": "古代",
+    "layer": "ancient",
+    "minBirthYear": 500,
+    "maxBirthYear": 1699,
+    "minLifespan": 34,
+    "maxLifespan": 76,
+    "livingChance": 0
+  },
+  {
+    "era": "近代",
+    "layer": "modern",
+    "minBirthYear": 1700,
+    "maxBirthYear": 1910,
+    "minLifespan": 42,
+    "maxLifespan": 84,
+    "livingChance": 0
+  },
+  {
+    "era": "现代",
+    "layer": "modern",
+    "minBirthYear": 1911,
+    "maxBirthYear": 1969,
+    "minLifespan": 58,
+    "maxLifespan": 91,
+    "livingChance": 0.35
+  },
+  {
+    "era": "当代",
+    "layer": "modern",
+    "minBirthYear": 1970,
+    "maxBirthYear": 2006,
+    "minLifespan": 68,
+    "maxLifespan": 94,
+    "livingChance": 0.88
+  }
+]

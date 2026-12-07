@@ -143,7 +143,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           role="dialog"
           aria-modal="true"
           aria-label={authSession.mode === 'user' ? '个人信息' : '账号登录与注册'}
-          className="font-sans-ui fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 text-white backdrop-blur-xs"
+          className="font-sans-ui fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 text-white"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.95, y: 8 }}
@@ -163,7 +163,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 onClick={onClose}
                 aria-label="关闭弹窗"
                 data-testid="auth-close-btn"
-                className="cursor-pointer rounded-[7px] border border-white/15 bg-white/8 p-1.5 text-white transition hover:bg-white/15"
+                className="cursor-pointer rounded-[7px] border border-white/15 bg-white/8 p-1.5 text-white hover:bg-white/15"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -241,7 +241,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                         type="submit"
                         disabled={busy}
                         data-testid="change-pwd-submit-btn"
-                        className="flex-1 cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-white/90 disabled:opacity-50"
+                        className="flex-1 cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-white/90 disabled:opacity-50"
                       >
                         确认修改
                       </button>
@@ -251,7 +251,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                           setShowChangePwd(false);
                           setErrorMsg(null);
                         }}
-                        className="cursor-pointer rounded-[7px] border border-white/18 bg-white/8 px-4 py-2 text-sm text-white transition hover:bg-white/15"
+                        className="cursor-pointer rounded-[7px] border border-white/18 bg-white/8 px-4 py-2 text-sm text-white hover:bg-white/15"
                       >
                         取消
                       </button>
@@ -266,7 +266,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                       setStatusMsg(null);
                     }}
                     data-testid="open-change-pwd-btn"
-                    className="w-full cursor-pointer rounded-[7px] border border-white/18 bg-white/8 py-2.5 text-sm font-medium text-white transition hover:bg-white/15"
+                    className="w-full cursor-pointer rounded-[7px] border border-white/18 bg-white/8 py-2.5 text-sm font-medium text-white hover:bg-white/15"
                   >
                     修改密码
                   </button>
@@ -277,7 +277,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                   disabled={busy}
                   onClick={handleLogout}
                   data-testid="logout-btn"
-                  className="w-full cursor-pointer rounded-[7px] border border-rose-400/40 bg-rose-500/15 py-2.5 text-sm font-medium text-rose-100 transition hover:bg-rose-500/28 disabled:opacity-50"
+                  className="w-full cursor-pointer rounded-[7px] border border-rose-400/40 bg-rose-500/15 py-2.5 text-sm font-medium text-rose-100 hover:bg-rose-500/28 disabled:opacity-50"
                 >
                   退出登录
                 </button>
@@ -292,7 +292,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                       setErrorMsg(null);
                     }}
                     data-testid="auth-tab-login"
-                    className={`cursor-pointer rounded-[7px] border py-2 text-sm font-medium transition ${
+                    className={`cursor-pointer rounded-[7px] border py-2 text-sm font-medium ${
                       guestTab === 'login'
                         ? 'border-white bg-white text-[#1a1a1a]'
                         : 'border-white/15 bg-white/5 text-white/70 hover:text-white'
@@ -307,7 +307,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                       setErrorMsg(null);
                     }}
                     data-testid="auth-tab-register"
-                    className={`cursor-pointer rounded-[7px] border py-2 text-sm font-medium transition ${
+                    className={`cursor-pointer rounded-[7px] border py-2 text-sm font-medium ${
                       guestTab === 'register'
                         ? 'border-white bg-white text-[#1a1a1a]'
                         : 'border-white/15 bg-white/5 text-white/70 hover:text-white'
@@ -332,7 +332,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                           key={accName}
                           type="button"
                           onClick={() => setUsername(accName)}
-                          className="cursor-pointer rounded-[7px] border border-white/18 bg-white/8 px-2.5 py-1 text-xs text-white transition hover:bg-white/16"
+                          className="cursor-pointer rounded-[7px] border border-white/18 bg-white/8 px-2.5 py-1 text-xs text-white hover:bg-white/16"
                         >
                           {accName}
                         </button>
@@ -396,7 +396,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                     type="submit"
                     disabled={busy}
                     data-testid="auth-submit-btn"
-                    className="w-full cursor-pointer rounded-[7px] bg-white py-2.5 text-sm font-semibold text-[#1a1a1a] transition hover:bg-white/90 disabled:opacity-50"
+                    className="w-full cursor-pointer rounded-[7px] bg-white py-2.5 text-sm font-semibold text-[#1a1a1a] hover:bg-white/90 disabled:opacity-50"
                   >
                     {busy ? '处理中...' : guestTab === 'login' ? '登录' : '注册并继承进度'}
                   </button>

@@ -9,14 +9,13 @@ import {
   templateToHumanCard,
 } from '../services/celebrityLoader';
 import {
-  createEmptyCelebrityTemplate,
-  normalizeCelebrityTemplate,
-  slugifyCelebrityId,
-  validateCelebrityLibrary,
-  validateCelebrityTemplateStrict,
-} from '../services/celebritySchema';
+  normalizeSpecialCard,
+  validateSpecialCardLibrary,
+  validateSpecialCardStrict,
+} from '../services/specialCardSchema';
 import { useGameStore } from '../store/useGameStore';
 import { CelebrityTemplate } from '../types/card';
+import { SpecialCardSource } from '../types/specialCard';
 
 function createSampleLibrary(): CelebrityTemplate[] {
   return [
@@ -69,57 +68,103 @@ afterEach(() => {
   cleanup();
 });
 
-describe('celebritySchema strict JSON Schema validation', () => {
-  it('validates valid templates including deceased entries with optional remainingLifespan omitted', () => {
-    const library = createSampleLibrary();
-    const res = validateCelebrityLibrary(library);
+function createSpecialSourceSample(): SpecialCardSource[] {
+  return [
+    {
+      id: 'isaac-newton',
+      rarity: 'S',
+      name: '艾萨克·牛顿',
+      originalName: 'Isaac Newton',
+      gender: '男',
+      era: '近代',
+      civilization: '英国',
+      occupation: '物理学家',
+      shortBio: '用微积分与万有引力重写宇宙法则的人',
+      domainName: '物理学',
+      domainRank: 1,
+      birthYear: 1643,
+      deathYear: 1727,
+      stats: { physique: 68, intellect: 100, appearance: 64, wealth: 78, fame: 100, luck: 74 },
+      talents: [
+        { name: '万有引力', grade: 'S' },
+        { name: '微积分奠基', grade: 'S' },
+      ],
+      totalScore: 99,
+      customXp: 600,
+      drawable: true,
+      addedVersion: '1.4.0',
+      editorTags: ['科学家'],
+    },
+    {
+      id: 'ea-nasir',
+      rarity: 'F',
+      name: '埃阿·纳西尔',
+      originalName: 'Ea-nasir',
+      gender: '男',
+      era: '上古',
+      civilization: '乌尔城邦',
+      occupation: '铜锭商人',
+      shortBio: '人类史上首位被泥板差评千年的奸商',
+      birthYear: -1780,
+      deathYear: -1725,
+      stats: { physique: 46, intellect: 54, appearance: 38, wealth: 62, fame: 82, luck: 41 },
+      talents: [{ name: '以次充好', grade: 'F' }],
+      totalScore: 14,
+      customGold: 0,
+      drawable: true,
+      addedVersion: '1.4.0',
+      editorTags: ['抽象'],
+    },
+  ];
+}
+
+describe('specialCardSchema strict validation & normalization', () => {
+  it('validates valid special card sources and rejects duplicate ids, over-long shortBio, out-of-range stats, and extra keys', () => {
+    const library = createSpecialSourceSample();
+    const res = validateSpecialCardLibrary(library, true);
     expect(res.valid).toBe(true);
     expect(res.issues).toEqual([]);
-  });
 
-  it('rejects duplicate ids, invalid id patterns, over-long shortBio, out-of-range stats, and extra keys', () => {
-    const base = createSampleLibrary();
     const invalidSecond: Record<string, unknown> = {
-      ...base[1]!,
+      ...library[1]!,
       id: 'isaac-newton',
       shortBio: 'x'.repeat(49),
-      stats: { ...base[1]!.stats, luck: 151 },
+      stats: { ...library[1]!.stats, luck: 151 },
       extraUnknownProp: true,
     };
 
-    const res = validateCelebrityLibrary([base[0], invalidSecond]);
-    expect(res.valid).toBe(false);
-    const fields = new Set(res.issues.map((i) => i.field));
+    const errRes = validateSpecialCardLibrary([library[0], invalidSecond], true);
+    expect(errRes.valid).toBe(false);
+    const fields = new Set(errRes.issues.map((i) => i.field));
     expect(fields.has('id')).toBe(true);
     expect(fields.has('shortBio')).toBe(true);
     expect(fields.has('stats.luck')).toBe(true);
     expect(fields.has('extraUnknownProp')).toBe(true);
 
-    const badPattern = validateCelebrityLibrary([{ ...base[0]!, id: 'Bad_ID!' }]);
+    const badPattern = validateSpecialCardLibrary([{ ...library[0]!, id: 'Bad_ID!' }], true);
     expect(badPattern.valid).toBe(false);
     expect(badPattern.issues.some((i) => i.field === 'id')).toBe(true);
   });
 
-  it('normalizes living/deceased lifespan fields cleanly and slugifies ids', () => {
-    expect(slugifyCelebrityId('Marie Skłodowska-Curie')).toBe('marie-sklodowska-curie');
-    const draft = createEmptyCelebrityTemplate('F', new Set(['new-fool-1']));
-    expect(draft.id).toBe('new-fool-2');
-
-    const livingNormalized = normalizeCelebrityTemplate({
-      ...draft,
-      deathDate: null,
-      remainingLifespan: '剩余10年',
+  it('normalizes year 0 transitions, strips non-S domain fields, and cleans duplicate legacyIds', () => {
+    const base = createSpecialSourceSample()[1]!;
+    const normalized = normalizeSpecialCard({
+      ...base,
+      id: ' test-card-1 ',
+      birthYear: 0,
+      deathYear: 0,
+      domainName: '不该留下的领域',
+      domainRank: 3,
+      legacyIds: [' test-card-1 ', 'old-alias', 'old-alias'],
+      editorTags: [' 标签A ', '标签A'],
     });
-    expect(livingNormalized.deathDate).toBeNull();
-    expect('remainingLifespan' in livingNormalized).toBe(false);
-
-    const deceasedNoRemaining = normalizeCelebrityTemplate({
-      ...draft,
-      deathDate: '1940年1月',
-      remainingLifespan: '   ',
-    });
-    expect(deceasedNoRemaining.deathDate).toBe('1940年1月');
-    expect('remainingLifespan' in deceasedNoRemaining).toBe(false);
+    expect(normalized.id).toBe('test-card-1');
+    expect(normalized.birthYear).toBe(1);
+    expect(normalized.deathYear).toBe(1);
+    expect('domainName' in normalized).toBe(false);
+    expect('domainRank' in normalized).toBe(false);
+    expect(normalized.legacyIds).toEqual(['old-alias']);
+    expect(normalized.editorTags).toEqual(['标签A']);
   });
 });
 
@@ -171,13 +216,13 @@ describe('inventory card sync & portrait cache-busting', () => {
     expect(afterSync.find((c) => c.uid === 'owned-legacy-uid')?.name).toBe('已退场传奇');
 
     const portraitUrl = resolveCardPortraitUrl(syncedNewton);
-    expect(portraitUrl).toContain('assets/celebrities/isaac-newton.webp?v=deadbeef');
+    expect(portraitUrl).toContain('assets/special/full/S/isaac-newton.webp?v=deadbeef');
 
     const { container } = render(<HumanCardView card={syncedNewton} enableTilt={false} />);
     const imgEl = container.querySelector('img');
     expect(imgEl).toBeInTheDocument();
     expect(imgEl?.getAttribute('src')).toContain('v=deadbeef');
-    expect(imgEl).not.toHaveAttribute('loading', 'lazy');
+    expect(imgEl).toHaveAttribute('loading', 'lazy');
     expect(imgEl?.className).not.toContain('opacity-0');
 
     const noChange = syncCardsWithCelebrityLibrary(afterSync, [updatedNewton, baseLib[1]!]);
@@ -227,11 +272,11 @@ describe('inventory card sync & portrait cache-busting', () => {
     const migrated = syncCardsWithCelebrityLibrary([oldFakerCard, oldCustomCard], [t1FakerTpl, customRenamedTpl]);
     expect(migrated.changed).toBe(true);
     expect(migrated.cards[0]!.templateId).toBe('t1-faker');
-    expect(migrated.cards[0]!.portraitPath).toBe('assets/celebrities/t1-faker.webp');
+    expect(migrated.cards[0]!.portraitPath).toBe('assets/special/full/S/t1-faker.webp');
     expect(migrated.cards[0]!.portraitVersion).toBe('17f2da3e');
     expect(migrated.cards[0]!.serialNumber).toBe('000000000099');
     expect(migrated.cards[1]!.templateId).toBe('new-custom-id');
-    expect(migrated.cards[1]!.portraitPath).toBe('assets/celebrities/new-custom-id.webp');
+    expect(migrated.cards[1]!.portraitPath).toBe('assets/special/full/F/new-custom-id.webp');
     expect(migrated.cards[1]!.portraitVersion).toBe('cafe1234');
 
     const origUrl = window.location.href;
@@ -244,16 +289,10 @@ describe('inventory card sync & portrait cache-busting', () => {
       window.history.replaceState({}, '', origUrl);
     }
 
-    const badExternal = validateCelebrityTemplateStrict({
-      ...baseLib[0]!,
-      portraitPath: 'https://example.com/a.webp',
+    const badIssues = validateSpecialCardStrict({
+      ...createSpecialSourceSample()[0]!,
+      totalScore: -5,
     });
-    expect(badExternal.some((i) => i.field === 'portraitPath')).toBe(true);
-
-    const badRootSlash = validateCelebrityTemplateStrict({
-      ...baseLib[0]!,
-      portraitPath: '/assets/celebrities/isaac-newton.webp',
-    });
-    expect(badRootSlash.some((i) => i.field === 'portraitPath')).toBe(true);
+    expect(badIssues.some((i) => i.field === 'totalScore')).toBe(true);
   });
 });

@@ -20,10 +20,41 @@ import {
 } from '../services/sfx';
 import { useGameStore } from '../store/useGameStore';
 import { CelebrityTemplate } from '../types/card';
+import { SpecialCardRuntime } from '../types/specialCard';
+import { rollRandomSpecialAge } from '../services/specialAge';
 
 function loadCelebritiesFromDisk(): CelebrityTemplate[] {
-  const filePath = resolve(process.cwd(), 'public/data/celebrities.json');
-  return JSON.parse(readFileSync(filePath, 'utf-8')) as CelebrityTemplate[];
+  const sCards = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
+  ) as SpecialCardRuntime[];
+  const fCards = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
+  ) as SpecialCardRuntime[];
+  return [...sCards, ...fCards].map((c) => {
+    const life = rollRandomSpecialAge(c.birthYear, c.deathYear, { rng: () => 0.5 });
+    return {
+      id: c.id,
+      rarity: c.rarity === 'F' ? 'F' : 'S',
+      name: c.name,
+      originalName: c.originalName,
+      gender: c.gender,
+      era: c.era,
+      civilization: c.civilization,
+      occupation: c.occupation,
+      shortBio: c.shortBio,
+      domainName: c.domainName,
+      domainRank: c.domainRank,
+      birthDate: life.birthDate,
+      deathDate: life.deathDate,
+      ageDisplay: life.ageDisplay,
+      remainingLifespan: life.remainingLifespan,
+      stats: c.stats,
+      talents: c.talents,
+      totalScore: c.totalScore,
+      customXp: c.customXp,
+      customGold: c.customGold,
+    };
+  });
 }
 
 beforeEach(() => {
@@ -177,7 +208,7 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     expect(useGameStore.getState().gold).toBeGreaterThanOrEqual(goldBeforeSellAll);
   });
 
-  it('blocks selling an S-rank card during draw and shows reminder dialog without advancing', () => {
+  it('allows quick-selling an S-rank card during sequential draw and sells F-rank card cleanly', () => {
     render(<App />);
 
     // Inject deterministic session starting with an S card and an F card
@@ -213,7 +244,7 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
               stats: sTemplate.stats,
               talents: sTemplate.talents,
               xpValue: 500,
-              goldValue: 0,
+              goldValue: 88,
               obtainedAt: 1764790000000,
             },
             {
@@ -255,19 +286,12 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     });
 
     const goldBefore = useGameStore.getState().gold;
+    expect(screen.getByTestId('quick-sell-btn')).toHaveTextContent('直接售出 88G');
     fireEvent.click(screen.getByTestId('quick-sell-btn'));
 
-    // S card sell is blocked and shows reminder modal, keeping activeIndex = 0
-    expect(screen.getByTestId('s-unsellable-alert')).toBeInTheDocument();
-    expect(useGameStore.getState().activePull?.activeIndex).toBe(0);
-    expect(useGameStore.getState().gold).toBe(goldBefore);
-
-    // Dismissing alert does not advance card; clicking stage advances to F card (0G)
-    fireEvent.click(screen.getByTestId('s-unsellable-close-btn'));
-    expect(screen.queryByTestId('s-unsellable-alert')).not.toBeInTheDocument();
-    expect(useGameStore.getState().activePull?.activeIndex).toBe(0);
-
-    fireEvent.click(screen.getByTestId('tenpull-sequential-stage'));
+    // V1.4: S card quick-sell awards gold and advances to F card (0G)
+    expect(useGameStore.getState().gold).toBe(goldBefore + 88);
+    expect(useGameStore.getState().activePull?.soldUids).toContain('test-s-card');
     expect(useGameStore.getState().activePull?.activeIndex).toBe(1);
     expect(screen.getByTestId('quick-sell-btn')).toHaveTextContent('直接售出 0G');
   });
@@ -284,7 +308,9 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     const overlay = screen.getByTestId('legendary-reveal-overlay');
     expect(overlay).toHaveAttribute('data-rarity', 'S');
     const firstSpotlight = screen.getByTestId('legendary-center-spotlight');
-    expect(firstSpotlight).toHaveTextContent('男');
+    const firstGender = useGameStore.getState().legendaryQueue[0]!.card.gender;
+    expect(['男', '女']).toContain(firstGender);
+    expect(firstSpotlight).toHaveTextContent(firstGender);
     expect(firstSpotlight.textContent).not.toContain('性别');
     expect(overlay.querySelector('.font-songti-name')).not.toBeInTheDocument();
 

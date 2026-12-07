@@ -7,8 +7,7 @@ import { HumanCardView } from '../components/card/HumanCardView';
 import { RadarZoomModal } from '../components/card/RadarZoomModal';
 import { WoodcutPortrait } from '../components/card/WoodcutPortrait';
 import { buildPhase0PreviewCards } from '../data/previewCards';
-import { isCelebrityTemplate } from '../services/celebrityLoader';
-import { validateCelebrityLibrary } from '../services/celebritySchema';
+import { isSpecialCardRuntime, validateSpecialCardLibrary } from '../services/specialCardSchema';
 import { CORE_STAT_AXES, HumanCard } from '../types/card';
 
 afterEach(() => {
@@ -29,25 +28,30 @@ function Phase0CardGridHarness({ cards }: { cards: HumanCard[] }) {
   );
 }
 
-describe('celebrities.json library validation', () => {
-  it('contains at least 1 S-tier and 1 F-tier valid celebrity templates matching strict schema', () => {
-    const filePath = resolve(process.cwd(), 'public/data/celebrities.json');
-    const raw: unknown = JSON.parse(readFileSync(filePath, 'utf-8'));
-    expect(Array.isArray(raw)).toBe(true);
-    const items = raw as unknown[];
+describe('special card shard library validation', () => {
+  it('contains valid S-tier and F-tier shard entries matching strict V1.4 schema', () => {
+    const sRaw: unknown = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
+    );
+    const fRaw: unknown = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
+    );
+    expect(Array.isArray(sRaw)).toBe(true);
+    expect(Array.isArray(fRaw)).toBe(true);
+    const items = [...(sRaw as unknown[]), ...(fRaw as unknown[])];
     expect(items.length).toBeGreaterThanOrEqual(2);
 
-    const validation = validateCelebrityLibrary(raw);
+    const validation = validateSpecialCardLibrary(items, false);
     expect(validation.issues).toEqual([]);
     expect(validation.valid).toBe(true);
 
-    const sCount = items.filter((item) => isCelebrityTemplate(item) && item.rarity === 'S').length;
-    const fCount = items.filter((item) => isCelebrityTemplate(item) && item.rarity === 'F').length;
+    const sCount = items.filter((item) => isSpecialCardRuntime(item) && item.rarity === 'S').length;
+    const fCount = items.filter((item) => isSpecialCardRuntime(item) && item.rarity === 'F').length;
     expect(sCount).toBeGreaterThanOrEqual(1);
     expect(fCount).toBeGreaterThanOrEqual(1);
 
     for (const item of items) {
-      expect(isCelebrityTemplate(item)).toBe(true);
+      expect(isSpecialCardRuntime(item)).toBe(true);
     }
   });
 });

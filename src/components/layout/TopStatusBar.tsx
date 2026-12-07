@@ -30,7 +30,7 @@ export function TopStatusBar({ onOpenAccount }: TopStatusBarProps) {
           type="button"
           onClick={onOpenAccount}
           data-testid="status-account-btn"
-          className="-ml-[2px] cursor-pointer truncate rounded-[7px] text-left transition hover:opacity-80"
+          className="-ml-[2px] cursor-pointer truncate rounded-[7px] text-left hover:opacity-80"
           title={authSession.mode === 'user' ? '点击查看个人信息' : '点击登录或注册账号'}
         >
           <span className="font-songti-name block max-w-[46vw] truncate text-[25px] font-bold leading-tight text-white sm:text-[26px]">
@@ -48,7 +48,7 @@ export function TopStatusBar({ onOpenAccount }: TopStatusBarProps) {
           </span>
           <div className="h-[3px] w-[10vw] min-w-[38px] overflow-hidden rounded-[7px] bg-white/15">
             <div
-              className="h-full bg-white transition-all duration-300"
+              className="h-full bg-white transition-[width] duration-300"
               style={{ width: `${xpRatio}%` }}
             />
           </div>
@@ -61,7 +61,7 @@ export function TopStatusBar({ onOpenAccount }: TopStatusBarProps) {
           type="button"
           onClick={() => setActiveTab('pack')}
           data-testid="status-packs-btn"
-          className="cursor-pointer rounded-[7px] py-1 text-sm font-medium text-white transition hover:opacity-80"
+          className="cursor-pointer rounded-[7px] py-1 text-sm font-medium text-white hover:opacity-80"
         >
           剩余卡包 {totalPacks}
         </button>

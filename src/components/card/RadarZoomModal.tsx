@@ -58,7 +58,7 @@ export function RadarZoomModal({ card, onClose }: RadarZoomModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
           data-testid="radar-zoom-backdrop"
           role="dialog"
           aria-modal="true"

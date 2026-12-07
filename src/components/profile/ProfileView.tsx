@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, ArrowDownUp } from 'lucide-react';
 import { computeSpecialCollectionProgress } from '../../engine/collectionStats';
@@ -12,6 +12,82 @@ import {
   SelectionActionBar,
   useCardSelection,
 } from '../card/SelectionControls';
+
+const INITIAL_VISIBLE_COUNT = 24;
+const LOAD_MORE_BATCH_SIZE = 24;
+
+type PressHandlerFactory = ReturnType<typeof useCardSelection>['getPressHandlers'];
+
+interface InventoryCardItemProps {
+  card: HumanCard;
+  selectionMode: boolean;
+  isSelected: boolean;
+  onToggleSelect: (uid: string) => void;
+  onInspectCard: (card: HumanCard) => void;
+  getPressHandlers: PressHandlerFactory;
+  consumeSuppressedClick: (uid: string) => boolean;
+}
+
+const InventoryCardItem = memo(function InventoryCardItem({
+  card,
+  selectionMode,
+  isSelected,
+  onToggleSelect,
+  onInspectCard,
+  getPressHandlers,
+  consumeSuppressedClick,
+}: InventoryCardItemProps) {
+  const isLocked = Boolean(card.isLocked);
+  const canSelectItem = !isLocked;
+
+  const pressHandlers = useMemo(
+    () => getPressHandlers(card.uid, true, canSelectItem),
+    [getPressHandlers, card.uid, canSelectItem],
+  );
+
+  const handleClick = useCallback(
+    (clickedCard: HumanCard) => {
+      if (consumeSuppressedClick(clickedCard.uid)) return;
+      if (selectionMode) {
+        if (!isLocked) {
+          onToggleSelect(clickedCard.uid);
+        }
+        return;
+      }
+      onInspectCard(clickedCard);
+    },
+    [consumeSuppressedClick, selectionMode, isLocked, onToggleSelect, onInspectCard],
+  );
+
+  return (
+    <div
+      className="profile-card-item relative w-full select-none"
+      data-testid={`collection-card-${card.uid}`}
+      data-locked={isLocked ? 'true' : 'false'}
+      {...pressHandlers}
+    >
+      {selectionMode && canSelectItem && (
+        <CardSelectCheckbox
+          uid={card.uid}
+          cardName={card.name}
+          selected={isSelected}
+          onToggle={onToggleSelect}
+        />
+      )}
+
+      {selectionMode && isLocked && <CardLockedOverlay />}
+
+      <HumanCardView
+        card={card}
+        variant="grid"
+        showLockedBadge={true}
+        onZoomRadar={undefined}
+        onClick={handleClick}
+        enableTilt={false}
+      />
+    </div>
+  );
+});
 
 interface ProfileViewProps {
   onZoomRadar: (card: HumanCard) => void;
@@ -38,6 +114,8 @@ export function ProfileView({
   const activeTab = useGameStore((s) => s.activeTab);
   const collection = useGameStore((s) => s.collection);
   const celebrities = useGameStore((s) => s.celebrities);
+  const specialCards = useGameStore((s) => s.specialCards);
+  const specialManifest = useGameStore((s) => s.specialManifest);
   const discoveredSpecialIds = useGameStore((s) => s.discoveredSpecialIds);
   const sellCollectionCards = useGameStore((s) => s.sellCollectionCards);
   const lockCards = useGameStore((s) => s.lockCards);
@@ -53,6 +131,8 @@ export function ProfileView({
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [sAlertOpen, setSAlertOpen] = useState(false);
   const [batchConfirmOpen, setBatchConfirmOpen] = useState(false);
+  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE_COUNT);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const {
     selectionMode,
@@ -89,13 +169,18 @@ export function ProfileView({
   }, [collection]);
 
   const specialProgress = useMemo(
-    () => computeSpecialCollectionProgress(celebrities, discoveredSpecialIds),
-    [celebrities, discoveredSpecialIds],
+    () =>
+      computeSpecialCollectionProgress(
+        specialCards.length > 0 ? specialCards : celebrities,
+        discoveredSpecialIds,
+        specialManifest,
+      ),
+    [specialCards, celebrities, discoveredSpecialIds, specialManifest],
   );
 
   const filteredAndSorted = useMemo(() => {
     const filtered = collection.filter((card) => {
-      if (specialOnly && !(card.isCelebrity && (card.rarity === 'S' || card.rarity === 'F'))) {
+      if (specialOnly && !card.isCelebrity) {
         return false;
       }
       if (lockedOnly && !card.isLocked) {
@@ -152,6 +237,42 @@ export function ProfileView({
     });
   }, [collection, specialOnly, lockedOnly, subFilter, sortKey, sortAsc]);
 
+  const visibleCards = useMemo(
+    () => filteredAndSorted.slice(0, visibleCount),
+    [filteredAndSorted, visibleCount],
+  );
+  const hasMoreCards = visibleCount < filteredAndSorted.length;
+
+  useEffect(() => {
+    setVisibleCount(INITIAL_VISIBLE_COUNT);
+  }, [specialOnly, lockedOnly, subFilter, sortKey, sortAsc]);
+
+  useEffect(() => {
+    if (!hasMoreCards || activeTab !== 'profile') {
+      return;
+    }
+    const sentinel = sentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    const scrollRoot = sentinel.closest('[data-testid="page-profile"]');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisibleCount((prev) =>
+            Math.min(filteredAndSorted.length, prev + LOAD_MORE_BATCH_SIZE),
+          );
+        }
+      },
+      {
+        root: scrollRoot,
+        rootMargin: '300px 0px',
+      },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMoreCards, activeTab, filteredAndSorted.length]);
+
   const selectableFilteredUids = useMemo(
     () => filteredAndSorted.filter((c) => !c.isLocked).map((c) => c.uid),
     [filteredAndSorted],
@@ -162,8 +283,12 @@ export function ProfileView({
 
   const selectedCards = collection.filter((c) => selectedUids.has(c.uid) && !c.isLocked);
   const selectedSellableCards = selectedCards.filter((c) => isCardSellable(c));
-  const selectedHasS = selectedCards.some((c) => !isCardSellable(c));
-  const selectedHasAF = selectedCards.some((c) => c.rarity === 'A' || c.rarity === 'F');
+  const selectedSCount = selectedSellableCards.filter((c) => c.rarity === 'S').length;
+  const selectedFCount = selectedSellableCards.filter((c) => c.rarity === 'F').length;
+  const selectedHasSF = selectedSCount > 0 || selectedFCount > 0;
+  const selectedHasSAF = selectedCards.some(
+    (c) => c.rarity === 'S' || c.rarity === 'A' || c.rarity === 'F',
+  );
   const selectedSellableGold = getSellableCardsTotalGold(selectedSellableCards);
 
   const executeBatchSell = () => {
@@ -184,11 +309,7 @@ export function ProfileView({
 
   const handleBatchSellClick = () => {
     if (selectedCards.length === 0) return;
-    if (selectedSellableCards.length === 0 && selectedHasS) {
-      setSAlertOpen(true);
-      return;
-    }
-    if (selectedHasAF) {
+    if (selectedHasSAF) {
       setBatchConfirmOpen(true);
       return;
     }
@@ -291,7 +412,7 @@ export function ProfileView({
             }}
             data-testid="filter-all"
             aria-pressed={isAllFilterActive}
-            className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
+            className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium ${
               isAllFilterActive
                 ? 'border-white bg-white text-[#1a1a1a]'
                 : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
@@ -305,7 +426,7 @@ export function ProfileView({
             onClick={() => setSpecialOnly((prev) => !prev)}
             data-testid="filter-special"
             aria-pressed={specialOnly}
-            className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
+            className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium ${
               specialOnly
                 ? 'border-white bg-white text-[#1a1a1a]'
                 : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
@@ -319,7 +440,7 @@ export function ProfileView({
             onClick={() => setLockedOnly((prev) => !prev)}
             data-testid="filter-locked"
             aria-pressed={lockedOnly}
-            className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
+            className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium ${
               lockedOnly
                 ? 'border-white bg-white text-[#1a1a1a]'
                 : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
@@ -344,7 +465,7 @@ export function ProfileView({
               onClick={() => toggleSubFilter(key)}
               data-testid={testId}
               aria-pressed={subFilter === key}
-              className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
+              className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium ${
                 subFilter === key
                   ? 'border-white bg-white text-[#1a1a1a]'
                   : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
@@ -364,7 +485,7 @@ export function ProfileView({
               onClick={() => toggleSubFilter(r)}
               data-testid={`filter-rarity-${r}`}
               aria-pressed={subFilter === r}
-              className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium transition ${
+              className={`cursor-pointer rounded-[7px] border px-3 py-1 text-xs font-medium ${
                 subFilter === r
                   ? 'border-white bg-white text-[#1a1a1a]'
                   : 'border-white/15 bg-white/5 text-neutral-300 hover:text-white'
@@ -400,7 +521,7 @@ export function ProfileView({
             type="button"
             onClick={() => setSortAsc((prev) => !prev)}
             data-testid="sort-dir-btn"
-            className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] border border-white/18 bg-white/8 px-2.5 py-1 text-xs text-white transition hover:bg-white/16"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-[7px] border border-white/18 bg-white/8 px-2.5 py-1 text-xs text-white hover:bg-white/16"
           >
             <ArrowDownUp className="h-3.5 w-3.5" />
             <span>{sortAsc ? '升序' : '降序'}</span>
@@ -415,7 +536,7 @@ export function ProfileView({
             disabled={selectableFilteredUids.length === 0 && !selectionMode}
             data-testid="profile-select-all-btn"
             aria-pressed={selectionMode && allFilteredSelected}
-            className={`cursor-pointer rounded-[7px] border px-3.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`cursor-pointer rounded-[7px] border px-3.5 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-45 ${
               selectionMode && allFilteredSelected
                 ? 'border-white bg-white text-[#1a1a1a]'
                 : 'border-white/20 bg-white/8 text-white hover:bg-white/16'
@@ -439,7 +560,7 @@ export function ProfileView({
           <button
             type="button"
             onClick={() => setActiveTab('pack')}
-            className="mt-4 cursor-pointer rounded-[7px] bg-white px-5 py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-white/90"
+            className="mt-4 cursor-pointer rounded-[7px] bg-white px-5 py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-white/90"
           >
             前往开包
           </button>
@@ -453,50 +574,28 @@ export function ProfileView({
           className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
           data-testid="collection-grid"
         >
-          {filteredAndSorted.map((card) => {
-            const isLocked = Boolean(card.isLocked);
-            const canSelectItem = !isLocked;
-            const pressHandlers = getPressHandlers(card.uid, true, canSelectItem);
-            const isSelected = selectedUids.has(card.uid);
-
-            return (
-              <div
-                key={card.uid}
-                className="relative w-full select-none"
-                data-testid={`collection-card-${card.uid}`}
-                data-locked={isLocked ? 'true' : 'false'}
-                {...pressHandlers}
-              >
-                {selectionMode && canSelectItem && (
-                  <CardSelectCheckbox
-                    uid={card.uid}
-                    cardName={card.name}
-                    selected={isSelected}
-                    onToggle={toggleSelect}
-                  />
-                )}
-
-                {selectionMode && isLocked && <CardLockedOverlay />}
-
-                <HumanCardView
-                  card={card}
-                  onZoomRadar={undefined}
-                  onClick={(clickedCard) => {
-                    if (consumeSuppressedClick(clickedCard.uid)) return;
-                    if (selectionMode) {
-                      if (!isLocked) {
-                        toggleSelect(clickedCard.uid);
-                      }
-                      return;
-                    }
-                    onInspectCard(clickedCard);
-                  }}
-                  enableTilt={!selectionMode}
-                />
-              </div>
-            );
-          })}
+          {visibleCards.map((card) => (
+            <InventoryCardItem
+              key={card.uid}
+              card={card}
+              selectionMode={selectionMode}
+              isSelected={selectedUids.has(card.uid)}
+              onToggleSelect={toggleSelect}
+              onInspectCard={onInspectCard}
+              getPressHandlers={getPressHandlers}
+              consumeSuppressedClick={consumeSuppressedClick}
+            />
+          ))}
         </div>
+      )}
+
+      {hasMoreCards && (
+        <div
+          ref={sentinelRef}
+          data-testid="collection-load-more-sentinel"
+          aria-hidden="true"
+          className="h-4 w-full"
+        />
       )}
 
       <SelectionActionBar
@@ -535,7 +634,7 @@ export function ProfileView({
                 type="button"
                 onClick={() => setSAlertOpen(false)}
                 data-testid="s-unsellable-close-btn"
-                className="mt-4 w-full cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-white/90"
+                className="mt-4 w-full cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-white/90"
               >
                 知道了
               </button>
@@ -558,15 +657,21 @@ export function ProfileView({
             >
               <h4 className="text-sm font-bold text-white">确认批量售出所选人物卡？</h4>
               <p className="mt-2 text-xs leading-relaxed text-neutral-300">
-                将销毁 {selectedSellableCards.length} 张可售人物卡并获得 {selectedSellableGold}G
-                {selectedHasS ? '（「神」级卡将自动保留）' : ''}，操作不可撤销。
+                {selectedHasSF
+                  ? `本次出售包含 ${[
+                      selectedSCount > 0 ? `${selectedSCount} 张神卡` : null,
+                      selectedFCount > 0 ? `${selectedFCount} 张区卡` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' / ')}，共可获得 ${selectedSellableGold}G，确认出售吗？`
+                  : `将销毁 ${selectedSellableCards.length} 张可售人物卡并获得 ${selectedSellableGold}G，操作不可撤销。`}
               </p>
               <div className="mt-4 flex gap-2">
                 <button
                   type="button"
                   onClick={executeBatchSell}
                   data-testid="confirm-sell-btn"
-                  className="flex-1 cursor-pointer rounded-[7px] bg-amber-400 py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-amber-300"
+                  className="flex-1 cursor-pointer rounded-[7px] bg-amber-400 py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-amber-300"
                 >
                   确认售出
                 </button>
@@ -574,7 +679,7 @@ export function ProfileView({
                   type="button"
                   onClick={() => setBatchConfirmOpen(false)}
                   data-testid="cancel-sell-btn"
-                  className="flex-1 cursor-pointer rounded-[7px] border border-white/20 bg-white/10 py-2 text-sm text-white transition hover:bg-white/20"
+                  className="flex-1 cursor-pointer rounded-[7px] border border-white/20 bg-white/10 py-2 text-sm text-white hover:bg-white/20"
                 >
                   取消
                 </button>

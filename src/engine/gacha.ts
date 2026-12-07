@@ -1,6 +1,8 @@
 import { PACK_CONFIG_MAP } from '../data/packs';
 import { templateToHumanCard } from '../services/celebrityLoader';
+import { specialCardToHumanCard } from '../services/specialLoader';
 import { CelebrityTemplate, HumanCard, PackTier, Rarity } from '../types/card';
+import { SpecialCardRuntime, SpecialRarity } from '../types/specialCard';
 import { generateOrdinaryCard } from './ordinaryGenerator';
 import { isCardSellable } from './pricing';
 import { createCardUid, generateUniqueSerialNumber, pickRandom } from './randomUtils';
@@ -8,6 +10,9 @@ import { createCardUid, generateUniqueSerialNumber, pickRandom } from './randomU
 export const HARD_PITY_LIMIT = 1000;
 export const SF_PROBABILITY_CAP = 0.01;
 export const TEN_PULL_SIZE = 10;
+export const ANTI_DUP_ATTEMPT_THRESHOLD = 4;
+export const ANTI_DUP_HARD_THRESHOLD = 10;
+export const ANTI_DUP_NEW_RATES = [0.2, 0.32, 0.45, 0.58, 0.72, 0.86] as const;
 
 const FALLBACK_CELEBRITY_S: CelebrityTemplate = {
   id: 'isaac-newton',
@@ -68,7 +73,11 @@ export interface DrawSingleCardInput {
   packTier: PackTier;
   level: number;
   pityCounter: number;
+  pityNewSCounter?: number;
+  specialDupStreak?: number;
+  discoveredSpecialIds?: ReadonlySet<string> | readonly string[];
   celebrities?: readonly CelebrityTemplate[];
+  specialCards?: readonly SpecialCardRuntime[];
   rng?: () => number;
   now?: number;
   usedSerials?: Set<string>;
@@ -77,12 +86,17 @@ export interface DrawSingleCardInput {
 export interface DrawSingleCardResult {
   card: HumanCard;
   nextPityCounter: number;
+  nextPityNewSCounter: number;
+  nextSpecialDupStreak: number;
+  isNewSpecial: boolean;
   triggeredPity: boolean;
 }
 
 export interface TenPullResult {
   cards: HumanCard[];
   nextPityCounter: number;
+  nextPityNewSCounter: number;
+  nextSpecialDupStreak: number;
   totalXp: number;
   totalGold: number;
   pityTriggeredCount: number;
@@ -131,16 +145,171 @@ export function computePullProbabilities(packTier: PackTier, level: number): Rar
   };
 }
 
-function resolveCelebrityTemplate(
-  rarity: 'S' | 'F',
-  celebrities: readonly CelebrityTemplate[],
-  rng: () => number,
-): CelebrityTemplate {
-  const pool = celebrities.filter((item) => item.rarity === rarity);
-  if (pool.length > 0) {
-    return pickRandom(pool, rng);
+const specialDrawablePoolCache = new WeakMap<
+  readonly SpecialCardRuntime[],
+  Map<SpecialRarity, SpecialCardRuntime[]>
+>();
+
+function getDrawableSpecialPool(
+  specialCards: readonly SpecialCardRuntime[] | undefined,
+  rarity: SpecialRarity,
+): SpecialCardRuntime[] {
+  if (!specialCards || specialCards.length === 0) {
+    return [];
   }
-  return rarity === 'S' ? FALLBACK_CELEBRITY_S : FALLBACK_CELEBRITY_F;
+  let byRarity = specialDrawablePoolCache.get(specialCards);
+  if (!byRarity) {
+    byRarity = new Map<SpecialRarity, SpecialCardRuntime[]>();
+    for (const r of ['S', 'A', 'B', 'C', 'D', 'F'] as const) {
+      byRarity.set(r, []);
+    }
+    for (const card of specialCards) {
+      if (card.drawable !== false) {
+        byRarity.get(card.rarity)?.push(card);
+      }
+    }
+    specialDrawablePoolCache.set(specialCards, byRarity);
+  }
+  return byRarity.get(rarity) ?? [];
+}
+
+const legacyCelebrityPoolCache = new WeakMap<
+  readonly CelebrityTemplate[],
+  { S: CelebrityTemplate[]; F: CelebrityTemplate[] }
+>();
+
+function getLegacyCelebrityPool(
+  celebrities: readonly CelebrityTemplate[],
+  rarity: 'S' | 'F',
+): CelebrityTemplate[] {
+  let entry = legacyCelebrityPoolCache.get(celebrities);
+  if (!entry) {
+    entry = { S: [], F: [] };
+    for (const c of celebrities) {
+      if (c.rarity === 'S') entry.S.push(c);
+      else if (c.rarity === 'F') entry.F.push(c);
+    }
+    legacyCelebrityPoolCache.set(celebrities, entry);
+  }
+  return entry[rarity];
+}
+
+function toDiscoveredSet(
+  input?: ReadonlySet<string> | readonly string[],
+): Set<string> {
+  if (!input) return new Set<string>();
+  return new Set<string>(input);
+}
+
+function pickFromAntiDupPool<T extends { id: string }>(
+  pool: readonly T[],
+  discoveredSet: ReadonlySet<string>,
+  streak: number,
+  rng: () => number,
+  isHardPity: boolean,
+): { chosen: T; isNew: boolean } {
+  const undiscovered: T[] = [];
+  const discovered: T[] = [];
+  for (let i = 0; i < pool.length; i += 1) {
+    const item = pool[i]!;
+    if (discoveredSet.has(item.id)) {
+      discovered.push(item);
+    } else {
+      undiscovered.push(item);
+    }
+  }
+
+  if (isHardPity) {
+    if (undiscovered.length > 0) {
+      return { chosen: pickRandom(undiscovered, rng), isNew: true };
+    }
+    const chosen = pickRandom(pool, rng);
+    return { chosen, isNew: !discoveredSet.has(chosen.id) };
+  }
+
+  if (undiscovered.length === 0) {
+    const chosen = pickRandom(pool, rng);
+    return { chosen, isNew: false };
+  }
+
+  const attempt = streak + 1;
+  if (attempt >= ANTI_DUP_HARD_THRESHOLD) {
+    return { chosen: pickRandom(undiscovered, rng), isNew: true };
+  }
+
+  if (attempt >= ANTI_DUP_ATTEMPT_THRESHOLD) {
+    const curveRate =
+      ANTI_DUP_NEW_RATES[
+        Math.min(ANTI_DUP_NEW_RATES.length - 1, attempt - ANTI_DUP_ATTEMPT_THRESHOLD)
+      ]!;
+    const naturalRate = undiscovered.length / pool.length;
+    const targetNewRate = Math.max(curveRate, naturalRate);
+    if (discovered.length === 0 || rng() < targetNewRate) {
+      return { chosen: pickRandom(undiscovered, rng), isNew: true };
+    }
+    return { chosen: pickRandom(discovered, rng), isNew: false };
+  }
+
+  const chosen = pickRandom(pool, rng);
+  return { chosen, isNew: !discoveredSet.has(chosen.id) };
+}
+
+function resolveSpecialCardWithAntiDup(
+  rarity: SpecialRarity,
+  specialCards: readonly SpecialCardRuntime[] | undefined,
+  celebrities: readonly CelebrityTemplate[],
+  discoveredSet: ReadonlySet<string>,
+  streak: number,
+  rng: () => number,
+  now: number,
+  usedSerials: Set<string> | undefined,
+  isHardPity: boolean,
+): { card: HumanCard; isNew: boolean } {
+  const activePool = getDrawableSpecialPool(specialCards, rarity);
+  if (activePool.length > 0) {
+    const { chosen, isNew } = pickFromAntiDupPool(
+      activePool,
+      discoveredSet,
+      streak,
+      rng,
+      isHardPity,
+    );
+    const serialNumber = generateUniqueSerialNumber(rng, usedSerials);
+    const uid = createCardUid(`special-${chosen.id}`, rng, now);
+    return {
+      card: specialCardToHumanCard(chosen, {
+        serialNumber,
+        uid,
+        quality: 'full',
+        rng,
+        obtainedAt: now,
+      }),
+      isNew,
+    };
+  }
+
+  const fallbackRarity: 'S' | 'F' = rarity === 'F' ? 'F' : 'S';
+  const legacyPool = getLegacyCelebrityPool(celebrities, fallbackRarity);
+  const poolToUse: readonly CelebrityTemplate[] =
+    legacyPool.length > 0
+      ? legacyPool
+      : [fallbackRarity === 'S' ? FALLBACK_CELEBRITY_S : FALLBACK_CELEBRITY_F];
+  const { chosen, isNew } = pickFromAntiDupPool(
+    poolToUse,
+    discoveredSet,
+    streak,
+    rng,
+    isHardPity,
+  );
+  const serialNumber = generateUniqueSerialNumber(rng, usedSerials);
+  const uid = createCardUid(`celeb-${chosen.id}`, rng, now);
+  return {
+    card: {
+      ...templateToHumanCard(chosen, serialNumber, uid),
+      obtainedAt: now,
+    },
+    isNew,
+  };
 }
 
 function rollRarityFromDistribution(probs: RarityProbabilities, rng: () => number): Rarity {
@@ -158,73 +327,155 @@ function rollRarityFromDistribution(probs: RarityProbabilities, rng: () => numbe
   return 'D';
 }
 
-export function drawSingleCard(input: DrawSingleCardInput): DrawSingleCardResult {
+function drawSingleCardInternal(
+  input: DrawSingleCardInput,
+  discoveredSet: Set<string>,
+  mutateDiscovered: boolean,
+): DrawSingleCardResult {
   const rng = input.rng ?? Math.random;
   const now = input.now ?? Date.now();
   const celebrities = input.celebrities ?? [];
-  const safePity = Math.max(0, Math.floor(input.pityCounter));
+  const safePity = Math.max(0, Math.floor(input.pityNewSCounter ?? input.pityCounter));
+  const safeStreak = Math.max(0, Math.floor(input.specialDupStreak ?? 0));
   const probs = computePullProbabilities(input.packTier, input.level);
 
-  let rarity: Rarity;
-  let triggeredPity = false;
-
-  // 进入本次抽取时若已累计 >= 999 次非 S/F（即本张为第 1000 抽），100% 强制触发硬保底
+  // 1000 抽硬保底：必出全新 S 卡（全 S 集齐则降级为随机可抽 S 卡），重置双保底计数
   if (safePity + 1 >= HARD_PITY_LIMIT) {
-    triggeredPity = true;
-    const sfTotal = probs.S + probs.F;
-    const sShare = sfTotal > 0 ? probs.S / sfTotal : 0.5;
-    rarity = rng() < sShare ? 'S' : 'F';
-  } else {
-    rarity = rollRarityFromDistribution(probs, rng);
-  }
-
-  let card: HumanCard;
-  if (rarity === 'S' || rarity === 'F') {
-    const template = resolveCelebrityTemplate(rarity, celebrities, rng);
-    const serialNumber = generateUniqueSerialNumber(rng, input.usedSerials);
-    const uid = createCardUid(`celeb-${template.id}`, rng, now);
-    card = {
-      ...templateToHumanCard(template, serialNumber, uid),
-      obtainedAt: now,
-    };
-  } else {
-    card = generateOrdinaryCard(rarity, {
+    const resolved = resolveSpecialCardWithAntiDup(
+      'S',
+      input.specialCards,
+      celebrities,
+      discoveredSet,
+      safeStreak,
       rng,
       now,
-      usedSerials: input.usedSerials,
-    });
+      input.usedSerials,
+      true,
+    );
+    if (mutateDiscovered && resolved.card.templateId) {
+      discoveredSet.add(resolved.card.templateId);
+    }
+    return {
+      card: resolved.card,
+      nextPityCounter: 0,
+      nextPityNewSCounter: 0,
+      nextSpecialDupStreak: 0,
+      isNewSpecial: resolved.isNew,
+      triggeredPity: true,
+    };
   }
 
-  const nextPityCounter = rarity === 'S' || rarity === 'F' ? 0 : safePity + 1;
+  const rarity = rollRarityFromDistribution(probs, rng);
 
+  // 基础稀有度为 S / F：直接出对应稀有度特殊卡，适用 4~10 次防重复递增保底
+  if (rarity === 'S' || rarity === 'F') {
+    const resolved = resolveSpecialCardWithAntiDup(
+      rarity,
+      input.specialCards,
+      celebrities,
+      discoveredSet,
+      safeStreak,
+      rng,
+      now,
+      input.usedSerials,
+      false,
+    );
+    if (mutateDiscovered && resolved.card.templateId) {
+      discoveredSet.add(resolved.card.templateId);
+    }
+    const nextPityNewS = rarity === 'S' && resolved.isNew ? 0 : safePity + 1;
+    const nextStreak = resolved.isNew ? 0 : safeStreak + 1;
+    return {
+      card: resolved.card,
+      nextPityCounter: nextPityNewS,
+      nextPityNewSCounter: nextPityNewS,
+      nextSpecialDupStreak: nextStreak,
+      isNewSpecial: resolved.isNew,
+      triggeredPity: false,
+    };
+  }
+
+  // 基础稀有度为 A / B / C / D：若该档位存在可抽特殊卡，按当前 S 卡概率 pS 进行二次判定
+  const subSpecialPool = getDrawableSpecialPool(input.specialCards, rarity);
+  if (subSpecialPool.length > 0 && rng() < probs.S) {
+    const resolved = resolveSpecialCardWithAntiDup(
+      rarity,
+      input.specialCards,
+      celebrities,
+      discoveredSet,
+      safeStreak,
+      rng,
+      now,
+      input.usedSerials,
+      false,
+    );
+    if (mutateDiscovered && resolved.card.templateId) {
+      discoveredSet.add(resolved.card.templateId);
+    }
+    const nextStreak = resolved.isNew ? 0 : safeStreak + 1;
+    return {
+      card: resolved.card,
+      nextPityCounter: safePity + 1,
+      nextPityNewSCounter: safePity + 1,
+      nextSpecialDupStreak: nextStreak,
+      isNewSpecial: resolved.isNew,
+      triggeredPity: false,
+    };
+  }
+
+  // 常规普通卡
+  const ordinaryCard = generateOrdinaryCard(rarity, {
+    rng,
+    now,
+    usedSerials: input.usedSerials,
+  });
   return {
-    card,
-    nextPityCounter,
-    triggeredPity,
+    card: ordinaryCard,
+    nextPityCounter: safePity + 1,
+    nextPityNewSCounter: safePity + 1,
+    nextSpecialDupStreak: safeStreak,
+    isNewSpecial: false,
+    triggeredPity: false,
   };
+}
+
+export function drawSingleCard(input: DrawSingleCardInput): DrawSingleCardResult {
+  const discoveredSet = toDiscoveredSet(input.discoveredSpecialIds);
+  return drawSingleCardInternal(input, discoveredSet, false);
 }
 
 export function openPackTenPull(input: DrawSingleCardInput): TenPullResult {
   const rng = input.rng ?? Math.random;
   const now = input.now ?? Date.now();
-  let pityCounter = Math.max(0, Math.floor(input.pityCounter));
+  let pityNewSCounter = Math.max(0, Math.floor(input.pityNewSCounter ?? input.pityCounter));
+  let specialDupStreak = Math.max(0, Math.floor(input.specialDupStreak ?? 0));
+  const discoveredSet = toDiscoveredSet(input.discoveredSpecialIds);
+
   const cards: HumanCard[] = [];
   let totalXp = 0;
   let totalGold = 0;
   let pityTriggeredCount = 0;
 
   for (let i = 0; i < TEN_PULL_SIZE; i += 1) {
-    const draw = drawSingleCard({
-      packTier: input.packTier,
-      level: input.level,
-      pityCounter,
-      celebrities: input.celebrities,
-      rng,
-      now: now + i,
-      usedSerials: input.usedSerials,
-    });
+    const draw = drawSingleCardInternal(
+      {
+        packTier: input.packTier,
+        level: input.level,
+        pityCounter: pityNewSCounter,
+        pityNewSCounter,
+        specialDupStreak,
+        celebrities: input.celebrities,
+        specialCards: input.specialCards,
+        rng,
+        now: now + i,
+        usedSerials: input.usedSerials,
+      },
+      discoveredSet,
+      true,
+    );
     cards.push(draw.card);
-    pityCounter = draw.nextPityCounter;
+    pityNewSCounter = draw.nextPityNewSCounter;
+    specialDupStreak = draw.nextSpecialDupStreak;
     totalXp += draw.card.xpValue;
     totalGold += isCardSellable(draw.card) ? draw.card.goldValue : 0;
     if (draw.triggeredPity) {
@@ -234,7 +485,9 @@ export function openPackTenPull(input: DrawSingleCardInput): TenPullResult {
 
   return {
     cards,
-    nextPityCounter: pityCounter,
+    nextPityCounter: pityNewSCounter,
+    nextPityNewSCounter: pityNewSCounter,
+    nextSpecialDupStreak: specialDupStreak,
     totalXp,
     totalGold,
     pityTriggeredCount,

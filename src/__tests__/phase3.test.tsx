@@ -127,11 +127,12 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     expect(screen.queryByTestId('pack-tier-btn-green')).not.toBeInTheDocument();
     expect(screen.getByTestId('pack-remaining-stock')).toHaveTextContent('剩余 1');
 
-    // BottomNav：无图标纯文字 "商店 | 开包 | 库存"
+    // BottomNav：无图标纯文字 "商店 | 开包 | 合成 | 库存"
     const bottomNav = screen.getByTestId('bottom-nav');
     expect(bottomNav.querySelectorAll('svg')).toHaveLength(0);
     expect(bottomNav).toHaveTextContent('商店');
     expect(bottomNav).toHaveTextContent('开包');
+    expect(bottomNav).toHaveTextContent('合成');
     expect(bottomNav).toHaveTextContent('库存');
 
     // 不存在静音按钮、保底计数、临时演示按钮或任何概率文案
@@ -141,7 +142,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     expect(screen.queryByText(/保底/)).not.toBeInTheDocument();
     expect(screen.queryByText(/单抽|概率|出率/)).not.toBeInTheDocument();
 
-    // 所有按钮统一使用 rounded-[7px]（覆盖开包、商店、库存）
+    // 所有按钮统一使用 rounded-[7px]（覆盖开包、商店、合成、库存）
     const assertAllButtonsCardRadius = () => {
       const allButtons = Array.from(document.querySelectorAll('button'));
       expect(allButtons.length).toBeGreaterThan(0);
@@ -152,6 +153,8 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     };
     assertAllButtonsCardRadius();
     fireEvent.click(screen.getByTestId('nav-tab-shop'));
+    assertAllButtonsCardRadius();
+    fireEvent.click(screen.getByTestId('nav-tab-synthesis'));
     assertAllButtonsCardRadius();
     fireEvent.click(screen.getByTestId('nav-tab-profile'));
     assertAllButtonsCardRadius();
@@ -195,10 +198,14 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     dispatchPointerSwipe(shell, 220, 200, 100, 202);
     expect(useGameStore.getState().activeTab).toBe('pack');
 
-    // 再向左滑进入右侧「库存」（验证 TouchEvent 同样支持）
+    // 再向左滑进入右侧「库存」，再次向左滑进入最右侧「合成」（验证 4 页 TouchEvent 同样支持）
     fireEvent.touchStart(shell, { touches: [{ clientX: 240, clientY: 200 }] });
     fireEvent.touchEnd(shell, { changedTouches: [{ clientX: 110, clientY: 202 }] });
     expect(useGameStore.getState().activeTab).toBe('profile');
+
+    fireEvent.touchStart(shell, { touches: [{ clientX: 240, clientY: 200 }] });
+    fireEvent.touchEnd(shell, { changedTouches: [{ clientX: 110, clientY: 202 }] });
+    expect(useGameStore.getState().activeTab).toBe('synthesis');
 
     // 点击顶部“剩余卡包”快捷返回开包页
     fireEvent.click(screen.getByTestId('status-packs-btn'));
@@ -355,7 +362,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     fireEvent.click(screen.getByTestId('filter-all'));
     expect(screen.getByTestId('collection-grid').children).toHaveLength(6);
 
-    // 1) 点开 S（神）卡：售卖触发不可售提醒，详情按钮为 售卖 / 锁定 / 全屏展示（无赠送）
+    // 1) 点开 S（神）卡：V1.4 开放售卖，详情按钮为 售卖 / 锁定 / 全屏展示（无赠送），售前二次确认
     const sCard = sampleCards.find((c) => c.rarity === 'S')!;
     fireEvent.click(within(screen.getByTestId(`collection-card-${sCard.uid}`)).getByTestId('human-card-S'));
     expect(screen.getByTestId('card-inspect-modal')).toBeInTheDocument();
@@ -365,8 +372,8 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     expect(within(screen.getByTestId('card-inspect-modal')).getByTestId('radar-chart-trigger')).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('inspect-sell-btn'));
-    expect(screen.getByTestId('s-unsellable-alert')).toHaveTextContent('神级卡不可售卖');
-    fireEvent.click(screen.getByTestId('s-unsellable-close-btn'));
+    expect(screen.getByTestId('sell-confirm-dialog')).toHaveTextContent(`售出「${sCard.name}」`);
+    fireEvent.click(screen.getByTestId('cancel-sell-btn'));
 
     // 全屏展示复用 FullscreenCardView，且已隐藏底部提示小字
     fireEvent.click(screen.getByTestId('inspect-fullscreen-btn'));
@@ -563,10 +570,10 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     });
 
     expect(screen.getByTestId('selection-action-bar')).toBeInTheDocument();
-    // 仅选神卡点出售弹出神卡不可售提醒
+    // 选神卡点出售弹出防手滑二次确认框，点取消保留
     fireEvent.click(screen.getByTestId('selection-sell-btn'));
-    expect(screen.getByTestId('s-unsellable-alert')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('s-unsellable-close-btn'));
+    expect(screen.getByTestId('sell-confirm-dialog')).toHaveTextContent('1 张神卡');
+    fireEvent.click(screen.getByTestId('cancel-sell-btn'));
 
     // 点取消退出选择
     fireEvent.click(screen.getByTestId('selection-cancel-btn'));

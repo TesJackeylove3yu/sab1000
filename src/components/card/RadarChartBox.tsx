@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { CORE_STAT_AXES, CoreStats, RARITY_META, Rarity } from '../../types/card';
 
 interface RadarChartBoxProps {
@@ -19,7 +20,7 @@ function buildHexagonPoints(ratio: number, center: number, maxRadius: number): s
   return CORE_STAT_AXES.map((_, idx) => getRadarPoint(idx, ratio, center, maxRadius)).join(' ');
 }
 
-export function RadarChartBox({
+export const RadarChartBox = memo(function RadarChartBox({
   stats,
   rarity,
   onZoom,
@@ -155,4 +156,4 @@ export function RadarChartBox({
       </span>
     </button>
   );
-}
+});

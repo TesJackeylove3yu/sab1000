@@ -259,3 +259,75 @@ export function buyShopSlot(
     purchasedTier: target.tier,
   };
 }
+
+export interface BuyAllShopSlotsSummary {
+  unsoldCount: number;
+  totalCost: number;
+  tiers: PackTier[];
+}
+
+export function computeBuyAllShopSlotsSummary(state: ShopState): BuyAllShopSlotsSummary {
+  const tiers: PackTier[] = [];
+  let totalCost = 0;
+  for (const slot of state.slots) {
+    if (!slot.soldOut) {
+      tiers.push(slot.tier);
+      totalCost += Math.max(0, slot.priceGold);
+    }
+  }
+  return {
+    unsoldCount: tiers.length,
+    totalCost,
+    tiers,
+  };
+}
+
+export interface BuyAllShopSlotsResult {
+  success: boolean;
+  reason?: 'all_sold_out' | 'insufficient_gold';
+  shop: ShopState;
+  gold: number;
+  totalCost: number;
+  purchasedCount: number;
+  purchasedTiers: PackTier[];
+}
+
+export function buyAllShopSlots(state: ShopState, gold: number): BuyAllShopSlotsResult {
+  const { unsoldCount, totalCost, tiers } = computeBuyAllShopSlotsSummary(state);
+  if (unsoldCount === 0) {
+    return {
+      success: false,
+      reason: 'all_sold_out',
+      shop: state,
+      gold,
+      totalCost: 0,
+      purchasedCount: 0,
+      purchasedTiers: [],
+    };
+  }
+  if (gold < totalCost) {
+    return {
+      success: false,
+      reason: 'insufficient_gold',
+      shop: state,
+      gold,
+      totalCost,
+      purchasedCount: 0,
+      purchasedTiers: [],
+    };
+  }
+
+  return {
+    success: true,
+    shop: {
+      ...state,
+      slots: state.slots.map((slot) =>
+        slot.soldOut ? slot : { ...slot, soldOut: true, locked: false },
+      ),
+    },
+    gold: gold - totalCost,
+    totalCost,
+    purchasedCount: unsoldCount,
+    purchasedTiers: tiers,
+  };
+}

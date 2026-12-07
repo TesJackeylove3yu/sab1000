@@ -59,7 +59,7 @@ export interface CelebrityTemplate {
 export interface HumanCard {
   uid: string;                // 抽卡实例唯一 ID
   serialNumber: string;       // 12 位编号，如 "000000000001" ~ "100000000000"
-  templateId?: string;        // 名人模板 ID（仅 S/F）
+  templateId?: string;        // 特殊卡模板 ID（S/A/B/C/D/F 自定义特殊卡）
   isCelebrity: boolean;
   rarity: Rarity;
   name: string;
@@ -76,16 +76,18 @@ export interface HumanCard {
   deathDate: string | null;
   ageDisplay: string;
   remainingLifespan?: string;
+  snapshotAge?: number;       // 特殊卡获得瞬间定格的 0 岁起随机年龄数值
+  cultureGroup?: string;      // 普通卡所属文化圈（用于版画风格匹配）
   stats: CoreStats;
   talents: TalentItem[];      // 1 ~ 6 条
   xpValue: number;
   goldValue: number;
-  portraitPath?: string;      // S/F 名人外部图片路径
+  portraitPath?: string;      // 特殊卡外部图片路径
   portraitVersion?: string;   // 立绘版本戳（用于防缓存）
   woodcutSeed?: number;       // D/C/B/A 普通人轻量版画头像随机种子
   obtainedAt: number;
   isLocked?: boolean;         // 仓库与总览持久化锁定状态（缺省 false）
-  isNew?: boolean;            // 瞬态展示标记：仅限本次抽卡首次解锁的 S/F 特殊卡
+  isNew?: boolean;            // 瞬态展示标记：仅限本次抽卡/合成首次解锁的特殊卡
 }
 
 export interface RarityMeta {

@@ -269,7 +269,7 @@ export function TearablePack({ tier, stock, onTearOpen, disabled = false }: Tear
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 ${
-              isPrismatic ? 's-holo-sweep opacity-95' : 'pack-foil-sheen opacity-65'
+              isPrismatic ? 'pack-foil-sheen opacity-90' : 'pack-foil-sheen opacity-65'
             }`}
           />
 

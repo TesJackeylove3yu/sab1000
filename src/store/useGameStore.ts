@@ -5,7 +5,10 @@ import { encodeGiftCard, decodeGiftCard, GiftCodeError } from '../engine/giftCod
 import { applyXpGain, getXpForNextLevel } from '../engine/leveling';
 import { isCardSellable } from '../engine/pricing';
 import { createCardUid, generateUniqueSerialNumber, pickRandom } from '../engine/randomUtils';
+import { executeSynthesis } from '../engine/synthesis';
 import {
+  buyAllShopSlots,
+  BuyAllShopSlotsResult,
   buyShopSlot,
   BuyShopSlotResult,
   createInitialShopState,
@@ -24,6 +27,16 @@ import {
   syncDiscoveredSpecialIds,
   templateToHumanCard,
 } from '../services/celebrityLoader';
+import { FALLBACK_ORDINARY_POOL, setActiveOrdinaryPool } from '../services/ordinaryLoader';
+import {
+  createEmptySpecialLibraryIndex,
+  hydrateCollectionWithSpecialIndex,
+  resolveCanonicalSpecialId,
+  specialCardToHumanCard,
+  SpecialLibraryIndex,
+  syncDiscoveredIdsWithSpecialLibrary,
+  toStoredCollectionItems,
+} from '../services/specialLoader';
 import { playCardFlip, playLevelUp, playPackSelect, playSellCoin, setSfxMuted } from '../services/sfx';
 import {
   ActivePullSession,
@@ -31,10 +44,15 @@ import {
   AuthSession,
   LegendaryRevealItem,
   NavTab,
+  PlayerCollectionSaveState,
+  PlayerMetaSaveState,
   PlayerSaveState,
+  StoredCollectionItem,
 } from '../types/account';
 import { CelebrityTemplate, HumanCard, PackTier } from '../types/card';
+import { OrdinaryPoolBundle } from '../types/ordinaryPool';
 import { PackInventory, ShopSlot, ShopState } from '../types/shop';
+import { SpecialCardRuntime, SpecialCardsManifest } from '../types/specialCard';
 
 export type { ActivePullSession, LegendaryRevealItem, NavTab } from '../types/account';
 
@@ -63,6 +81,20 @@ export type GiftCardActionResult =
 export type RedeemGiftActionResult =
   | { ok: true; card: HumanCard }
   | { ok: false; error: string };
+
+export type SynthesizeActionResult =
+  | { ok: false; error: string }
+  | {
+      ok: true;
+      succeeded: true;
+      resultCard: HumanCard;
+      rewardedType: 'new-special' | 'completed-fallback-d';
+    }
+  | {
+      ok: true;
+      succeeded: false;
+      refundGold: number;
+    };
 
 const FALLBACK_DEMO_S: CelebrityTemplate = {
   id: 'isaac-newton',
@@ -122,11 +154,17 @@ const FALLBACK_DEMO_F: CelebrityTemplate = {
 
 export interface GameStoreState {
   celebrities: CelebrityTemplate[];
+  specialIndex: SpecialLibraryIndex;
+  specialCards: SpecialCardRuntime[];
+  specialManifest: SpecialCardsManifest | null;
+  ordinaryPool: OrdinaryPoolBundle;
   level: number;
   currentXp: number;
   xpToNextLevel: number;
   gold: number;
   pityCounter: number;
+  pityNewSCounter: number;
+  specialDupStreak: number;
   packInventory: PackInventory;
   collection: HumanCard[];
   discoveredSpecialIds: string[];
@@ -140,6 +178,8 @@ export interface GameStoreState {
   hydrated: boolean;
 
   setCelebrities: (templates: CelebrityTemplate[]) => void;
+  setSpecialLibrary: (index: SpecialLibraryIndex) => void;
+  setOrdinaryPool: (pool: OrdinaryPoolBundle) => void;
   setActiveTab: (tab: NavTab) => void;
   toggleSfxMuted: () => void;
   grantPracticePacks: (tier: PackTier, count?: number) => void;
@@ -153,6 +193,7 @@ export interface GameStoreState {
 
   // 商店 Actions
   buyShopSlotAction: (slotIndex: number) => BuyShopSlotResult;
+  buyAllShopSlotsAction: () => BuyAllShopSlotsResult;
   toggleShopSlotLockAction: (slotIndex: number) => void;
   refreshShopAction: (now?: number) => RefreshShopResult;
   syncShopTimers: (now?: number) => void;
@@ -165,6 +206,9 @@ export interface GameStoreState {
   sellSelectedInSummary: (uids: readonly string[]) => BatchSellResult;
   giftCollectionCard: (uid: string) => GiftCardActionResult;
   redeemGiftCode: (code: string) => RedeemGiftActionResult;
+
+  // 合成 Action
+  synthesizeCardsAction: (uids: readonly string[]) => SynthesizeActionResult;
 
   // 持久化与账号 Actions
   hydrateFromStorage: () => Promise<void>;
@@ -179,11 +223,17 @@ export interface GameStoreState {
 function createInitialStoreValues() {
   return {
     celebrities: [] as CelebrityTemplate[],
+    specialIndex: createEmptySpecialLibraryIndex(),
+    specialCards: [] as SpecialCardRuntime[],
+    specialManifest: null as SpecialCardsManifest | null,
+    ordinaryPool: FALLBACK_ORDINARY_POOL,
     level: 1,
     currentXp: 0,
     xpToNextLevel: getXpForNextLevel(1),
     gold: INITIAL_GOLD,
     pityCounter: 0,
+    pityNewSCounter: 0,
+    specialDupStreak: 0,
     packInventory: createInitialPackInventory(),
     collection: [] as HumanCard[],
     discoveredSpecialIds: [] as string[],
@@ -225,15 +275,44 @@ function syncShopSlotCount(shop: ShopState, level: number): ShopState {
   };
 }
 
-function extractPlayerSave(state: GameStoreState): PlayerSaveState {
+function extractPlayerMeta(state: GameStoreState): PlayerMetaSaveState {
   return {
-    version: 1,
+    version: 2,
     level: state.level,
     currentXp: state.currentXp,
     gold: state.gold,
-    pityCounter: state.pityCounter,
+    pityNewSCounter: state.pityNewSCounter,
+    specialDupStreak: state.specialDupStreak,
+    packInventory: state.packInventory,
+    shop: state.shop,
+    activePull: state.activePull,
+    legendaryQueue: state.legendaryQueue,
+    discoveredSpecialIds: state.discoveredSpecialIds,
+    updatedAt: Date.now(),
+  };
+}
+
+function extractPlayerCollection(state: GameStoreState): PlayerCollectionSaveState {
+  return {
+    version: 2,
+    items: toStoredCollectionItems(state.collection, state.specialIndex),
+    updatedAt: Date.now(),
+  };
+}
+
+function extractPlayerSave(state: GameStoreState): PlayerSaveState {
+  const storedCollection = toStoredCollectionItems(state.collection, state.specialIndex);
+  return {
+    version: 2,
+    level: state.level,
+    currentXp: state.currentXp,
+    gold: state.gold,
+    pityCounter: state.pityNewSCounter,
+    pityNewSCounter: state.pityNewSCounter,
+    specialDupStreak: state.specialDupStreak,
     packInventory: state.packInventory,
     collection: state.collection,
+    storedCollection,
     discoveredSpecialIds: state.discoveredSpecialIds,
     shop: state.shop,
     activePull: state.activePull,
@@ -246,26 +325,73 @@ function applySaveStatePatch(
   save: PlayerSaveState,
   now: number = Date.now(),
   celebrities: readonly CelebrityTemplate[] = [],
-): { patch: Partial<GameStoreState>; syncedWithPool: boolean } {
+  specialIndex: SpecialLibraryIndex = createEmptySpecialLibraryIndex(),
+): { patch: Partial<GameStoreState>; syncedMeta: boolean; syncedCollection: boolean } {
   const syncedShop = syncShopSlotCount(syncShopFreeRefreshes(save.shop, now), save.level);
-  const collectionSync = syncCardsWithCelebrityLibrary(save.collection, celebrities);
-  const activePullSync = save.activePull
-    ? syncCardsWithCelebrityLibrary(save.activePull.cards, celebrities)
-    : { cards: [], changed: false };
-  const queueCardsSync = syncCardsWithCelebrityLibrary(
-    save.legendaryQueue.map((item) => item.card),
-    celebrities,
-  );
-  const nextActivePull =
-    save.activePull && activePullSync.changed
-      ? { ...save.activePull, cards: activePullSync.cards }
-      : save.activePull;
-  const nextQueue = queueCardsSync.changed
-    ? save.legendaryQueue.map((item, idx) => ({
+  const rawStoredItems: StoredCollectionItem[] = save.storedCollection ?? save.collection;
+  const hasNewPool = specialIndex.cards.length > 0;
+
+  let hydratedCollection: HumanCard[];
+  let collectionIdMigrated = false;
+
+  if (hasNewPool || rawStoredItems.some((item) => item.isCelebrity && !('stats' in item))) {
+    const res = hydrateCollectionWithSpecialIndex(rawStoredItems, specialIndex);
+    hydratedCollection = res.cards;
+    collectionIdMigrated = res.changed;
+    if (!hasNewPool && celebrities.length > 0) {
+      const legacySync = syncCardsWithCelebrityLibrary(hydratedCollection, celebrities);
+      hydratedCollection = legacySync.cards;
+      collectionIdMigrated = collectionIdMigrated || legacySync.changed;
+    }
+  } else {
+    const legacySync = syncCardsWithCelebrityLibrary(save.collection, celebrities);
+    hydratedCollection = legacySync.cards;
+    collectionIdMigrated = legacySync.changed;
+  }
+
+  let nextActivePull = save.activePull;
+  let activePullChanged = false;
+  if (save.activePull) {
+    if (hasNewPool) {
+      const pullHydrated = hydrateCollectionWithSpecialIndex(save.activePull.cards, specialIndex);
+      nextActivePull = { ...save.activePull, cards: pullHydrated.cards };
+      activePullChanged = pullHydrated.changed;
+    } else {
+      const legacyPullSync = syncCardsWithCelebrityLibrary(save.activePull.cards, celebrities);
+      if (legacyPullSync.changed) {
+        nextActivePull = { ...save.activePull, cards: legacyPullSync.cards };
+        activePullChanged = true;
+      }
+    }
+  }
+
+  let nextQueue = save.legendaryQueue;
+  let queueChanged = false;
+  if (save.legendaryQueue.length > 0) {
+    if (hasNewPool) {
+      const qHydrated = hydrateCollectionWithSpecialIndex(
+        save.legendaryQueue.map((item) => item.card),
+        specialIndex,
+      );
+      nextQueue = save.legendaryQueue.map((item, idx) => ({
         ...item,
-        card: queueCardsSync.cards[idx]!,
-      }))
-    : save.legendaryQueue;
+        card: qHydrated.cards[idx]!,
+      }));
+      queueChanged = qHydrated.changed;
+    } else {
+      const legacyQSync = syncCardsWithCelebrityLibrary(
+        save.legendaryQueue.map((item) => item.card),
+        celebrities,
+      );
+      if (legacyQSync.changed) {
+        nextQueue = save.legendaryQueue.map((item, idx) => ({
+          ...item,
+          card: legacyQSync.cards[idx]!,
+        }));
+        queueChanged = true;
+      }
+    }
+  }
 
   const hadDiscoveredField = Array.isArray(save.discoveredSpecialIds);
   const rawDiscovered = hadDiscoveredField
@@ -273,21 +399,25 @@ function applySaveStatePatch(
     : Array.from(
         new Set(
           [
-            ...collectionSync.cards,
+            ...hydratedCollection,
             ...(nextActivePull?.cards ?? []),
             ...nextQueue.map((item) => item.card),
           ]
             .filter(
               (c) =>
                 c.isCelebrity &&
-                (c.rarity === 'S' || c.rarity === 'F') &&
                 typeof c.templateId === 'string' &&
                 c.templateId.trim().length > 0,
             )
             .map((c) => c.templateId!.trim()),
         ),
       );
-  const discoveredSync = syncDiscoveredSpecialIds(rawDiscovered, celebrities);
+  const discoveredSync = hasNewPool
+    ? syncDiscoveredIdsWithSpecialLibrary(rawDiscovered, specialIndex)
+    : syncDiscoveredSpecialIds(rawDiscovered, celebrities);
+
+  const resolvedPity = save.pityNewSCounter ?? save.pityCounter ?? 0;
+  const resolvedStreak = save.specialDupStreak ?? 0;
 
   return {
     patch: {
@@ -295,20 +425,22 @@ function applySaveStatePatch(
       currentXp: save.currentXp,
       xpToNextLevel: getXpForNextLevel(save.level),
       gold: save.gold,
-      pityCounter: save.pityCounter,
+      pityCounter: resolvedPity,
+      pityNewSCounter: resolvedPity,
+      specialDupStreak: resolvedStreak,
       packInventory: save.packInventory,
-      collection: collectionSync.cards,
+      collection: hydratedCollection,
       discoveredSpecialIds: discoveredSync.ids,
       shop: syncedShop,
       activePull: nextActivePull,
       legendaryQueue: nextQueue,
     },
-    syncedWithPool:
-      collectionSync.changed ||
-      activePullSync.changed ||
-      queueCardsSync.changed ||
+    syncedMeta:
+      activePullChanged ||
+      queueChanged ||
       discoveredSync.changed ||
       !hadDiscoveredField,
+    syncedCollection: collectionIdMigrated,
   };
 }
 
@@ -337,7 +469,11 @@ function finalizePullToSummary(
   const levelResult = applyXpGain(
     { level: state.level, currentXp: state.currentXp },
     session.gainedXp,
-    { celebrities: state.celebrities, usedSerials },
+    {
+      celebrities: state.celebrities,
+      specialCards: state.specialCards,
+      usedSerials,
+    },
   );
 
   const nextInventory = { ...state.packInventory };
@@ -358,10 +494,10 @@ function finalizePullToSummary(
   levelResult.milestoneCards.forEach((milestoneCard, idx) => {
     let revealCard = milestoneCard;
     if (milestoneCard.isCelebrity && milestoneCard.templateId) {
-      const canonicalId = resolveCanonicalCelebrityId(
-        milestoneCard.templateId,
-        state.celebrities,
-      );
+      const canonicalId =
+        state.specialIndex.cards.length > 0
+          ? resolveCanonicalSpecialId(milestoneCard.templateId, state.specialIndex)
+          : resolveCanonicalCelebrityId(milestoneCard.templateId, state.celebrities);
       const isNew = !discoveredSet.has(canonicalId);
       if (isNew) {
         discoveredSet.add(canonicalId);
@@ -405,17 +541,65 @@ function finalizePullToSummary(
   };
 }
 
+const AUTO_SAVE_DEBOUNCE_MS = 500;
+const IDLE_SAVE_TIMEOUT_MS = 1000;
+
 let writeQueue: Promise<void> = Promise.resolve();
 let persistDebounceId: number | null = null;
+let persistIdleId: number | null = null;
+let hasDirtyMeta = false;
+let hasDirtyCollection = false;
 let hydratingTask: Promise<void> | null = null;
 let suppressAutoSave = false;
+let saveLifecycleBound = false;
 
-function enqueuePersist(session: AuthSession, save: PlayerSaveState): Promise<void> {
+function clearScheduledSaveTimers(): void {
+  if (typeof window === 'undefined') return;
+  if (persistDebounceId !== null) {
+    window.clearTimeout(persistDebounceId);
+    persistDebounceId = null;
+  }
+  if (persistIdleId !== null) {
+    if (typeof window.cancelIdleCallback === 'function') {
+      window.cancelIdleCallback(persistIdleId);
+    } else {
+      window.clearTimeout(persistIdleId);
+    }
+    persistIdleId = null;
+  }
+}
+
+function enqueueSplitPersist(
+  session: AuthSession,
+  state: GameStoreState,
+  opts: { meta: boolean; collection: boolean },
+): Promise<void> {
+  if (!opts.meta && !opts.collection) {
+    return writeQueue;
+  }
+  const metaSnap = opts.meta ? extractPlayerMeta(state) : null;
+  const colSnap = opts.collection ? extractPlayerCollection(state) : null;
+
   writeQueue = writeQueue
     .catch(() => {
       // 前一次写入失败不阻断后续队列
     })
-    .then(() => authService.saveCurrentState(session, save));
+    .then(async () => {
+      const tasks: Promise<void>[] = [];
+      if (metaSnap && authService.saveMetaState) {
+        tasks.push(authService.saveMetaState(session, metaSnap));
+      }
+      if (colSnap && authService.saveCollectionState) {
+        tasks.push(authService.saveCollectionState(session, colSnap));
+      }
+      if (tasks.length > 0) {
+        await Promise.all(tasks);
+      } else {
+        await authService.saveCurrentState(session, extractPlayerSave(state), {
+          skipSanitize: true,
+        });
+      }
+    });
   return writeQueue;
 }
 
@@ -459,6 +643,69 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     set(nextPatch);
   },
 
+  setSpecialLibrary: (index) => {
+    const state = get();
+    const collectionHydrated = hydrateCollectionWithSpecialIndex(state.collection, index);
+    const pullHydrated = state.activePull
+      ? hydrateCollectionWithSpecialIndex(state.activePull.cards, index)
+      : { cards: [], changed: false };
+    const queueHydrated =
+      state.legendaryQueue.length > 0
+        ? hydrateCollectionWithSpecialIndex(
+            state.legendaryQueue.map((item) => item.card),
+            index,
+          )
+        : { cards: [], changed: false };
+    const discoveredSync = syncDiscoveredIdsWithSpecialLibrary(
+      state.discoveredSpecialIds,
+      index,
+    );
+
+    const nextPatch: Partial<GameStoreState> = {
+      specialIndex: index,
+      specialCards: index.cards,
+      specialManifest: index.manifest,
+    };
+    if (state.collection.length > 0) {
+      nextPatch.collection = collectionHydrated.cards;
+    }
+    if (discoveredSync.changed) {
+      nextPatch.discoveredSpecialIds = discoveredSync.ids;
+    }
+    if (state.activePull) {
+      nextPatch.activePull = {
+        ...state.activePull,
+        cards: pullHydrated.cards,
+      };
+    }
+    if (state.legendaryQueue.length > 0) {
+      nextPatch.legendaryQueue = state.legendaryQueue.map((item, idx) => ({
+        ...item,
+        card: queueHydrated.cards[idx]!,
+      }));
+    }
+
+    // 若只是模板内容（名称/数值/portraitVersion）热更新且无旧 ID 迁移，不触发冷表重写 IndexedDB
+    suppressAutoSave = true;
+    set(nextPatch);
+    suppressAutoSave = false;
+
+    if (
+      state.hydrated &&
+      (discoveredSync.changed || collectionHydrated.changed || pullHydrated.changed || queueHydrated.changed)
+    ) {
+      void enqueueSplitPersist(state.authSession, get(), {
+        meta: discoveredSync.changed || pullHydrated.changed || queueHydrated.changed,
+        collection: collectionHydrated.changed,
+      });
+    }
+  },
+
+  setOrdinaryPool: (pool) => {
+    setActiveOrdinaryPool(pool);
+    set({ ordinaryPool: pool });
+  },
+
   setActiveTab: (tab) => {
     const state = get();
     if (
@@ -498,20 +745,23 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const pull = openPackTenPull({
       packTier: tier,
       level: state.level,
-      pityCounter: state.pityCounter,
+      pityCounter: state.pityNewSCounter,
+      pityNewSCounter: state.pityNewSCounter,
+      specialDupStreak: state.specialDupStreak,
+      discoveredSpecialIds: state.discoveredSpecialIds,
       celebrities: state.celebrities,
+      specialCards: state.specialCards,
       usedSerials,
     });
 
     const discoveredSet = new Set(state.discoveredSpecialIds);
     let discoveredChanged = false;
     const taggedCards = pull.cards.map((card) => {
-      if (
-        card.isCelebrity &&
-        (card.rarity === 'S' || card.rarity === 'F') &&
-        card.templateId
-      ) {
-        const canonicalId = resolveCanonicalCelebrityId(card.templateId, state.celebrities);
+      if (card.isCelebrity && card.templateId) {
+        const canonicalId =
+          state.specialIndex.cards.length > 0
+            ? resolveCanonicalSpecialId(card.templateId, state.specialIndex)
+            : resolveCanonicalCelebrityId(card.templateId, state.celebrities);
         const isNew = !discoveredSet.has(canonicalId);
         if (isNew) {
           discoveredSet.add(canonicalId);
@@ -534,12 +784,17 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       playCardFlip(firstCard.rarity);
     }
 
+    const nextPityNewS = pull.nextPityNewSCounter ?? pull.nextPityCounter;
+    const nextSpecialDupStreak = pull.nextSpecialDupStreak ?? state.specialDupStreak;
+
     set({
       packInventory: {
         ...state.packInventory,
         [tier]: state.packInventory[tier] - 1,
       },
-      pityCounter: pull.nextPityCounter,
+      pityCounter: nextPityNewS,
+      pityNewSCounter: nextPityNewS,
+      specialDupStreak: nextSpecialDupStreak,
       discoveredSpecialIds: discoveredChanged
         ? Array.from(discoveredSet)
         : state.discoveredSpecialIds,
@@ -703,20 +958,33 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   triggerLegendaryDemo: (rarity) => {
     const state = get();
-    const pool = state.celebrities.filter((c) => c.rarity === rarity);
-    const template =
-      pool.length > 0
-        ? pickRandom(pool)
-        : rarity === 'S'
-          ? FALLBACK_DEMO_S
-          : FALLBACK_DEMO_F;
-
+    const specialPool = state.specialCards.filter(
+      (c) => c.rarity === rarity && c.drawable !== false,
+    );
     const serial = generateUniqueSerialNumber();
     const uid = createCardUid(`demo-${rarity.toLowerCase()}`);
-    const card = {
-      ...templateToHumanCard(template, serial, uid),
-      obtainedAt: Date.now(),
-    };
+
+    let card: HumanCard;
+    if (specialPool.length > 0) {
+      const tpl = pickRandom(specialPool);
+      card = specialCardToHumanCard(tpl, {
+        serialNumber: serial,
+        uid,
+        quality: 'full',
+      });
+    } else {
+      const pool = state.celebrities.filter((c) => c.rarity === rarity);
+      const template =
+        pool.length > 0
+          ? pickRandom(pool)
+          : rarity === 'S'
+            ? FALLBACK_DEMO_S
+            : FALLBACK_DEMO_F;
+      card = {
+        ...templateToHumanCard(template, serial, uid),
+        obtainedAt: Date.now(),
+      };
+    }
 
     set((prev) => ({
       legendaryQueue: [
@@ -746,6 +1014,28 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         ...state.packInventory,
         [res.purchasedTier]: state.packInventory[res.purchasedTier] + 1,
       },
+    });
+
+    return res;
+  },
+
+  buyAllShopSlotsAction: () => {
+    const state = get();
+    const res = buyAllShopSlots(state.shop, state.gold);
+    if (!res.success || res.purchasedCount === 0) {
+      return res;
+    }
+
+    const nextInventory = { ...state.packInventory };
+    for (const tier of res.purchasedTiers) {
+      nextInventory[tier] += 1;
+    }
+
+    playSellCoin();
+    set({
+      shop: res.shop,
+      gold: res.gold,
+      packInventory: nextInventory,
     });
 
     return res;
@@ -964,6 +1254,89 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
   },
 
+  synthesizeCardsAction: (uids) => {
+    const state = get();
+    const cardByUid = new Map<string, HumanCard>();
+    for (const card of state.collection) {
+      cardByUid.set(card.uid, card);
+    }
+
+    const selectedCards: HumanCard[] = [];
+    for (const uid of uids) {
+      const matched = cardByUid.get(uid);
+      if (!matched) {
+        return { ok: false, error: '部分所选卡牌已不在库存中，请重新选择' };
+      }
+      selectedCards.push(matched);
+    }
+
+    const usedSerials = new Set(state.collection.map((c) => c.serialNumber));
+    const res = executeSynthesis({
+      selectedCards,
+      specialCards: state.specialCards,
+      celebrities: state.celebrities,
+      discoveredSpecialIds: state.discoveredSpecialIds,
+      usedSerials,
+    });
+
+    if (!res.ok) {
+      return { ok: false, error: res.error };
+    }
+
+    const consumedSet = new Set(res.consumedUids);
+    const remainingCollection = state.collection.filter((c) => !consumedSet.has(c.uid));
+
+    if (res.succeeded) {
+      playCardFlip(res.resultCard.rarity);
+      const discoveredSet = new Set(state.discoveredSpecialIds);
+      let discoveredChanged = false;
+      if (res.resultCard.isCelebrity && res.resultCard.templateId) {
+        const canonicalId =
+          state.specialIndex.cards.length > 0
+            ? resolveCanonicalSpecialId(res.resultCard.templateId, state.specialIndex)
+            : resolveCanonicalCelebrityId(res.resultCard.templateId, state.celebrities);
+        if (!discoveredSet.has(canonicalId)) {
+          discoveredSet.add(canonicalId);
+          discoveredChanged = true;
+        }
+      }
+
+      const storedCard = stripTransientNew(res.resultCard);
+      set({
+        collection: [storedCard, ...remainingCollection],
+        discoveredSpecialIds: discoveredChanged
+          ? Array.from(discoveredSet)
+          : state.discoveredSpecialIds,
+      });
+      // 合成结果立即强制落盘，防止玩家未点「收下」刷新导致丢卡
+      void get().flushPendingSave();
+
+      return {
+        ok: true,
+        succeeded: true,
+        resultCard: res.resultCard,
+        rewardedType: res.rewardedType,
+      };
+    }
+
+    if (res.refundGold > 0) {
+      playSellCoin();
+    } else {
+      playPackSelect();
+    }
+    set({
+      gold: state.gold + res.refundGold,
+      collection: remainingCollection,
+    });
+    void get().flushPendingSave();
+
+    return {
+      ok: true,
+      succeeded: false,
+      refundGold: res.refundGold,
+    };
+  },
+
   hydrateFromStorage: async () => {
     if (hydratingTask) {
       return hydratingTask;
@@ -976,10 +1349,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           return;
         }
         suppressAutoSave = true;
-        const { patch, syncedWithPool } = applySaveStatePatch(
+        const { patch, syncedMeta, syncedCollection } = applySaveStatePatch(
           loaded.saveState,
           Date.now(),
           current.celebrities,
+          current.specialIndex,
         );
         set({
           ...patch,
@@ -992,8 +1366,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           knownAccounts: loaded.knownAccounts,
           hydrated: true,
         });
-        if (syncedWithPool) {
-          void enqueuePersist(loaded.session, extractPlayerSave(get()));
+        if (syncedMeta || syncedCollection) {
+          void enqueueSplitPersist(loaded.session, get(), {
+            meta: syncedMeta,
+            collection: syncedCollection,
+          });
         }
       } finally {
         suppressAutoSave = false;
@@ -1012,20 +1389,25 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     suppressAutoSave = true;
-    const { patch, syncedWithPool } = applySaveStatePatch(
+    const cur = get();
+    const { patch, syncedMeta, syncedCollection } = applySaveStatePatch(
       res.saveState,
       Date.now(),
-      get().celebrities,
+      cur.celebrities,
+      cur.specialIndex,
     );
     set({
       ...patch,
       authSession: res.session,
-      knownAccounts: res.knownAccounts ?? get().knownAccounts,
+      knownAccounts: res.knownAccounts ?? cur.knownAccounts,
       hydrated: true,
     });
     suppressAutoSave = false;
-    if (syncedWithPool) {
-      void enqueuePersist(res.session, extractPlayerSave(get()));
+    if (syncedMeta || syncedCollection) {
+      void enqueueSplitPersist(res.session, get(), {
+        meta: syncedMeta,
+        collection: syncedCollection,
+      });
     }
     return res;
   },
@@ -1044,10 +1426,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     suppressAutoSave = true;
-    const { patch, syncedWithPool } = applySaveStatePatch(
+    const { patch, syncedMeta, syncedCollection } = applySaveStatePatch(
       res.saveState,
       Date.now(),
       state.celebrities,
+      state.specialIndex,
     );
     set({
       ...patch,
@@ -1056,8 +1439,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       hydrated: true,
     });
     suppressAutoSave = false;
-    if (syncedWithPool) {
-      void enqueuePersist(res.session, extractPlayerSave(get()));
+    if (syncedMeta || syncedCollection) {
+      void enqueueSplitPersist(res.session, get(), {
+        meta: syncedMeta,
+        collection: syncedCollection,
+      });
     }
     return res;
   },
@@ -1079,10 +1465,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     suppressAutoSave = true;
-    const { patch, syncedWithPool } = applySaveStatePatch(
+    const { patch, syncedMeta, syncedCollection } = applySaveStatePatch(
       res.saveState,
       Date.now(),
       state.celebrities,
+      state.specialIndex,
     );
     set({
       ...patch,
@@ -1091,30 +1478,37 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       hydrated: true,
     });
     suppressAutoSave = false;
-    if (syncedWithPool) {
-      void enqueuePersist(res.session, extractPlayerSave(get()));
+    if (syncedMeta || syncedCollection) {
+      void enqueueSplitPersist(res.session, get(), {
+        meta: syncedMeta,
+        collection: syncedCollection,
+      });
     }
     return res;
   },
 
   flushPendingSave: async () => {
-    if (persistDebounceId !== null && typeof window !== 'undefined') {
-      window.clearTimeout(persistDebounceId);
-      persistDebounceId = null;
-    }
+    clearScheduledSaveTimers();
     const state = get();
     if (state.hydrated) {
-      await enqueuePersist(state.authSession, extractPlayerSave(state));
+      const neitherDirty = !hasDirtyMeta && !hasDirtyCollection;
+      const writeMeta = hasDirtyMeta || neitherDirty;
+      const writeCollection = hasDirtyCollection || neitherDirty;
+      hasDirtyMeta = false;
+      hasDirtyCollection = false;
+      await enqueueSplitPersist(state.authSession, state, {
+        meta: writeMeta,
+        collection: writeCollection,
+      });
     } else {
       await writeQueue;
     }
   },
 
   resetStore: () => {
-    if (persistDebounceId !== null && typeof window !== 'undefined') {
-      window.clearTimeout(persistDebounceId);
-      persistDebounceId = null;
-    }
+    clearScheduledSaveTimers();
+    hasDirtyMeta = false;
+    hasDirtyCollection = false;
     suppressAutoSave = true;
     setSfxMuted(false);
     set(createInitialStoreValues());
@@ -1122,40 +1516,86 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
   },
 }));
 
+function bindSaveLifecycleGuards(): void {
+  if (saveLifecycleBound || typeof window === 'undefined') {
+    return;
+  }
+  saveLifecycleBound = true;
+  const flushIfDirty = () => {
+    if ((hasDirtyMeta || hasDirtyCollection) && useGameStore.getState().hydrated) {
+      void useGameStore.getState().flushPendingSave();
+    }
+  };
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushIfDirty();
+      }
+    });
+  }
+  window.addEventListener('pagehide', flushIfDirty);
+}
+
+bindSaveLifecycleGuards();
+
 useGameStore.subscribe((state, prevState) => {
   if (!state.hydrated || suppressAutoSave) {
     return;
   }
 
-  const persistentChanged =
+  const metaChanged =
     state.level !== prevState.level ||
     state.currentXp !== prevState.currentXp ||
     state.gold !== prevState.gold ||
     state.pityCounter !== prevState.pityCounter ||
+    state.pityNewSCounter !== prevState.pityNewSCounter ||
+    state.specialDupStreak !== prevState.specialDupStreak ||
     state.packInventory !== prevState.packInventory ||
-    state.collection !== prevState.collection ||
     state.discoveredSpecialIds !== prevState.discoveredSpecialIds ||
     state.shop !== prevState.shop ||
     state.activePull !== prevState.activePull ||
     state.legendaryQueue !== prevState.legendaryQueue;
 
-  if (!persistentChanged) {
+  const collectionChanged = state.collection !== prevState.collection;
+
+  if (!metaChanged && !collectionChanged) {
     return;
   }
 
-  const snapshotSession = state.authSession;
-  const snapshotSave = extractPlayerSave(state);
+  if (metaChanged) hasDirtyMeta = true;
+  if (collectionChanged) hasDirtyCollection = true;
 
   if (typeof window === 'undefined') {
-    void enqueuePersist(snapshotSession, snapshotSave);
+    const m = hasDirtyMeta;
+    const c = hasDirtyCollection;
+    hasDirtyMeta = false;
+    hasDirtyCollection = false;
+    void enqueueSplitPersist(state.authSession, state, { meta: m, collection: c });
     return;
   }
 
-  if (persistDebounceId !== null) {
-    window.clearTimeout(persistDebounceId);
-  }
+  clearScheduledSaveTimers();
   persistDebounceId = window.setTimeout(() => {
     persistDebounceId = null;
-    void enqueuePersist(snapshotSession, snapshotSave);
-  }, 50);
+    const commitIdleSave = () => {
+      persistIdleId = null;
+      const latest = useGameStore.getState();
+      if (!latest.hydrated || suppressAutoSave || (!hasDirtyMeta && !hasDirtyCollection)) {
+        return;
+      }
+      const m = hasDirtyMeta;
+      const c = hasDirtyCollection;
+      hasDirtyMeta = false;
+      hasDirtyCollection = false;
+      void enqueueSplitPersist(latest.authSession, latest, { meta: m, collection: c });
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+      persistIdleId = window.requestIdleCallback(commitIdleSave, {
+        timeout: IDLE_SAVE_TIMEOUT_MS,
+      });
+    } else {
+      commitIdleSave();
+    }
+  }, AUTO_SAVE_DEBOUNCE_MS);
 });

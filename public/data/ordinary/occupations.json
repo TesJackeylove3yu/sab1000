@@ -1,0 +1,1560 @@
+[
+  {
+    "id": "occ-ai-mxdogqbe-0",
+    "name": "走方郎中",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-ai-mxdogqbe-1",
+    "name": "账房先生",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-ai-mxdogqbe-2",
+    "name": "批腮茶客",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-ai-mxdogqbe-3",
+    "name": "修脚师傅",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-potter",
+    "name": "陶工",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-shepherd",
+    "name": "牧羊人",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-copper-miner",
+    "name": "采铜匠",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-granary-keeper",
+    "name": "谷仓记事",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-stone-polisher",
+    "name": "石斧磨匠",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-ferryman",
+    "name": "渡口舟子",
+    "allowedEras": [
+      "上古",
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-reed-weaver",
+    "name": "苇席编工",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "middle-east",
+      "south-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-hunter-tracker",
+    "name": "山地猎手",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-salt-boiler",
+    "name": "煮盐工",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "mediterranean-classical"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-bone-carver",
+    "name": "骨雕工匠",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "middle-east"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-mudbrick-mason",
+    "name": "泥砖筑工",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": [
+      "middle-east",
+      "south-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-jade-polisher",
+    "name": "琢玉工匠",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-oracle-scribe",
+    "name": "祭司书吏",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-star-watcher",
+    "name": "星象观测者",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-bronze-founder",
+    "name": "青铜铸师",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "mediterranean-classical",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-polis-archon",
+    "name": "城邦执政",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-herb-elder",
+    "name": "医药长老",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-divination-scribe",
+    "name": "卜辞史官",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-nile-surveyor",
+    "name": "尼罗河丈地官",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-temple-architect",
+    "name": "神庙营造师",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "middle-east",
+      "south-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-chariot-wright",
+    "name": "战车制轮师",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-vedic-chanter",
+    "name": "吠陀诵师",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "south-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-flood-warden",
+    "name": "治水督工",
+    "allowedEras": [
+      "上古"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-amber-trader",
+    "name": "远途琥珀商",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-mason",
+    "name": "石匠",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-weaver",
+    "name": "织布工",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-courier",
+    "name": "驿站信使",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-vintner",
+    "name": "葡萄农",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "europe",
+      "middle-east"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-amphora-seller",
+    "name": "陶罐商贩",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "middle-east"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-bamboo-copyist",
+    "name": "竹简抄手",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-olive-presser",
+    "name": "榨油工",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-papyrus-binder",
+    "name": "莎草纸卷匠",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "middle-east",
+      "mediterranean-classical"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-bathhouse-keeper",
+    "name": "浴场司炉",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-lacquer-worker",
+    "name": "漆器髹匠",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-spice-sorter",
+    "name": "香料分拣工",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": [
+      "south-asia",
+      "middle-east"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-silk-reel",
+    "name": "缫丝工",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-rhetorician",
+    "name": "修辞学师",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-geometer",
+    "name": "几何学者",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "middle-east",
+      "south-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-fort-engineer",
+    "name": "筑城工程师",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-theater-musician",
+    "name": "剧场乐师",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "south-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-harbor-governor",
+    "name": "海港总督",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-taixue-doctor",
+    "name": "太学博士",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-calendar-scholar",
+    "name": "太史历算",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-caravan-master",
+    "name": "丝路大商队主",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "middle-east",
+      "south-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-aqueduct-surveyor",
+    "name": "引水渠总管",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-ayurveda-physician",
+    "name": "古印度名医",
+    "allowedEras": [
+      "古典",
+      "古代"
+    ],
+    "allowedCultures": [
+      "south-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-library-curator",
+    "name": "大图书馆藏书官",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-bell-founder",
+    "name": "编钟乐律师",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-blacksmith",
+    "name": "铁匠",
+    "allowedEras": [
+      "古代",
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-woodblock-carver",
+    "name": "书肆刻工",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-apothecary-clerk",
+    "name": "药铺伙计",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "europe",
+      "middle-east"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-teahouse-host",
+    "name": "茶寮掌柜",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-canal-boatman",
+    "name": "漕运船工",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-belltower-watch",
+    "name": "钟楼守夜人",
+    "allowedEras": [
+      "古代",
+      "近代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "mediterranean-classical"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-tavern-brewer",
+    "name": "修道院酿酒工",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "europe"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-porcelain-kiln",
+    "name": "青瓷窑工",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-parchment-prep",
+    "name": "羊皮纸匠",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "middle-east"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-storyteller",
+    "name": "瓦肆说书人",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-camel-driver",
+    "name": "驼队御手",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "middle-east"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-dye-master",
+    "name": "靛蓝染工",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "south-asia",
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-astronomer-royal",
+    "name": "天文历算师",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-navigator",
+    "name": "远航航海长",
+    "allowedEras": [
+      "古代",
+      "近代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "mediterranean-classical",
+      "east-asia",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-chronicle-editor",
+    "name": "典籍修撰官",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-court-painter",
+    "name": "皇家画师",
+    "allowedEras": [
+      "古代",
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-clockwork-master",
+    "name": "器械巧匠",
+    "allowedEras": [
+      "古代",
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-astrolabe-maker",
+    "name": "星盘校准师",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "middle-east",
+      "mediterranean-classical"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-glass-blower",
+    "name": "琉璃吹制大师",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "mediterranean-classical",
+      "europe"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-hanlin-compiler",
+    "name": "翰林院编修",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-alchemy-scholar",
+    "name": "炼金术学者",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-damascus-smith",
+    "name": "名剑锻造师",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "middle-east",
+      "east-asia"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-guild-syndic",
+    "name": "行会理事长",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "mediterranean-classical"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-monsoon-captain",
+    "name": "季风商船船长",
+    "allowedEras": [
+      "古代"
+    ],
+    "allowedCultures": [
+      "south-asia",
+      "middle-east"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-telegrapher",
+    "name": "电报员",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-textile-op",
+    "name": "纺织技工",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-typesetter",
+    "name": "报社排字员",
+    "allowedEras": [
+      "近代",
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-steam-stoker",
+    "name": "蒸汽机司炉",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-old-bookkeeper",
+    "name": "老店账房",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": [
+      "east-asia",
+      "europe",
+      "americas"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-dock-inspector",
+    "name": "码头验货员",
+    "allowedEras": [
+      "近代",
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-gaslight-lighter",
+    "name": "煤气灯点灯人",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "americas"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-horse-cabby",
+    "name": "马车车夫",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-rickshaw-puller",
+    "name": "洋车夫",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-watch-repair",
+    "name": "钟表修配匠",
+    "allowedEras": [
+      "近代",
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-windmill-miller",
+    "name": "磨坊机工",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "americas"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-printing-press",
+    "name": "铅印机工",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-ocean-cartographer",
+    "name": "远洋制图师",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-botanist-collector",
+    "name": "植物采集家",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-railway-engineer",
+    "name": "铁路总工程师",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-symphony-conductor",
+    "name": "交响乐指挥",
+    "allowedEras": [
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-pathology-researcher",
+    "name": "病理研究员",
+    "allowedEras": [
+      "近代",
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-optics-grinder",
+    "name": "精密光学磨镜师",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "americas"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-silver-plate-photo",
+    "name": "湿版摄影先驱",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-geology-surveyor",
+    "name": "地质勘探队长",
+    "allowedEras": [
+      "近代",
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-patent-examiner",
+    "name": "专利审查官",
+    "allowedEras": [
+      "近代",
+      "现代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "americas"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-steamship-chief",
+    "name": "远洋轮机长",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-taxidermist",
+    "name": "博物标本大师",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-opera-architect",
+    "name": "剧院声学设计师",
+    "allowedEras": [
+      "近代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "mediterranean-classical"
+    ],
+    "tier": "elite"
+  },
+  {
+    "id": "occ-radio-tech",
+    "name": "无线电技师",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-film-projectionist",
+    "name": "胶片放映员",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-night-dispatcher",
+    "name": "夜班调度员",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-garage-mechanic",
+    "name": "修理厂技工",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-catalog-librarian",
+    "name": "图书馆编目员",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-bus-conductor",
+    "name": "公交售票员",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-switchboard-op",
+    "name": "电话接线员",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-milkman",
+    "name": "清晨送奶工",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": [
+      "europe",
+      "americas"
+    ],
+    "tier": "common"
+  },
+  {
+    "id": "occ-supply-clerk",
+    "name": "百货柜台员",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-darkroom-printer",
+    "name": "暗房冲印员",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-typewriter-fixer",
+    "name": "打字机维修工",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-weather-observer",
+    "name": "气象观测员",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-radio-astronomer",
+    "name": "射电天文学家",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-bookbinder-restorer",
+    "name": "古籍修复装帧师",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-acoustic-consultant",
+    "name": "建筑声学顾问",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-crystal-scientist",
+    "name": "晶体材料专家",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-expedition-leader",
+    "name": "远洋科考队长",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-wind-tunnel-eng",
+    "name": "风洞气动工程师",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-analog-synth-eng",
+    "name": "模拟音频工程师",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-polar-meteorologist",
+    "name": "极地气象学家",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-bridge-structural",
+    "name": "大跨度桥梁总工",
+    "allowedEras": [
+      "现代",
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-cryptanalyst",
+    "name": "密码分析专家",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-radar-systems",
+    "name": "雷达系统架构师",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-cine-colorist",
+    "name": "电影胶片调色师",
+    "allowedEras": [
+      "现代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-convenience-clerk",
+    "name": "夜班便利店员",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-city-rider",
+    "name": "城市骑手",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-coffee-roaster",
+    "name": "咖啡烘焙师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-subway-maint",
+    "name": "地铁运维员",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-indie-bookstore",
+    "name": "独立书店主理人",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-data-annotator",
+    "name": "数据标注员",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-esports-ref",
+    "name": "网吧赛事裁判",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-podcast-editor",
+    "name": "播客剪辑师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-drone-pilot",
+    "name": "航拍飞手",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-pet-groomer",
+    "name": "宠物造型师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-live-sound-tech",
+    "name": "Livehouse调音员",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-warehouse-sorter",
+    "name": "智能仓拣货员",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "common"
+  },
+  {
+    "id": "occ-deepsea-pilot",
+    "name": "深海潜航员",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-quantum-cryo",
+    "name": "低温量子工程师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-orbit-analyst",
+    "name": "卫星轨道分析师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-storm-chaser",
+    "name": "极端气象摄影师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-kernel-maintainer",
+    "name": "开源内核架构师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-chip-litho",
+    "name": "光刻工艺专家",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-protein-fold",
+    "name": "结构生物学研究员",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-space-telemetry",
+    "name": "深空测控总师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-fusion-diag",
+    "name": "聚变堆诊断专家",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-volcano-drone",
+    "name": "火山无人探测专家",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-zk-cryptographer",
+    "name": "零知识证明研究员",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-bionic-prosthetic",
+    "name": "仿生机械设计师",
+    "allowedEras": [
+      "当代"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  }
+]

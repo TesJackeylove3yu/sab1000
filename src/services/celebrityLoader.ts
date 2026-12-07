@@ -1,4 +1,13 @@
+import { calculateCardGoldValue } from '../engine/pricing';
 import { CelebrityTemplate, HumanCard, RARITY_META } from '../types/card';
+import { SpecialCardRuntime } from '../types/specialCard';
+import {
+  buildSpecialPortraitAssetPath,
+  LEGACY_CELEBRITY_ID_MAP,
+  loadSpecialLibraryIfChanged,
+  PortraitQuality,
+  resolveCardPortraitUrl as resolveSpecialPortraitUrl,
+} from './specialLoader';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -48,30 +57,7 @@ export function isCelebrityTemplate(item: unknown): item is CelebrityTemplate {
   return true;
 }
 
-const LEGACY_CELEBRITY_ID_MAP: Readonly<Record<string, string>> = {
-  'chang-kaishen': 'jiang-jieshi',
-  'faker': 't1-faker',
-  'knight': 'blg-knight',
-  'zmjjkk': 'edg-zmjjkk',
-  'hui-jiayin': 'xu-jiayin',
-  'gumayusi': 't1-gumayusi',
-  'keria': 't1-keria',
-  'park-jae-hyuk': 'gen-ruler',
-  'canyon': 'gen-canyon',
-  'oner-mun-hyeon-jun': 't1-oner',
-  'zeus': 't1-zeus',
-  'new-fool-1': 'gen-chovy-special',
-  'zeus-copy': 't1-zeus-special',
-  'viper': 'blg-viper',
-  'xiaohu': 'rng-xiaohu',
-  'deft': 'drx-deft',
-  '369-bai-jiahao': 'tes-369',
-  '369-copy': 'tes-369-special',
-  'uzi-jian-zihao': 'rng-uzi',
-  'jackeylove': 'tes-jackeylove',
-  'elk': 'blg-elk',
-  'theshy': 'ig-theshy',
-};
+export const LEGACY_ID_MAP = LEGACY_CELEBRITY_ID_MAP;
 
 export function resolvePublicUrl(assetPath: string, baseOverride?: string): string {
   if (/^(https?:|data:|blob:)/i.test(assetPath)) {
@@ -114,15 +100,11 @@ export function appendCacheBustQuery(url: string, version?: string): string {
   return `${url}${sep}v=${encodeURIComponent(token)}`;
 }
 
-export function resolveCardPortraitUrl(card: Pick<HumanCard, 'portraitPath' | 'templateId' | 'portraitVersion'>): string | undefined {
-  const rawSrc =
-    card.portraitPath ??
-    (card.templateId ? `assets/celebrities/${card.templateId}.webp` : undefined);
-  if (!rawSrc) {
-    return undefined;
-  }
-  const resolved = resolvePublicUrl(rawSrc);
-  return appendCacheBustQuery(resolved, card.portraitVersion);
+export function resolveCardPortraitUrl(
+  card: Pick<HumanCard, 'portraitPath' | 'templateId' | 'portraitVersion' | 'rarity'>,
+  quality: PortraitQuality = 'full',
+): string | undefined {
+  return resolveSpecialPortraitUrl(card, quality);
 }
 
 export function templateToHumanCard(
@@ -154,8 +136,11 @@ export function templateToHumanCard(
     stats: { ...template.stats },
     talents: template.talents.map((t) => ({ ...t })),
     xpValue: template.customXp ?? meta.defaultXp,
-    goldValue: template.rarity === 'S' ? 0 : (template.customGold ?? meta.defaultGold),
-    portraitPath: template.portraitPath ?? `assets/celebrities/${template.id}.webp`,
+    goldValue:
+      template.rarity === 'S'
+        ? calculateCardGoldValue('S', template.totalScore)
+        : (template.customGold ?? meta.defaultGold),
+    portraitPath: template.portraitPath ?? buildSpecialPortraitAssetPath(template.rarity, template.id, 'full'),
     portraitVersion: template.portraitVersion,
     obtainedAt: 1764790000000,
   };
@@ -213,7 +198,7 @@ function areTemplateSyncedFieldsEqual(a: HumanCard, b: HumanCard): boolean {
 
 export function resolveCanonicalCelebrityId(
   rawId: string,
-  templates: readonly CelebrityTemplate[],
+  templates: readonly (CelebrityTemplate | SpecialCardRuntime)[],
 ): string {
   const trimmed = rawId.trim();
   if (!trimmed) return trimmed;
@@ -242,7 +227,7 @@ export function resolveCanonicalCelebrityId(
 
 export function syncDiscoveredSpecialIds(
   ids: readonly string[],
-  templates: readonly CelebrityTemplate[],
+  templates: readonly (CelebrityTemplate | SpecialCardRuntime)[],
 ): { ids: string[]; changed: boolean } {
   if (ids.length === 0) {
     return { ids: ids as string[], changed: false };
@@ -350,23 +335,36 @@ export function syncCardsWithCelebrityLibrary(
 }
 
 export async function loadCelebrityTemplates(): Promise<CelebrityTemplate[]> {
-  const baseUrl = resolvePublicUrl('data/celebrities.json');
-  const sep = baseUrl.includes('?') ? '&' : '?';
-  const response = await fetch(`${baseUrl}${sep}_t=${Date.now()}`, {
-    cache: 'no-store',
-  });
-  if (!response.ok) {
-    throw new Error(`Failed to load celebrities.json: ${response.status}`);
-  }
-  const raw: unknown = await response.json();
-  if (!Array.isArray(raw)) {
-    throw new Error('celebrities.json must export an array');
-  }
-  const validated: CelebrityTemplate[] = [];
-  for (const item of raw) {
-    if (isCelebrityTemplate(item)) {
-      validated.push(item);
-    }
-  }
-  return validated;
+  const { index } = await loadSpecialLibraryIfChanged(null, { useIdbCache: false });
+  return index.cards
+    .filter((c): c is SpecialCardRuntime & { rarity: 'S' | 'F' } => c.rarity === 'S' || c.rarity === 'F')
+    .map((c) => ({
+      id: c.id,
+      rarity: c.rarity,
+      name: c.name,
+      originalName: c.originalName,
+      gender: c.gender,
+      era: c.era,
+      civilization: c.civilization,
+      occupation: c.occupation,
+      shortBio: c.shortBio,
+      domainName: c.domainName,
+      domainRank: c.domainRank,
+      birthDate: c.birthYear < 0 ? `公元前${Math.abs(c.birthYear)}年` : `${c.birthYear}年`,
+      deathDate:
+        c.deathYear === null
+          ? null
+          : c.deathYear < 0
+            ? `公元前${Math.abs(c.deathYear)}年`
+            : `${c.deathYear}年`,
+      ageDisplay: '30岁',
+      stats: { ...c.stats },
+      talents: c.talents.map((t) => ({ ...t })),
+      totalScore: c.totalScore,
+      customXp: c.customXp,
+      customGold: c.customGold,
+      portraitPath: buildSpecialPortraitAssetPath(c.rarity, c.id, 'full'),
+      portraitVersion: c.portraitVersion,
+      legacyIds: c.legacyIds,
+    }));
 }

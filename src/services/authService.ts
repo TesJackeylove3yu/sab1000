@@ -7,15 +7,27 @@ import {
   AuthAdapter,
   AuthResult,
   AuthSession,
+  PlayerCollectionSaveState,
+  PlayerMetaSaveState,
   PlayerSaveState,
+  StoredCollectionItem,
 } from '../types/account';
 import { HumanCard } from '../types/card';
 import { PackInventory, ShopState } from '../types/shop';
+import { toStoredCollectionItems } from './specialLoader';
 
 const SESSION_KEY = 'hc:v1:session';
 const ACCOUNTS_KEY = 'hc:v1:accounts';
+
+// V1 旧单 Key（迁移时保留不删，作为安全兜底）
 const GUEST_SAVE_KEY = 'hc:v1:save:guest';
 const USER_SAVE_PREFIX = 'hc:v1:save:user:';
+
+// V2 冷热拆表双 Key
+const GUEST_META_KEY = 'hc:v2:meta:guest';
+const USER_META_PREFIX = 'hc:v2:meta:user:';
+const GUEST_COLLECTION_KEY = 'hc:v2:collection:guest';
+const USER_COLLECTION_PREFIX = 'hc:v2:collection:user:';
 
 export interface KeyValueDriver {
   get<T>(key: string): Promise<T | undefined>;
@@ -65,11 +77,13 @@ export function createGuestSession(): AuthSession {
 
 export function createDefaultPlayerSave(now: number = Date.now()): PlayerSaveState {
   return {
-    version: 1,
+    version: 2,
     level: 1,
     currentXp: 0,
     gold: INITIAL_GOLD,
     pityCounter: 0,
+    pityNewSCounter: 0,
+    specialDupStreak: 0,
     packInventory: createInitialPackInventory(),
     collection: [],
     shop: createInitialShopState(1, now),
@@ -108,15 +122,11 @@ function sanitizeShopState(raw: unknown, level: number, now: number): ShopState 
   return syncShopFreeRefreshes(shopCandidate, now);
 }
 
-function extractSpecialIdsFromCards(cards: readonly HumanCard[]): string[] {
+function extractSpecialIdsFromCards(cards: readonly StoredCollectionItem[]): string[] {
   const seen = new Set<string>();
   const result: string[] = [];
   for (const card of cards) {
-    if (
-      card.isCelebrity &&
-      (card.rarity === 'S' || card.rarity === 'F') &&
-      typeof card.templateId === 'string'
-    ) {
+    if (card.isCelebrity && typeof card.templateId === 'string') {
       const id = card.templateId.trim();
       if (id && !seen.has(id)) {
         seen.add(id);
@@ -129,7 +139,7 @@ function extractSpecialIdsFromCards(cards: readonly HumanCard[]): string[] {
 
 function sanitizeDiscoveredSpecialIds(
   rawIds: unknown,
-  fallbackCards: readonly HumanCard[],
+  fallbackCards: readonly StoredCollectionItem[],
 ): string[] {
   if (Array.isArray(rawIds)) {
     const seen = new Set<string>();
@@ -144,13 +154,29 @@ function sanitizeDiscoveredSpecialIds(
     }
     return result;
   }
-  // 旧存档尚未初始化 discoveredSpecialIds：扫描当前仓库/待结算卡牌自动回填
   return extractSpecialIdsFromCards(fallbackCards);
 }
 
-export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): PlayerSaveState {
+export function sanitizePlayerMeta(
+  raw: unknown,
+  fallbackCards: readonly StoredCollectionItem[] = [],
+  now: number = Date.now(),
+): PlayerMetaSaveState {
   if (!isRecord(raw)) {
-    return createDefaultPlayerSave(now);
+    return {
+      version: 2,
+      level: 1,
+      currentXp: 0,
+      gold: INITIAL_GOLD,
+      pityNewSCounter: 0,
+      specialDupStreak: 0,
+      packInventory: createInitialPackInventory(),
+      shop: createInitialShopState(1, now),
+      activePull: null,
+      legendaryQueue: [],
+      discoveredSpecialIds: extractSpecialIdsFromCards(fallbackCards),
+      updatedAt: now,
+    };
   }
 
   const level =
@@ -166,36 +192,47 @@ export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): Play
     typeof raw.gold === 'number' && Number.isFinite(raw.gold) && raw.gold >= 0
       ? Math.floor(raw.gold)
       : INITIAL_GOLD;
-  const pityCounter =
-    typeof raw.pityCounter === 'number' &&
-    Number.isFinite(raw.pityCounter) &&
-    raw.pityCounter >= 0
-      ? Math.floor(raw.pityCounter)
+
+  const rawPityNewS =
+    typeof raw.pityNewSCounter === 'number' &&
+    Number.isFinite(raw.pityNewSCounter) &&
+    raw.pityNewSCounter >= 0
+      ? Math.floor(raw.pityNewSCounter)
+      : typeof raw.pityCounter === 'number' &&
+          Number.isFinite(raw.pityCounter) &&
+          raw.pityCounter >= 0
+        ? Math.floor(raw.pityCounter)
+        : 0;
+
+  const specialDupStreak =
+    typeof raw.specialDupStreak === 'number' &&
+    Number.isFinite(raw.specialDupStreak) &&
+    raw.specialDupStreak >= 0
+      ? Math.floor(raw.specialDupStreak)
       : 0;
 
   const packInventory = sanitizePackInventory(raw.packInventory);
-  const collection = Array.isArray(raw.collection) ? (raw.collection as HumanCard[]) : [];
   const shop = sanitizeShopState(raw.shop, level, now);
   const activePull = isRecord(raw.activePull)
-    ? (raw.activePull as unknown as PlayerSaveState['activePull'])
+    ? (raw.activePull as unknown as PlayerMetaSaveState['activePull'])
     : null;
   const legendaryQueue = Array.isArray(raw.legendaryQueue)
-    ? (raw.legendaryQueue as PlayerSaveState['legendaryQueue'])
+    ? (raw.legendaryQueue as PlayerMetaSaveState['legendaryQueue'])
     : [];
   const discoveredSpecialIds = sanitizeDiscoveredSpecialIds(raw.discoveredSpecialIds, [
-    ...collection,
+    ...fallbackCards,
     ...(activePull?.cards ?? []),
     ...legendaryQueue.map((item) => item.card),
   ]);
 
   return {
-    version: 1,
+    version: 2,
     level,
     currentXp,
     gold,
-    pityCounter,
+    pityNewSCounter: rawPityNewS,
+    specialDupStreak,
     packInventory,
-    collection,
     shop,
     activePull,
     legendaryQueue,
@@ -204,6 +241,73 @@ export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): Play
       typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)
         ? raw.updatedAt
         : now,
+  };
+}
+
+export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): PlayerSaveState {
+  if (!isRecord(raw)) {
+    return createDefaultPlayerSave(now);
+  }
+
+  const rawCollection = Array.isArray(raw.collection)
+    ? (raw.collection as HumanCard[])
+    : [];
+  const storedCollection =
+    rawCollection.length > 0
+      ? toStoredCollectionItems(rawCollection)
+      : Array.isArray(raw.storedCollection)
+        ? (raw.storedCollection as StoredCollectionItem[])
+        : [];
+  const meta = sanitizePlayerMeta(raw, storedCollection, now);
+
+  return {
+    version: 2,
+    level: meta.level,
+    currentXp: meta.currentXp,
+    gold: meta.gold,
+    pityCounter: meta.pityNewSCounter,
+    pityNewSCounter: meta.pityNewSCounter,
+    specialDupStreak: meta.specialDupStreak,
+    packInventory: meta.packInventory,
+    collection: rawCollection,
+    storedCollection,
+    shop: meta.shop,
+    activePull: meta.activePull,
+    legendaryQueue: meta.legendaryQueue,
+    discoveredSpecialIds: meta.discoveredSpecialIds,
+    updatedAt: meta.updatedAt,
+  };
+}
+
+function toMetaFromSave(save: PlayerSaveState, now: number = Date.now()): PlayerMetaSaveState {
+  return {
+    version: 2,
+    level: save.level,
+    currentXp: save.currentXp,
+    gold: save.gold,
+    pityNewSCounter: save.pityNewSCounter ?? save.pityCounter ?? 0,
+    specialDupStreak: save.specialDupStreak ?? 0,
+    packInventory: save.packInventory,
+    shop: save.shop,
+    activePull: save.activePull,
+    legendaryQueue: save.legendaryQueue,
+    discoveredSpecialIds: save.discoveredSpecialIds ?? [],
+    updatedAt: now,
+  };
+}
+
+function toCollectionFromSave(
+  save: PlayerSaveState,
+  now: number = Date.now(),
+): PlayerCollectionSaveState {
+  const items =
+    save.collection.length > 0
+      ? toStoredCollectionItems(save.collection)
+      : (save.storedCollection ?? []);
+  return {
+    version: 2,
+    items,
+    updatedAt: now,
   };
 }
 
@@ -227,9 +331,6 @@ function generateSaltHex(): string {
   return bytesToHex(bytes);
 }
 
-/**
- * 纯 TypeScript SHA-256 仅作为非安全上下文兜底；浏览器与现代测试环境优先走 Web Crypto API。
- */
 function sha256FallbackHex(message: string): string {
   const K = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -350,8 +451,24 @@ function generatePlayerId(existing: Record<string, AccountRecord>): string {
   return `HC-${Date.now().toString().slice(-6)}`;
 }
 
-function userSaveKey(usernameKey: string): string {
-  return `${USER_SAVE_PREFIX}${usernameKey}`;
+function resolveScopeKeys(session: AuthSession): {
+  metaKey: string;
+  collectionKey: string;
+  legacyKey: string;
+} {
+  if (session.mode === 'user' && session.username) {
+    const userKey = session.username.trim().toLowerCase();
+    return {
+      metaKey: `${USER_META_PREFIX}${userKey}`,
+      collectionKey: `${USER_COLLECTION_PREFIX}${userKey}`,
+      legacyKey: `${USER_SAVE_PREFIX}${userKey}`,
+    };
+  }
+  return {
+    metaKey: GUEST_META_KEY,
+    collectionKey: GUEST_COLLECTION_KEY,
+    legacyKey: GUEST_SAVE_KEY,
+  };
 }
 
 export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver()): AuthAdapter {
@@ -386,23 +503,95 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
     };
   }
 
-  async function saveCurrentState(session: AuthSession, saveState: PlayerSaveState): Promise<void> {
-    const clean = sanitizePlayerSave(saveState, Date.now());
-    if (session.mode === 'user' && session.username) {
-      await driver.set(userSaveKey(session.username.trim().toLowerCase()), clean);
-    } else {
-      await driver.set(GUEST_SAVE_KEY, clean);
-    }
+  async function saveMetaState(
+    session: AuthSession,
+    metaState: PlayerMetaSaveState,
+  ): Promise<void> {
+    const { metaKey } = resolveScopeKeys(session);
+    await driver.set(metaKey, metaState);
+  }
+
+  async function saveCollectionState(
+    session: AuthSession,
+    collectionState: PlayerCollectionSaveState,
+  ): Promise<void> {
+    const { collectionKey } = resolveScopeKeys(session);
+    await driver.set(collectionKey, collectionState);
+  }
+
+  async function saveCurrentState(
+    session: AuthSession,
+    saveState: PlayerSaveState,
+    options?: { skipSanitize?: boolean },
+  ): Promise<void> {
+    const now = Date.now();
+    const clean = options?.skipSanitize
+      ? saveState
+      : sanitizePlayerSave(saveState, now);
+    const meta = toMetaFromSave(clean, now);
+    const collection = toCollectionFromSave(clean, now);
+    await Promise.all([
+      saveMetaState(session, meta),
+      saveCollectionState(session, collection),
+    ]);
   }
 
   async function loadSaveForSession(session: AuthSession): Promise<PlayerSaveState> {
     const now = Date.now();
-    if (session.mode === 'user' && session.username) {
-      const raw = await driver.get<unknown>(userSaveKey(session.username.trim().toLowerCase()));
-      return sanitizePlayerSave(raw, now);
+    const { metaKey, collectionKey, legacyKey } = resolveScopeKeys(session);
+    const [rawMeta, rawCollection] = await Promise.all([
+      driver.get<unknown>(metaKey),
+      driver.get<unknown>(collectionKey),
+    ]);
+
+    if (isRecord(rawMeta) || isRecord(rawCollection)) {
+      const items: StoredCollectionItem[] =
+        isRecord(rawCollection) && Array.isArray(rawCollection.items)
+          ? (rawCollection.items as StoredCollectionItem[])
+          : Array.isArray(rawCollection)
+            ? (rawCollection as StoredCollectionItem[])
+            : [];
+      const meta = sanitizePlayerMeta(rawMeta, items, now);
+      return {
+        version: 2,
+        level: meta.level,
+        currentXp: meta.currentXp,
+        gold: meta.gold,
+        pityCounter: meta.pityNewSCounter,
+        pityNewSCounter: meta.pityNewSCounter,
+        specialDupStreak: meta.specialDupStreak,
+        packInventory: meta.packInventory,
+        collection: items as HumanCard[],
+        storedCollection: items,
+        shop: meta.shop,
+        activePull: meta.activePull,
+        legendaryQueue: meta.legendaryQueue,
+        discoveredSpecialIds: meta.discoveredSpecialIds,
+        updatedAt: meta.updatedAt,
+      };
     }
-    const rawGuest = await driver.get<unknown>(GUEST_SAVE_KEY);
-    return sanitizePlayerSave(rawGuest, now);
+
+    // 未找到 V2 冷热双 Key：探测并无损迁移 V1 单 Key 存档（迁移后保留旧 Key 作兜底）
+    const rawLegacy = await driver.get<unknown>(legacyKey);
+    if (isRecord(rawLegacy)) {
+      const migrated = sanitizePlayerSave(rawLegacy, now);
+      const storedItems = toStoredCollectionItems(migrated.collection);
+      const migratedWithRefs: PlayerSaveState = {
+        ...migrated,
+        storedCollection: storedItems,
+      };
+      await Promise.all([
+        driver.set(metaKey, toMetaFromSave(migratedWithRefs, now)),
+        driver.set(collectionKey, {
+          version: 2,
+          items: storedItems,
+          updatedAt: now,
+        } satisfies PlayerCollectionSaveState),
+      ]);
+      return migratedWithRefs;
+    }
+
+    return createDefaultPlayerSave(now);
   }
 
   async function listAccounts(): Promise<string[]> {
@@ -457,16 +646,20 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
     accounts[usernameCheck.key] = record;
 
     await saveAccountsMap(accounts);
-    await driver.set(userSaveKey(usernameCheck.key), inheritedSave);
-    // 注册绑定后重置游客存档槽，避免退出登录后出现同一张卡的同设备克隆
-    await driver.del(GUEST_SAVE_KEY);
-
     const nextSession: AuthSession = {
       mode: 'user',
       username: record.username,
       playerId: record.playerId,
       createdAt: record.createdAt,
     };
+    await saveCurrentState(nextSession, inheritedSave, { skipSanitize: true });
+    // 注册绑定后重置游客存档槽（含 V1/V2），避免退出登录后出现同一张卡的同设备克隆
+    await Promise.all([
+      driver.del(GUEST_META_KEY),
+      driver.del(GUEST_COLLECTION_KEY),
+      driver.del(GUEST_SAVE_KEY),
+    ]);
+
     await driver.set(SESSION_KEY, nextSession);
 
     const knownAccounts = Object.values(accounts)
@@ -504,7 +697,6 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
       return { ok: false, error: '密码错误，请重新输入' };
     }
 
-    // 切换前先落盘当前会话存档，确保原账号或游客进度不丢失
     await saveCurrentState(currentSession, currentSave);
 
     const now = Date.now();
@@ -519,8 +711,7 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
     };
     await driver.set(SESSION_KEY, nextSession);
 
-    const rawUserSave = await driver.get<unknown>(userSaveKey(key));
-    const saveState = sanitizePlayerSave(rawUserSave, now);
+    const saveState = await loadSaveForSession(nextSession);
     const knownAccounts = Object.values(accounts)
       .sort((a, b) => b.lastLoginAt - a.lastLoginAt)
       .map((a) => a.username);
@@ -577,8 +768,7 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
 
     const guestSession = createGuestSession();
     await driver.set(SESSION_KEY, guestSession);
-    const rawGuest = await driver.get<unknown>(GUEST_SAVE_KEY);
-    const saveState = sanitizePlayerSave(rawGuest, Date.now());
+    const saveState = await loadSaveForSession(guestSession);
     const knownAccounts = await listAccounts();
 
     return {
@@ -593,6 +783,8 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
     getSession,
     loadInitialSessionAndSave,
     saveCurrentState,
+    saveMetaState,
+    saveCollectionState,
     register,
     login,
     changePassword,

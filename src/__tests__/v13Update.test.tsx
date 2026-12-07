@@ -16,10 +16,41 @@ import {
 } from '../services/authService';
 import { useGameStore } from '../store/useGameStore';
 import { CelebrityTemplate, HumanCard } from '../types/card';
+import { SpecialCardRuntime } from '../types/specialCard';
+import { rollRandomSpecialAge } from '../services/specialAge';
 
 function loadCelebrities(): CelebrityTemplate[] {
-  const filePath = resolve(process.cwd(), 'public/data/celebrities.json');
-  return JSON.parse(readFileSync(filePath, 'utf-8')) as CelebrityTemplate[];
+  const sCards = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
+  ) as SpecialCardRuntime[];
+  const fCards = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
+  ) as SpecialCardRuntime[];
+  return [...sCards, ...fCards].map((c) => {
+    const life = rollRandomSpecialAge(c.birthYear, c.deathYear, { rng: () => 0.5 });
+    return {
+      id: c.id,
+      rarity: c.rarity === 'F' ? 'F' : 'S',
+      name: c.name,
+      originalName: c.originalName,
+      gender: c.gender,
+      era: c.era,
+      civilization: c.civilization,
+      occupation: c.occupation,
+      shortBio: c.shortBio,
+      domainName: c.domainName,
+      domainRank: c.domainRank,
+      birthDate: life.birthDate,
+      deathDate: life.deathDate,
+      ageDisplay: life.ageDisplay,
+      remainingLifespan: life.remainingLifespan,
+      stats: c.stats,
+      talents: c.talents,
+      totalScore: c.totalScore,
+      customXp: c.customXp,
+      customGold: c.customGold,
+    };
+  });
 }
 
 beforeEach(() => {
@@ -35,7 +66,7 @@ afterEach(() => {
 describe('V1.3 naming, discovery tracking, legacy migration, and lock protection', () => {
   it('updates index.html title to 原区 and removes 炫彩色卡包 from packs config', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf-8');
-    expect(html).toContain('<title>原区</title>');
+    expect(html).toMatch(/<title>原区[^<]*<\/title>/);
     expect(html).not.toContain('暂未命名');
     expect(PACK_CONFIG_MAP.prismatic.label).toBe('炫彩卡包');
   });
@@ -133,6 +164,8 @@ describe('V1.3 naming, discovery tracking, legacy migration, and lock protection
     const spy = vi.spyOn(gachaEngine, 'openPackTenPull').mockReturnValue({
       cards: mockedCards,
       nextPityCounter: 6,
+      nextPityNewSCounter: 6,
+      nextSpecialDupStreak: 0,
       totalXp: 1000,
       totalGold: 14,
       pityTriggeredCount: 0,
@@ -204,6 +237,8 @@ describe('V1.3 naming, discovery tracking, legacy migration, and lock protection
         ...Array.from({ length: 9 }, (_, idx) => ({ ...ordinarySample, uid: `ord-b-${idx}` })),
       ],
       nextPityCounter: 9,
+      nextPityNewSCounter: 9,
+      nextSpecialDupStreak: 1,
       totalXp: 309,
       totalGold: 18,
       pityTriggeredCount: 0,
@@ -344,7 +379,7 @@ describe('V1.3 naming, discovery tracking, legacy migration, and lock protection
     // 点一键卖出时包含未锁定 F 卡：先弹出提醒，点取消保留全部卡
     fireEvent.click(screen.getByTestId('sell-all-btn'));
     const dialog = screen.getByTestId('sell-all-special-confirm-dialog');
-    expect(dialog).toHaveTextContent(`${fTemplate.name}即将被卖出，确定要出售他吗？`);
+    expect(dialog).toHaveTextContent(`本次出售包含 1 张区卡，共可获得 ${dCard.goldValue}G，确认出售吗？`);
 
     fireEvent.click(screen.getByTestId('sell-all-special-cancel-btn'));
     expect(screen.queryByTestId('sell-all-special-confirm-dialog')).not.toBeInTheDocument();
@@ -364,5 +399,76 @@ describe('V1.3 naming, discovery tracking, legacy migration, and lock protection
     expect(progressEl.className).toContain('mt-3.5');
     expect(progressEl.className).toContain('gap-x-3');
     expect(progressEl.textContent).toMatch(/^特殊 \d+\/\d+\|神 \d+\/\d+\|区 \d+\/\d+$/);
+  });
+
+  it('batches profile grid rendering to 24 initial cards while select-all selects all 60 filtered cards and visibilitychange flushes dirty save', async () => {
+    const sample = buildPhase0PreviewCards();
+    const dTpl = sample.find((c) => c.rarity === 'D')!;
+    const sTpl = sample.find((c) => c.rarity === 'S')!;
+    const largeCollection: HumanCard[] = Array.from({ length: 60 }, (_, idx) => ({
+      ...(idx === 59 ? sTpl : dTpl),
+      uid: `bulk-card-${idx}`,
+      name: idx === 59 ? sTpl.name : `普通人${idx}`,
+      serialNumber: String(idx + 1).padStart(12, '0'),
+      obtainedAt: 1764790000000 + idx,
+    }));
+
+    useGameStore.setState({
+      hydrated: true,
+      collection: largeCollection,
+    });
+
+    render(<App />);
+    // 默认在开包页，离屏仓库与商店挂有 .tab-inactive
+    expect(screen.getByTestId('page-shop').className).toContain('tab-inactive');
+    expect(screen.getByTestId('page-profile').className).toContain('tab-inactive');
+    expect(screen.getByTestId('page-pack').className).not.toContain('tab-inactive');
+
+    // 切到库存页，仅首屏渲染 24 张卡，且存在触底加载哨兵；S 卡在列表中走轻量 grid 样式
+    fireEvent.click(screen.getByTestId('nav-tab-profile'));
+    expect(screen.getByTestId('page-profile').className).not.toContain('tab-inactive');
+    const grid = screen.getByTestId('collection-grid');
+    expect(grid.children).toHaveLength(24);
+    expect(screen.getByTestId('collection-load-more-sentinel')).toBeInTheDocument();
+
+    const sCardInGrid = grid.querySelector('[data-testid="human-card-S"]');
+    expect(sCardInGrid?.className).toContain('s-card-prism-ring-grid');
+
+    // 在库存卡面上横向右滑回开包页，松手后的尾随 click 不得误触弹出卡牌详情框
+    const firstCardInProfile = grid.children[0] as HTMLElement;
+    const shell = screen.getByTestId('main-swipe-shell');
+    fireEvent.touchStart(firstCardInProfile, {
+      touches: [{ clientX: 20, clientY: 200 }],
+    });
+    fireEvent.touchMove(shell, {
+      touches: [{ clientX: 160, clientY: 205 }],
+    });
+    fireEvent.touchEnd(shell, {
+      changedTouches: [{ clientX: 160, clientY: 205 }],
+    });
+    fireEvent.click(sCardInGrid!);
+    expect(useGameStore.getState().activeTab).toBe('pack');
+    expect(screen.queryByTestId('card-inspect-modal')).toBeNull();
+
+    // 切回库存页测试第 5 排全选按钮仍选中全部 60 张（含尚未滚到底部的卡片）
+    fireEvent.click(screen.getByTestId('nav-tab-profile'));
+    fireEvent.click(screen.getByTestId('profile-select-all-btn'));
+    expect(screen.getByTestId('selection-sell-btn')).toHaveTextContent(/出售\(\d+G\)/);
+    // 批量锁定全部未锁定卡片后立即切后台 visibilitychange 兜底落盘
+    const flushSpy = vi.spyOn(useGameStore.getState(), 'flushPendingSave');
+    fireEvent.click(screen.getByTestId('selection-lock-btn'));
+    expect(useGameStore.getState().collection.every((c) => c.isLocked === true)).toBe(true);
+
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'hidden',
+    });
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(flushSpy).toHaveBeenCalled();
+
+    Object.defineProperty(document, 'visibilityState', {
+      configurable: true,
+      get: () => 'visible',
+    });
   });
 });

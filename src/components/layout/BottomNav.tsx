@@ -5,6 +5,7 @@ const NAV_ITEMS: readonly { tab: NavTab; label: string }[] = [
   { tab: 'shop', label: '商店' },
   { tab: 'pack', label: '开包' },
   { tab: 'profile', label: '库存' },
+  { tab: 'synthesis', label: '合成' },
 ] as const;
 
 export function BottomNav() {
@@ -32,7 +33,7 @@ export function BottomNav() {
                 onClick={() => setActiveTab(item.tab)}
                 data-testid={`nav-tab-${item.tab}`}
                 aria-current={isActive ? 'page' : undefined}
-                className={`cursor-pointer rounded-[7px] px-3 py-1.5 text-sm leading-none transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                className={`cursor-pointer rounded-[7px] px-3 py-1.5 text-sm leading-none disabled:cursor-not-allowed disabled:opacity-40 ${
                   isActive
                     ? 'font-semibold text-white'
                     : 'font-normal text-white/45 hover:text-white/80'

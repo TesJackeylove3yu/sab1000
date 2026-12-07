@@ -1,0 +1,2112 @@
+[
+  {
+    "id": "china",
+    "civilization": "中国",
+    "nameOrder": "family-first",
+    "cultureGroup": "east-asia",
+    "allowedEras": [
+      "上古",
+      "古典",
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "姬",
+            "orig": "Ji"
+          },
+          {
+            "cn": "姜",
+            "orig": "Jiang"
+          },
+          {
+            "cn": "嬴",
+            "orig": "Ying"
+          },
+          {
+            "cn": "公孙",
+            "orig": "Gongsun"
+          },
+          {
+            "cn": "司马",
+            "orig": "Sima"
+          },
+          {
+            "cn": "裴",
+            "orig": "Pei"
+          },
+          {
+            "cn": "崔",
+            "orig": "Cui"
+          },
+          {
+            "cn": "卢",
+            "orig": "Lu"
+          },
+          {
+            "cn": "柳",
+            "orig": "Liu"
+          },
+          {
+            "cn": "苏",
+            "orig": "Su"
+          },
+          {
+            "cn": "吴",
+            "orig": "New"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "景行",
+            "orig": "Jingxing"
+          },
+          {
+            "cn": "怀远",
+            "orig": "Huaiyuan"
+          },
+          {
+            "cn": "子谦",
+            "orig": "Ziqian"
+          },
+          {
+            "cn": "敬亭",
+            "orig": "Jingting"
+          },
+          {
+            "cn": "伯庸",
+            "orig": "Boyong"
+          },
+          {
+            "cn": "仲卿",
+            "orig": "Zhongqing"
+          },
+          {
+            "cn": "玄龄",
+            "orig": "Xuanling"
+          },
+          {
+            "cn": "长风",
+            "orig": "Changfeng"
+          },
+          {
+            "cn": "墨池",
+            "orig": "Mochi"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "素清",
+            "orig": "Suqing"
+          },
+          {
+            "cn": "若水",
+            "orig": "Ruoshui"
+          },
+          {
+            "cn": "望舒",
+            "orig": "Wangshu"
+          },
+          {
+            "cn": "疏桐",
+            "orig": "Shutong"
+          },
+          {
+            "cn": "婉兮",
+            "orig": "Wanxi"
+          },
+          {
+            "cn": "清晏",
+            "orig": "Qingyan"
+          },
+          {
+            "cn": "佩兰",
+            "orig": "Peilan"
+          },
+          {
+            "cn": "云裳",
+            "orig": "Yunshang"
+          },
+          {
+            "cn": "令仪",
+            "orig": "Lingyi"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "陈",
+            "orig": "Chen"
+          },
+          {
+            "cn": "林",
+            "orig": "Lin"
+          },
+          {
+            "cn": "周",
+            "orig": "Zhou"
+          },
+          {
+            "cn": "沈",
+            "orig": "Shen"
+          },
+          {
+            "cn": "顾",
+            "orig": "Gu"
+          },
+          {
+            "cn": "宋",
+            "orig": "Song"
+          },
+          {
+            "cn": "许",
+            "orig": "Xu"
+          },
+          {
+            "cn": "谢",
+            "orig": "Xie"
+          },
+          {
+            "cn": "张",
+            "orig": "Zhang"
+          },
+          {
+            "cn": "王",
+            "orig": "Wang"
+          },
+          {
+            "cn": "屎",
+            "orig": "New"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "志明",
+            "orig": "Zhiming"
+          },
+          {
+            "cn": "建国",
+            "orig": "Jianguo"
+          },
+          {
+            "cn": "明哲",
+            "orig": "Mingzhe"
+          },
+          {
+            "cn": "浩然",
+            "orig": "Haoran"
+          },
+          {
+            "cn": "宇轩",
+            "orig": "Yuxuan"
+          },
+          {
+            "cn": "文博",
+            "orig": "Wenbo"
+          },
+          {
+            "cn": "书言",
+            "orig": "Shuyan"
+          },
+          {
+            "cn": "闻舟",
+            "orig": "Wenzhou"
+          },
+          {
+            "cn": "向阳",
+            "orig": "Xiangyang"
+          },
+          {
+            "cn": "潮君",
+            "orig": "New"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "知夏",
+            "orig": "Zhixia"
+          },
+          {
+            "cn": "微澜",
+            "orig": "Weilan"
+          },
+          {
+            "cn": "舒怀",
+            "orig": "Shuhuai"
+          },
+          {
+            "cn": "晓梅",
+            "orig": "Xiaomei"
+          },
+          {
+            "cn": "雨桐",
+            "orig": "Yutong"
+          },
+          {
+            "cn": "思琪",
+            "orig": "Siqi"
+          },
+          {
+            "cn": "嘉宁",
+            "orig": "Jianing"
+          },
+          {
+            "cn": "静宜",
+            "orig": "Jingyi"
+          },
+          {
+            "cn": "若琳",
+            "orig": "Ruolin"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "japan",
+    "civilization": "日本",
+    "nameOrder": "family-first",
+    "cultureGroup": "east-asia",
+    "allowedEras": [
+      "古典",
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "藤原",
+            "orig": "Fujiwara"
+          },
+          {
+            "cn": "源",
+            "orig": "Minamoto"
+          },
+          {
+            "cn": "平",
+            "orig": "Taira"
+          },
+          {
+            "cn": "橘",
+            "orig": "Tachibana"
+          },
+          {
+            "cn": "织田",
+            "orig": "Oda"
+          },
+          {
+            "cn": "浅井",
+            "orig": "Azai"
+          },
+          {
+            "cn": "北条",
+            "orig": "Hōjō"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "道长",
+            "orig": "Michinaga"
+          },
+          {
+            "cn": "清盛",
+            "orig": "Kiyomori"
+          },
+          {
+            "cn": "正成",
+            "orig": "Masashige"
+          },
+          {
+            "cn": "信玄",
+            "orig": "Shingen"
+          },
+          {
+            "cn": "宗矩",
+            "orig": "Munenori"
+          },
+          {
+            "cn": "半兵卫",
+            "orig": "Hanbei"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "紫式",
+            "orig": "Murasaki"
+          },
+          {
+            "cn": "静御",
+            "orig": "Shizuka"
+          },
+          {
+            "cn": "千代",
+            "orig": "Chiyo"
+          },
+          {
+            "cn": "阿市",
+            "orig": "Oichi"
+          },
+          {
+            "cn": "玉子",
+            "orig": "Tamako"
+          },
+          {
+            "cn": "归蝶",
+            "orig": "Kichō"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "佐藤",
+            "orig": "Satō"
+          },
+          {
+            "cn": "高桥",
+            "orig": "Takahashi"
+          },
+          {
+            "cn": "小林",
+            "orig": "Kobayashi"
+          },
+          {
+            "cn": "渡边",
+            "orig": "Watanabe"
+          },
+          {
+            "cn": "森田",
+            "orig": "Morita"
+          },
+          {
+            "cn": "田中",
+            "orig": "Tanaka"
+          },
+          {
+            "cn": "山本",
+            "orig": "Yamamoto"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "健一",
+            "orig": "Kenichi"
+          },
+          {
+            "cn": "诚司",
+            "orig": "Seiji"
+          },
+          {
+            "cn": "宗介",
+            "orig": "Sōsuke"
+          },
+          {
+            "cn": "悠真",
+            "orig": "Yūma"
+          },
+          {
+            "cn": "清隆",
+            "orig": "Kiyotaka"
+          },
+          {
+            "cn": "翔太",
+            "orig": "Shōta"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "真由美",
+            "orig": "Mayumi"
+          },
+          {
+            "cn": "千寻",
+            "orig": "Chihiro"
+          },
+          {
+            "cn": "美咲",
+            "orig": "Misaki"
+          },
+          {
+            "cn": "绫乃",
+            "orig": "Ayano"
+          },
+          {
+            "cn": "静香",
+            "orig": "Shizuka"
+          },
+          {
+            "cn": "葵",
+            "orig": "Aoi"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "uk",
+    "civilization": "英国",
+    "nameOrder": "given-first",
+    "cultureGroup": "europe",
+    "allowedEras": [
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "兰开斯特",
+            "orig": "Lancaster"
+          },
+          {
+            "cn": "约克",
+            "orig": "York"
+          },
+          {
+            "cn": "珀西",
+            "orig": "Percy"
+          },
+          {
+            "cn": "莫蒂默",
+            "orig": "Mortimer"
+          },
+          {
+            "cn": "内维尔",
+            "orig": "Neville"
+          },
+          {
+            "cn": "博福特",
+            "orig": "Beaufort"
+          },
+          {
+            "cn": "菲茨罗伊",
+            "orig": "FitzRoy"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "埃塞尔雷德",
+            "orig": "Æthelred"
+          },
+          {
+            "cn": "戈德温",
+            "orig": "Godwin"
+          },
+          {
+            "cn": "罗杰",
+            "orig": "Roger"
+          },
+          {
+            "cn": "沃尔特",
+            "orig": "Walter"
+          },
+          {
+            "cn": "休",
+            "orig": "Hugh"
+          },
+          {
+            "cn": "杰弗里",
+            "orig": "Geoffrey"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "玛蒂尔达",
+            "orig": "Matilda"
+          },
+          {
+            "cn": "伊迪丝",
+            "orig": "Edith"
+          },
+          {
+            "cn": "阿德莱德",
+            "orig": "Adelaide"
+          },
+          {
+            "cn": "菲利帕",
+            "orig": "Philippa"
+          },
+          {
+            "cn": "玛格丽特",
+            "orig": "Margaret"
+          },
+          {
+            "cn": "琼",
+            "orig": "Joan"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "哈里斯",
+            "orig": "Harris"
+          },
+          {
+            "cn": "惠特克",
+            "orig": "Whitaker"
+          },
+          {
+            "cn": "阿什顿",
+            "orig": "Ashton"
+          },
+          {
+            "cn": "卡特",
+            "orig": "Carter"
+          },
+          {
+            "cn": "格林伍德",
+            "orig": "Greenwood"
+          },
+          {
+            "cn": "班克罗夫特",
+            "orig": "Bancroft"
+          },
+          {
+            "cn": "特纳",
+            "orig": "Turner"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "亚瑟",
+            "orig": "Arthur"
+          },
+          {
+            "cn": "奥利弗",
+            "orig": "Oliver"
+          },
+          {
+            "cn": "爱德华",
+            "orig": "Edward"
+          },
+          {
+            "cn": "托马斯",
+            "orig": "Thomas"
+          },
+          {
+            "cn": "朱利安",
+            "orig": "Julian"
+          },
+          {
+            "cn": "哈里",
+            "orig": "Harry"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "夏洛特",
+            "orig": "Charlotte"
+          },
+          {
+            "cn": "埃莉诺",
+            "orig": "Eleanor"
+          },
+          {
+            "cn": "克拉拉",
+            "orig": "Clara"
+          },
+          {
+            "cn": "比阿特丽斯",
+            "orig": "Beatrice"
+          },
+          {
+            "cn": "艾丽斯",
+            "orig": "Alice"
+          },
+          {
+            "cn": "艾米莉亚",
+            "orig": "Amelia"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "france",
+    "civilization": "法国",
+    "nameOrder": "given-first",
+    "cultureGroup": "europe",
+    "allowedEras": [
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "瓦卢瓦",
+            "orig": "Valois"
+          },
+          {
+            "cn": "蒙福尔",
+            "orig": "Montfort"
+          },
+          {
+            "cn": "库西",
+            "orig": "Coucy"
+          },
+          {
+            "cn": "贝里",
+            "orig": "Berry"
+          },
+          {
+            "cn": "布卢瓦",
+            "orig": "Blois"
+          },
+          {
+            "cn": "蒂雷纳",
+            "orig": "Turenne"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "罗兰",
+            "orig": "Roland"
+          },
+          {
+            "cn": "戈弗鲁瓦",
+            "orig": "Godefroy"
+          },
+          {
+            "cn": "吉约姆",
+            "orig": "Guillaume"
+          },
+          {
+            "cn": "蒂博",
+            "orig": "Thibault"
+          },
+          {
+            "cn": "贝尔特朗",
+            "orig": "Bertrand"
+          },
+          {
+            "cn": "雨果",
+            "orig": "Hugues"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "阿莉埃诺",
+            "orig": "Aliénor"
+          },
+          {
+            "cn": "布朗什",
+            "orig": "Blanche"
+          },
+          {
+            "cn": "约兰德",
+            "orig": "Yolande"
+          },
+          {
+            "cn": "伊莎贝尔",
+            "orig": "Isabeau"
+          },
+          {
+            "cn": "梅丽桑德",
+            "orig": "Mélisende"
+          },
+          {
+            "cn": "克洛蒂尔德",
+            "orig": "Clotilde"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "博蒙特",
+            "orig": "Beaumont"
+          },
+          {
+            "cn": "莫雷尔",
+            "orig": "Morel"
+          },
+          {
+            "cn": "德拉库尔",
+            "orig": "Delacroix"
+          },
+          {
+            "cn": "勒费夫尔",
+            "orig": "Lefèvre"
+          },
+          {
+            "cn": "谢瓦利埃",
+            "orig": "Chevalier"
+          },
+          {
+            "cn": "杜邦",
+            "orig": "Dupont"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "亨利",
+            "orig": "Henri"
+          },
+          {
+            "cn": "吕克",
+            "orig": "Luc"
+          },
+          {
+            "cn": "安托万",
+            "orig": "Antoine"
+          },
+          {
+            "cn": "马塞尔",
+            "orig": "Marcel"
+          },
+          {
+            "cn": "克洛德",
+            "orig": "Claude"
+          },
+          {
+            "cn": "朱利安",
+            "orig": "Julien"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "卡米耶",
+            "orig": "Camille"
+          },
+          {
+            "cn": "伊莲娜",
+            "orig": "Hélène"
+          },
+          {
+            "cn": "玛戈",
+            "orig": "Margot"
+          },
+          {
+            "cn": "克莱尔",
+            "orig": "Claire"
+          },
+          {
+            "cn": "热纳维耶芙",
+            "orig": "Geneviève"
+          },
+          {
+            "cn": "莱娅",
+            "orig": "Léa"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "germany",
+    "civilization": "德国",
+    "nameOrder": "given-first",
+    "cultureGroup": "europe",
+    "allowedEras": [
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "霍亨斯陶芬",
+            "orig": "Hohenstaufen"
+          },
+          {
+            "cn": "韦尔夫",
+            "orig": "Welf"
+          },
+          {
+            "cn": "巴本堡",
+            "orig": "Babenberg"
+          },
+          {
+            "cn": "维特尔斯巴赫",
+            "orig": "Wittelsbach"
+          },
+          {
+            "cn": "福格尔",
+            "orig": "Vogel"
+          },
+          {
+            "cn": "迈斯特",
+            "orig": "Meister"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "齐格弗里德",
+            "orig": "Siegfried"
+          },
+          {
+            "cn": "沃尔夫拉姆",
+            "orig": "Wolfram"
+          },
+          {
+            "cn": "康拉德",
+            "orig": "Konrad"
+          },
+          {
+            "cn": "奥托",
+            "orig": "Otto"
+          },
+          {
+            "cn": "洛塔尔",
+            "orig": "Lothar"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "希尔德加德",
+            "orig": "Hildegard"
+          },
+          {
+            "cn": "布伦希尔德",
+            "orig": "Brunhild"
+          },
+          {
+            "cn": "阿德尔海德",
+            "orig": "Adelheid"
+          },
+          {
+            "cn": "库尼贡德",
+            "orig": "Kunigunde"
+          },
+          {
+            "cn": "格特鲁德",
+            "orig": "Gertrud"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "韦伯",
+            "orig": "Weber"
+          },
+          {
+            "cn": "里希特",
+            "orig": "Richter"
+          },
+          {
+            "cn": "克鲁格",
+            "orig": "Krüger"
+          },
+          {
+            "cn": "霍夫曼",
+            "orig": "Hoffmann"
+          },
+          {
+            "cn": "席勒",
+            "orig": "Schiller"
+          },
+          {
+            "cn": "施耐德",
+            "orig": "Schneider"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "卡尔",
+            "orig": "Karl"
+          },
+          {
+            "cn": "卢卡斯",
+            "orig": "Lukas"
+          },
+          {
+            "cn": "海因里希",
+            "orig": "Heinrich"
+          },
+          {
+            "cn": "马蒂亚斯",
+            "orig": "Matthias"
+          },
+          {
+            "cn": "马克斯",
+            "orig": "Max"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "安娜",
+            "orig": "Anna"
+          },
+          {
+            "cn": "弗里达",
+            "orig": "Frieda"
+          },
+          {
+            "cn": "汉娜",
+            "orig": "Hannah"
+          },
+          {
+            "cn": "格蕾塔",
+            "orig": "Greta"
+          },
+          {
+            "cn": "莉娜",
+            "orig": "Lena"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "italy",
+    "civilization": "意大利",
+    "nameOrder": "given-first",
+    "cultureGroup": "mediterranean-classical",
+    "allowedEras": [
+      "古典",
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "美第奇",
+            "orig": "Medici"
+          },
+          {
+            "cn": "波吉亚",
+            "orig": "Borgia"
+          },
+          {
+            "cn": "奥尔西尼",
+            "orig": "Orsini"
+          },
+          {
+            "cn": "科隆纳",
+            "orig": "Colonna"
+          },
+          {
+            "cn": "弗拉维乌斯",
+            "orig": "Flavius"
+          },
+          {
+            "cn": "瓦莱里乌斯",
+            "orig": "Valerius"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "卢修斯",
+            "orig": "Lucius"
+          },
+          {
+            "cn": "马库斯",
+            "orig": "Marcus"
+          },
+          {
+            "cn": "科西莫",
+            "orig": "Cosimo"
+          },
+          {
+            "cn": "切萨雷",
+            "orig": "Cesare"
+          },
+          {
+            "cn": "尼科洛",
+            "orig": "Niccolò"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "利维娅",
+            "orig": "Livia"
+          },
+          {
+            "cn": "科妮莉亚",
+            "orig": "Cornelia"
+          },
+          {
+            "cn": "卢克雷齐娅",
+            "orig": "Lucrezia"
+          },
+          {
+            "cn": "贝亚特丽切",
+            "orig": "Beatrice"
+          },
+          {
+            "cn": "拉维尼娅",
+            "orig": "Lavinia"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "罗西",
+            "orig": "Rossi"
+          },
+          {
+            "cn": "孔蒂",
+            "orig": "Conti"
+          },
+          {
+            "cn": "贝里尼",
+            "orig": "Bellini"
+          },
+          {
+            "cn": "费拉里",
+            "orig": "Ferrari"
+          },
+          {
+            "cn": "瓦萨里",
+            "orig": "Vasari"
+          },
+          {
+            "cn": "比安奇",
+            "orig": "Bianchi"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "马可",
+            "orig": "Marco"
+          },
+          {
+            "cn": "洛伦佐",
+            "orig": "Lorenzo"
+          },
+          {
+            "cn": "皮埃特罗",
+            "orig": "Pietro"
+          },
+          {
+            "cn": "法比奥",
+            "orig": "Fabio"
+          },
+          {
+            "cn": "马泰奥",
+            "orig": "Matteo"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "索菲亚",
+            "orig": "Sofia"
+          },
+          {
+            "cn": "比安卡",
+            "orig": "Bianca"
+          },
+          {
+            "cn": "卢恰",
+            "orig": "Lucia"
+          },
+          {
+            "cn": "切奇莉亚",
+            "orig": "Cecilia"
+          },
+          {
+            "cn": "朱莉娅",
+            "orig": "Giulia"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "russia",
+    "civilization": "俄国",
+    "nameOrder": "given-first",
+    "cultureGroup": "europe",
+    "allowedEras": [
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "留里克",
+            "orig": "Rurikid"
+          },
+          {
+            "cn": "戈东诺夫",
+            "orig": "Godunov"
+          },
+          {
+            "cn": "舒伊斯基",
+            "orig": "Shuisky"
+          },
+          {
+            "cn": "波扎尔斯基",
+            "orig": "Pozharsky"
+          },
+          {
+            "cn": "多尔戈鲁基",
+            "orig": "Dolgorukov"
+          },
+          {
+            "cn": "戈利岑",
+            "orig": "Golitsyn"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "雅罗斯拉夫",
+            "orig": "Yaroslav"
+          },
+          {
+            "cn": "弗谢沃洛德",
+            "orig": "Vsevolod"
+          },
+          {
+            "cn": "姆斯季斯拉夫",
+            "orig": "Mstislav"
+          },
+          {
+            "cn": "斯维亚托斯拉夫",
+            "orig": "Svyatoslav"
+          },
+          {
+            "cn": "鲍里斯",
+            "orig": "Boris"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "欧普拉кси娅",
+            "orig": "Eupraxia"
+          },
+          {
+            "cn": "叶夫罗西尼娅",
+            "orig": "Evfrosinia"
+          },
+          {
+            "cn": "瓦西里莎",
+            "orig": "Vasilisa"
+          },
+          {
+            "cn": "柳德米拉",
+            "orig": "Lyudmila"
+          },
+          {
+            "cn": "玛尔法",
+            "orig": "Marfa"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "沃尔科夫",
+            "orig": "Volkov"
+          },
+          {
+            "cn": "索科洛夫",
+            "orig": "Sokolov"
+          },
+          {
+            "cn": "莫罗佐夫",
+            "orig": "Morozov"
+          },
+          {
+            "cn": "库兹涅佐夫",
+            "orig": "Kuznetsov"
+          },
+          {
+            "cn": "列别捷夫",
+            "orig": "Lebedev"
+          },
+          {
+            "cn": "伊万诺夫",
+            "orig": "Ivanov"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "德米特里",
+            "orig": "Dmitry"
+          },
+          {
+            "cn": "伊万",
+            "orig": "Ivan"
+          },
+          {
+            "cn": "阿列克谢",
+            "orig": "Alexei"
+          },
+          {
+            "cn": "米哈伊尔",
+            "orig": "Mikhail"
+          },
+          {
+            "cn": "阿尔乔姆",
+            "orig": "Artyom"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "叶莲娜",
+            "orig": "Elena"
+          },
+          {
+            "cn": "娜塔莉亚",
+            "orig": "Natalia"
+          },
+          {
+            "cn": "奥尔加",
+            "orig": "Olga"
+          },
+          {
+            "cn": "塔季扬娜",
+            "orig": "Tatiana"
+          },
+          {
+            "cn": "达莉娅",
+            "orig": "Daria"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ancient-greece",
+    "civilization": "古希腊",
+    "nameOrder": "given-first",
+    "cultureGroup": "mediterranean-classical",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "米利都",
+            "orig": "of Miletus"
+          },
+          {
+            "cn": "雅典",
+            "orig": "of Athens"
+          },
+          {
+            "cn": "科林斯",
+            "orig": "of Corinth"
+          },
+          {
+            "cn": "叙拉古",
+            "orig": "of Syracuse"
+          },
+          {
+            "cn": "罗德岛",
+            "orig": "of Rhodes"
+          },
+          {
+            "cn": "底比斯",
+            "orig": "of Thebes"
+          },
+          {
+            "cn": "斯巴达",
+            "orig": "of Sparta"
+          },
+          {
+            "cn": "以弗所",
+            "orig": "of Ephesus"
+          },
+          {
+            "cn": "亚历山大里亚",
+            "orig": "of Alexandria"
+          },
+          {
+            "cn": "德尔斐",
+            "orig": "of Delphi"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "泰勒斯",
+            "orig": "Thales"
+          },
+          {
+            "cn": "克利斯",
+            "orig": "Kleis"
+          },
+          {
+            "cn": "尼基亚斯",
+            "orig": "Nikias"
+          },
+          {
+            "cn": "达蒙",
+            "orig": "Damon"
+          },
+          {
+            "cn": "卡里亚斯",
+            "orig": "Kallias"
+          },
+          {
+            "cn": "菲利普",
+            "orig": "Philippos"
+          },
+          {
+            "cn": "阿波罗多罗斯",
+            "orig": "Apollodoros"
+          },
+          {
+            "cn": "狄奥尼修斯",
+            "orig": "Dionysios"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "达芙妮",
+            "orig": "Daphne"
+          },
+          {
+            "cn": "海伦娜",
+            "orig": "Helena"
+          },
+          {
+            "cn": "阿斯帕西娅",
+            "orig": "Aspasia"
+          },
+          {
+            "cn": "塞勒涅",
+            "orig": "Selene"
+          },
+          {
+            "cn": "卡珊德拉",
+            "orig": "Kassandra"
+          },
+          {
+            "cn": "克洛伊",
+            "orig": "Chloe"
+          },
+          {
+            "cn": "萨福",
+            "orig": "Sappho"
+          },
+          {
+            "cn": "伊里斯",
+            "orig": "Iris"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "帕帕多普洛斯",
+            "orig": "Papadopoulos"
+          },
+          {
+            "cn": "尼古拉乌",
+            "orig": "Nikolaou"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "尼科斯",
+            "orig": "Nikos"
+          },
+          {
+            "cn": "扬尼斯",
+            "orig": "Yannis"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "索菲娅",
+            "orig": "Sofia"
+          },
+          {
+            "cn": "埃莱妮",
+            "orig": "Eleni"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "ancient-egypt",
+    "civilization": "古埃及",
+    "nameOrder": "family-first",
+    "cultureGroup": "middle-east",
+    "allowedEras": [
+      "上古",
+      "古典"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "孟菲斯",
+            "orig": "Men-nefer"
+          },
+          {
+            "cn": "底比斯",
+            "orig": "Waset"
+          },
+          {
+            "cn": "尼罗",
+            "orig": "Hapi"
+          },
+          {
+            "cn": "卢克索",
+            "orig": "Ipet"
+          },
+          {
+            "cn": "赫利奥",
+            "orig": "Iunu"
+          },
+          {
+            "cn": "阿比多斯",
+            "orig": "Abdju"
+          },
+          {
+            "cn": "卡纳克",
+            "orig": "Ipet-isut"
+          },
+          {
+            "cn": "阿玛纳",
+            "orig": "Akhetaten"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "卡穆斯",
+            "orig": "Kamose"
+          },
+          {
+            "cn": "门图",
+            "orig": "Mentuhotep"
+          },
+          {
+            "cn": "森努",
+            "orig": "Sennu"
+          },
+          {
+            "cn": "阿赫摩斯",
+            "orig": "Ahmose"
+          },
+          {
+            "cn": "伊姆霍",
+            "orig": "Imhotep"
+          },
+          {
+            "cn": "霍尔",
+            "orig": "Hor"
+          },
+          {
+            "cn": "拉美",
+            "orig": "Ramose"
+          },
+          {
+            "cn": "图特",
+            "orig": "Djehuty"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "奈菲尔",
+            "orig": "Neferu"
+          },
+          {
+            "cn": "梅里特",
+            "orig": "Merit"
+          },
+          {
+            "cn": "伊西斯",
+            "orig": "Aset"
+          },
+          {
+            "cn": "塔瓦雷特",
+            "orig": "Taweret"
+          },
+          {
+            "cn": "哈特谢",
+            "orig": "Hatshepsut"
+          },
+          {
+            "cn": "安赫森",
+            "orig": "Ankhesen"
+          },
+          {
+            "cn": "蒂伊",
+            "orig": "Tiye"
+          },
+          {
+            "cn": "妮托克",
+            "orig": "Nitocris"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "开罗",
+            "orig": "Cairo"
+          },
+          {
+            "cn": "吉萨",
+            "orig": "Giza"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "塔雷克",
+            "orig": "Tarek"
+          },
+          {
+            "cn": "谢里夫",
+            "orig": "Sherif"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "玛丽亚姆",
+            "orig": "Mariam"
+          },
+          {
+            "cn": "亚斯敏",
+            "orig": "Yasmin"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "arabia",
+    "civilization": "阿拉伯",
+    "nameOrder": "given-first",
+    "cultureGroup": "middle-east",
+    "allowedEras": [
+      "古典",
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "法拉比",
+            "orig": "al-Farabi"
+          },
+          {
+            "cn": "金迪",
+            "orig": "al-Kindi"
+          },
+          {
+            "cn": "拉齐",
+            "orig": "al-Razi"
+          },
+          {
+            "cn": "伊本·西那",
+            "orig": "Ibn Sina"
+          },
+          {
+            "cn": "花剌子模",
+            "orig": "al-Khwarizmi"
+          },
+          {
+            "cn": "巴塔尼",
+            "orig": "al-Battani"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "贾比尔",
+            "orig": "Jabir"
+          },
+          {
+            "cn": "哈桑",
+            "orig": "Hasan"
+          },
+          {
+            "cn": "伊德里斯",
+            "orig": "Idris"
+          },
+          {
+            "cn": "马苏德",
+            "orig": "Masud"
+          },
+          {
+            "cn": "优素福",
+            "orig": "Yusuf"
+          },
+          {
+            "cn": "苏莱曼",
+            "orig": "Sulayman"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "祖拜达",
+            "orig": "Zubayda"
+          },
+          {
+            "cn": "拉比娅",
+            "orig": "Rabia"
+          },
+          {
+            "cn": "法蒂玛",
+            "orig": "Fatima"
+          },
+          {
+            "cn": "阿伊莎",
+            "orig": "Aisha"
+          },
+          {
+            "cn": "卢布娜",
+            "orig": "Lubna"
+          },
+          {
+            "cn": "雅丝明",
+            "orig": "Yasmin"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "曼苏尔",
+            "orig": "Mansour"
+          },
+          {
+            "cn": "哈达德",
+            "orig": "Haddad"
+          },
+          {
+            "cn": "纳赛尔",
+            "orig": "Nasser"
+          },
+          {
+            "cn": "哈利勒",
+            "orig": "Khalil"
+          },
+          {
+            "cn": "萨利赫",
+            "orig": "Saleh"
+          },
+          {
+            "cn": "法里斯",
+            "orig": "Faris"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "塔里克",
+            "orig": "Tariq"
+          },
+          {
+            "cn": "扎伊德",
+            "orig": "Zaid"
+          },
+          {
+            "cn": "卡里姆",
+            "orig": "Karim"
+          },
+          {
+            "cn": "奥马尔",
+            "orig": "Omar"
+          },
+          {
+            "cn": "拉米",
+            "orig": "Rami"
+          },
+          {
+            "cn": "萨米",
+            "orig": "Sami"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "莱拉",
+            "orig": "Layla"
+          },
+          {
+            "cn": "萨米拉",
+            "orig": "Samira"
+          },
+          {
+            "cn": "阿米娜",
+            "orig": "Amina"
+          },
+          {
+            "cn": "诺拉",
+            "orig": "Nora"
+          },
+          {
+            "cn": "达娜",
+            "orig": "Dana"
+          },
+          {
+            "cn": "扎伊娜",
+            "orig": "Zaina"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "india",
+    "civilization": "印度",
+    "nameOrder": "given-first",
+    "cultureGroup": "south-asia",
+    "allowedEras": [
+      "上古",
+      "古典",
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "婆罗门",
+            "orig": "Brahmin"
+          },
+          {
+            "cn": "迦湿弥罗",
+            "orig": "Kashmira"
+          },
+          {
+            "cn": "摩揭陀",
+            "orig": "Magadha"
+          },
+          {
+            "cn": "波吒厘",
+            "orig": "Pataliputra"
+          },
+          {
+            "cn": "优禅尼",
+            "orig": "Ujjayani"
+          },
+          {
+            "cn": "朱罗",
+            "orig": "Chola"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "阿耶波多",
+            "orig": "Arya"
+          },
+          {
+            "cn": "伐罗诃",
+            "orig": "Varaha"
+          },
+          {
+            "cn": "迦梨",
+            "orig": "Kalidasa"
+          },
+          {
+            "cn": "妙音",
+            "orig": "Sushruta"
+          },
+          {
+            "cn": "室利",
+            "orig": "Sri"
+          },
+          {
+            "cn": "毗湿奴",
+            "orig": "Vishnu"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "伽尔吉",
+            "orig": "Gargi"
+          },
+          {
+            "cn": "迈特蕾伊",
+            "orig": "Maitreyi"
+          },
+          {
+            "cn": "沙恭达罗",
+            "orig": "Shakuntala"
+          },
+          {
+            "cn": "洛帕穆德拉",
+            "orig": "Lopamudra"
+          },
+          {
+            "cn": "安巴帕利",
+            "orig": "Amrapali"
+          },
+          {
+            "cn": "瓦桑塔",
+            "orig": "Vasanta"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "夏尔马",
+            "orig": "Sharma"
+          },
+          {
+            "cn": "拉奥",
+            "orig": "Rao"
+          },
+          {
+            "cn": "梅塔",
+            "orig": "Mehta"
+          },
+          {
+            "cn": "森",
+            "orig": "Sen"
+          },
+          {
+            "cn": "帕特尔",
+            "orig": "Patel"
+          },
+          {
+            "cn": "库马尔",
+            "orig": "Kumar"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "维克拉姆",
+            "orig": "Vikram"
+          },
+          {
+            "cn": "阿琼",
+            "orig": "Arjun"
+          },
+          {
+            "cn": "拉吉夫",
+            "orig": "Rajiv"
+          },
+          {
+            "cn": "卡比尔",
+            "orig": "Kabir"
+          },
+          {
+            "cn": "罗汉",
+            "orig": "Rohan"
+          },
+          {
+            "cn": "阿迪亚",
+            "orig": "Aditya"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "卡维娅",
+            "orig": "Kavya"
+          },
+          {
+            "cn": "米拉",
+            "orig": "Mira"
+          },
+          {
+            "cn": "阿南娅",
+            "orig": "Ananya"
+          },
+          {
+            "cn": "普丽娅",
+            "orig": "Priya"
+          },
+          {
+            "cn": "迪娅",
+            "orig": "Diya"
+          },
+          {
+            "cn": "伊莎",
+            "orig": "Isha"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "usa",
+    "civilization": "美国",
+    "nameOrder": "given-first",
+    "cultureGroup": "americas",
+    "allowedEras": [
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "富兰克林",
+            "orig": "Franklin"
+          },
+          {
+            "cn": "亚当斯",
+            "orig": "Adams"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "塞勒斯",
+            "orig": "Cyrus"
+          },
+          {
+            "cn": "以西结",
+            "orig": "Ezekiel"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "阿比盖尔",
+            "orig": "Abigail"
+          },
+          {
+            "cn": "普鲁登斯",
+            "orig": "Prudence"
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "米勒",
+            "orig": "Miller"
+          },
+          {
+            "cn": "贝内特",
+            "orig": "Bennett"
+          },
+          {
+            "cn": "霍桑",
+            "orig": "Hawthorne"
+          },
+          {
+            "cn": "弗莱彻",
+            "orig": "Fletcher"
+          },
+          {
+            "cn": "科尔曼",
+            "orig": "Coleman"
+          },
+          {
+            "cn": "哈珀",
+            "orig": "Harper"
+          },
+          {
+            "cn": "帕克",
+            "orig": "Parker"
+          },
+          {
+            "cn": "库珀",
+            "orig": "Cooper"
+          },
+          {
+            "cn": "沃克",
+            "orig": "Walker"
+          },
+          {
+            "cn": "摩根",
+            "orig": "Morgan"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "伊森",
+            "orig": "Ethan"
+          },
+          {
+            "cn": "诺亚",
+            "orig": "Noah"
+          },
+          {
+            "cn": "塞缪尔",
+            "orig": "Samuel"
+          },
+          {
+            "cn": "加勒特",
+            "orig": "Garrett"
+          },
+          {
+            "cn": "利亚姆",
+            "orig": "Liam"
+          },
+          {
+            "cn": "卢卡斯",
+            "orig": "Lucas"
+          },
+          {
+            "cn": "欧文",
+            "orig": "Owen"
+          },
+          {
+            "cn": "内森",
+            "orig": "Nathan"
+          },
+          {
+            "cn": "卡莱布",
+            "orig": "Caleb"
+          },
+          {
+            "cn": "梅森",
+            "orig": "Mason"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "诺拉",
+            "orig": "Nora"
+          },
+          {
+            "cn": "格蕾丝",
+            "orig": "Grace"
+          },
+          {
+            "cn": "伊芙琳",
+            "orig": "Evelyn"
+          },
+          {
+            "cn": "艾米丽",
+            "orig": "Emily"
+          },
+          {
+            "cn": "克洛伊",
+            "orig": "Chloe"
+          },
+          {
+            "cn": "哈珀",
+            "orig": "Harper"
+          },
+          {
+            "cn": "汉娜",
+            "orig": "Hannah"
+          },
+          {
+            "cn": "佐伊",
+            "orig": "Zoe"
+          },
+          {
+            "cn": "莉莉",
+            "orig": "Lily"
+          },
+          {
+            "cn": "玛雅",
+            "orig": "Maya"
+          }
+        ]
+      }
+    }
+  }
+]

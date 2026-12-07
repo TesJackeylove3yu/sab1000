@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent } from 'react';
 import { animate, motion, useMotionValue } from 'framer-motion';
 import { useGameStore } from '../../store/useGameStore';
 import { NavTab } from '../../types/account';
@@ -6,6 +6,7 @@ import { NavTab } from '../../types/account';
 interface MainSwipeShellProps {
   shopPage: ReactNode;
   packPage: ReactNode;
+  synthesisPage: ReactNode;
   profilePage: ReactNode;
   swipeDisabled?: boolean;
 }
@@ -14,9 +15,10 @@ const TAB_INDEX: Readonly<Record<NavTab, number>> = {
   shop: 0,
   pack: 1,
   profile: 2,
+  synthesis: 3,
 };
 
-const INDEX_TAB: readonly NavTab[] = ['shop', 'pack', 'profile'];
+const INDEX_TAB: readonly NavTab[] = ['shop', 'pack', 'profile', 'synthesis'];
 
 const SWIPE_THRESHOLD_PX = 56;
 const DIRECTION_SLOP_PX = 8;
@@ -35,6 +37,7 @@ interface GestureSession {
 export function MainSwipeShell({
   shopPage,
   packPage,
+  synthesisPage,
   profilePage,
   swipeDisabled = false,
 }: MainSwipeShellProps) {
@@ -45,18 +48,86 @@ export function MainSwipeShell({
 
   const shellRef = useRef<HTMLDivElement | null>(null);
   const gestureRef = useRef<GestureSession | null>(null);
-  const dragOffset = useMotionValue(0);
+  const suppressNextClickRef = useRef<boolean>(false);
+  const suppressTimerRef = useRef<number | null>(null);
+  const shellWidthRef = useRef<number>(
+    typeof window !== 'undefined' ? window.innerWidth || 390 : 390,
+  );
+  const activeIndex = TAB_INDEX[activeTab];
+  const prevIndexRef = useRef<number>(activeIndex);
+  const trackX = useMotionValue(-activeIndex * shellWidthRef.current);
+
+  const [isDragging, setIsDragging] = useState(false);
+  const [isAnimating, setIsAnimating] = useState(false);
 
   // 4.6：在抽卡逐张、十连总览、大招、弹窗打开期间禁用左右切页手势
   const blocked = swipeDisabled || legendaryQueueLength > 0 || activePull !== null;
-  const activeIndex = TAB_INDEX[activeTab];
+
+  // 提前缓存容器宽度，严禁在 touchstart/pointerdown 内同步读取 clientWidth 触发回流
+  useLayoutEffect(() => {
+    const el = shellRef.current;
+    const syncWidth = () => {
+      const measured =
+        el?.clientWidth ||
+        (typeof window !== 'undefined' ? window.innerWidth : 0) ||
+        390;
+      if (measured > 0) {
+        shellWidthRef.current = measured;
+        if (!gestureRef.current) {
+          trackX.set(-TAB_INDEX[useGameStore.getState().activeTab] * measured);
+        }
+      }
+    };
+
+    syncWidth();
+
+    const observer =
+      typeof ResizeObserver !== 'undefined' && el
+        ? new ResizeObserver(() => syncWidth())
+        : null;
+    if (observer && el) {
+      observer.observe(el);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('resize', syncWidth);
+    }
+    return () => {
+      observer?.disconnect();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('resize', syncWidth);
+      }
+    };
+  }, [trackX]);
+
+  const springToIndex = (targetIndex: number) => {
+    const targetX = -targetIndex * shellWidthRef.current;
+    setIsAnimating(true);
+    animate(trackX, targetX, {
+      type: 'spring',
+      stiffness: 340,
+      damping: 34,
+      mass: 0.85,
+      onComplete: () => {
+        setIsAnimating(false);
+      },
+    });
+  };
+
+  // 由底部导航栏或状态栏点击切换 Tab 时平滑滚动至目标页
+  useEffect(() => {
+    if (prevIndexRef.current !== activeIndex) {
+      prevIndexRef.current = activeIndex;
+      springToIndex(activeIndex);
+    }
+  }, [activeIndex]);
 
   useEffect(() => {
     if (blocked) {
       gestureRef.current = null;
-      dragOffset.set(0);
+      setIsDragging(false);
+      trackX.set(-activeIndex * shellWidthRef.current);
     }
-  }, [blocked, dragOffset]);
+  }, [blocked, activeIndex, trackX]);
 
   const shouldIgnoreTarget = (target: EventTarget | null) => {
     const el = target as HTMLElement | null;
@@ -67,20 +138,8 @@ export function MainSwipeShell({
     );
   };
 
-  const resetDragOffset = () => {
-    animate(dragOffset, 0, {
-      type: 'spring',
-      stiffness: 380,
-      damping: 34,
-      mass: 0.85,
-    });
-  };
-
   const beginGesture = (x: number, y: number, source: 'pointer' | 'touch') => {
-    const width =
-      shellRef.current?.clientWidth ||
-      (typeof window !== 'undefined' ? window.innerWidth : 390) ||
-      390;
+    suppressNextClickRef.current = false;
     gestureRef.current = {
       startX: x,
       startY: y,
@@ -89,7 +148,7 @@ export function MainSwipeShell({
       velocityX: 0,
       axisLock: 'none',
       source,
-      width,
+      width: shellWidthRef.current,
     };
   };
 
@@ -110,25 +169,40 @@ export function MainSwipeShell({
         return;
       }
       g.axisLock = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
+      if (g.axisLock === 'x') {
+        setIsDragging(true);
+      }
     }
 
     if (g.axisLock !== 'x') {
       return;
     }
 
-    // 边缘阻尼回弹：首页最左/最右继续拖出时减弱位移
     const hittingEdge =
       (activeIndex === 0 && dx > 0) ||
       (activeIndex === INDEX_TAB.length - 1 && dx < 0);
-    dragOffset.set(hittingEdge ? dx * 0.28 : dx);
+    const effectiveDx = hittingEdge ? dx * 0.28 : dx;
+    trackX.set(-activeIndex * g.width + effectiveDx);
   };
 
   const commitSwipe = (endX: number, endY: number) => {
     const g = gestureRef.current;
     gestureRef.current = null;
+    setIsDragging(false);
     if (blocked || !g) {
-      resetDragOffset();
+      springToIndex(activeIndex);
       return;
+    }
+
+    if (g.axisLock === 'x') {
+      suppressNextClickRef.current = true;
+      if (suppressTimerRef.current !== null) {
+        window.clearTimeout(suppressTimerRef.current);
+      }
+      suppressTimerRef.current = window.setTimeout(() => {
+        suppressNextClickRef.current = false;
+        suppressTimerRef.current = null;
+      }, 250);
     }
 
     const dx = endX - g.startX;
@@ -142,20 +216,27 @@ export function MainSwipeShell({
     const passedDistance = Math.abs(dx) >= distanceThreshold;
     const passedVelocity = Math.abs(g.velocityX) >= 0.42 && Math.abs(dx) >= 24;
 
+    let nextIndex = activeIndex;
     if (horizontalIntent && (passedDistance || passedVelocity)) {
       if (dx > 0 && activeIndex > 0) {
-        const next = INDEX_TAB[activeIndex - 1];
-        if (next) setActiveTab(next);
+        nextIndex = activeIndex - 1;
       } else if (dx < 0 && activeIndex < INDEX_TAB.length - 1) {
-        const next = INDEX_TAB[activeIndex + 1];
-        if (next) setActiveTab(next);
+        nextIndex = activeIndex + 1;
       }
     }
 
-    resetDragOffset();
+    if (nextIndex !== activeIndex) {
+      const next = INDEX_TAB[nextIndex];
+      if (next) {
+        prevIndexRef.current = nextIndex;
+        setActiveTab(next);
+      }
+    }
+    springToIndex(nextIndex);
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    suppressNextClickRef.current = false;
     if (e.pointerType === 'touch') return;
     if (blocked || shouldIgnoreTarget(e.target)) {
       gestureRef.current = null;
@@ -177,13 +258,15 @@ export function MainSwipeShell({
     if (e.pointerType === 'touch' || gestureRef.current?.source !== 'pointer') return;
     if (!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY)) {
       gestureRef.current = null;
-      resetDragOffset();
+      setIsDragging(false);
+      springToIndex(activeIndex);
       return;
     }
     commitSwipe(e.clientX, e.clientY);
   };
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    suppressNextClickRef.current = false;
     if (blocked || shouldIgnoreTarget(e.target)) {
       gestureRef.current = null;
       return;
@@ -207,7 +290,8 @@ export function MainSwipeShell({
     const touch = e.changedTouches[0];
     if (!touch) {
       gestureRef.current = null;
-      resetDragOffset();
+      setIsDragging(false);
+      springToIndex(activeIndex);
       return;
     }
     commitSwipe(touch.clientX, touch.clientY);
@@ -215,8 +299,30 @@ export function MainSwipeShell({
 
   const handleCancel = () => {
     gestureRef.current = null;
-    resetDragOffset();
+    setIsDragging(false);
+    springToIndex(activeIndex);
   };
+
+  useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current !== null) {
+        window.clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleClickCapture = (e: MouseEvent<HTMLDivElement>) => {
+    if (!suppressNextClickRef.current) return;
+    suppressNextClickRef.current = false;
+    if (suppressTimerRef.current !== null) {
+      window.clearTimeout(suppressTimerRef.current);
+      suppressTimerRef.current = null;
+    }
+    e.stopPropagation();
+    e.preventDefault();
+  };
+
+  const isMoving = isDragging || isAnimating;
 
   return (
     <div
@@ -232,39 +338,56 @@ export function MainSwipeShell({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleCancel}
+      onClickCapture={handleClickCapture}
       className="relative min-h-0 w-full flex-1 overflow-hidden touch-pan-y"
     >
       <motion.div
-        animate={{ x: `${-activeIndex * 100}%` }}
-        transition={{ type: 'spring', stiffness: 320, damping: 34, mass: 0.9 }}
+        style={{
+          x: trackX,
+          willChange: isMoving ? 'transform' : 'auto',
+        }}
         className="flex h-full w-full"
         data-testid="main-swipe-track"
       >
-        <motion.div style={{ x: dragOffset }} className="flex h-full w-full shrink-0">
-          <section
-            aria-hidden={activeTab !== 'shop'}
-            data-testid="page-shop"
-            className="mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8"
-          >
-            <div className="mx-auto w-full max-w-[1200px]">{shopPage}</div>
-          </section>
+        <section
+          aria-hidden={activeTab !== 'shop'}
+          data-testid="page-shop"
+          className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+            activeTab !== 'shop' && !isMoving ? 'tab-inactive' : ''
+          }`}
+        >
+          <div className="mx-auto w-full max-w-[1200px]">{shopPage}</div>
+        </section>
 
-          <section
-            aria-hidden={activeTab !== 'pack'}
-            data-testid="page-pack"
-            className="mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto"
-          >
-            {packPage}
-          </section>
+        <section
+          aria-hidden={activeTab !== 'pack'}
+          data-testid="page-pack"
+          className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto ${
+            activeTab !== 'pack' && !isMoving ? 'tab-inactive' : ''
+          }`}
+        >
+          {packPage}
+        </section>
 
-          <section
-            aria-hidden={activeTab !== 'profile'}
-            data-testid="page-profile"
-            className="mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8"
-          >
-            <div className="mx-auto w-full max-w-[1200px]">{profilePage}</div>
-          </section>
-        </motion.div>
+        <section
+          aria-hidden={activeTab !== 'profile'}
+          data-testid="page-profile"
+          className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+            activeTab !== 'profile' && !isMoving ? 'tab-inactive' : ''
+          }`}
+        >
+          <div className="mx-auto w-full max-w-[1200px]">{profilePage}</div>
+        </section>
+
+        <section
+          aria-hidden={activeTab !== 'synthesis'}
+          data-testid="page-synthesis"
+          className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+            activeTab !== 'synthesis' && !isMoving ? 'tab-inactive' : ''
+          }`}
+        >
+          <div className="mx-auto w-full max-w-[1200px]">{synthesisPage}</div>
+        </section>
       </motion.div>
     </div>
   );

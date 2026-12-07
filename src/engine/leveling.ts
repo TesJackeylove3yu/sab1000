@@ -1,6 +1,8 @@
 import { PACK_CONFIGS } from '../data/packs';
 import { templateToHumanCard } from '../services/celebrityLoader';
+import { specialCardToHumanCard } from '../services/specialLoader';
 import { CelebrityTemplate, HumanCard, PackTier } from '../types/card';
+import { SpecialCardRuntime } from '../types/specialCard';
 import { createCardUid, generateUniqueSerialNumber, pickRandom } from './randomUtils';
 
 const FALLBACK_MILESTONE_S: CelebrityTemplate = {
@@ -47,6 +49,7 @@ export interface LevelProgressState {
 
 export interface ApplyXpOptions {
   celebrities?: readonly CelebrityTemplate[];
+  specialCards?: readonly SpecialCardRuntime[];
   rng?: () => number;
   now?: number;
   usedSerials?: Set<string>;
@@ -90,7 +93,24 @@ export function drawMilestoneSCelebrity(
   rng: () => number = Math.random,
   now: number = Date.now(),
   usedSerials?: Set<string>,
+  specialCards?: readonly SpecialCardRuntime[],
 ): HumanCard {
+  const activeSPool = (specialCards ?? []).filter(
+    (item) => item.rarity === 'S' && item.drawable !== false,
+  );
+  if (activeSPool.length > 0) {
+    const picked = pickRandom(activeSPool, rng);
+    const serialNumber = generateUniqueSerialNumber(rng, usedSerials);
+    const uid = createCardUid(`milestone-s-${picked.id}`, rng, now);
+    return specialCardToHumanCard(picked, {
+      serialNumber,
+      uid,
+      quality: 'full',
+      rng,
+      obtainedAt: now,
+    });
+  }
+
   const sPool = celebrities.filter((item) => item.rarity === 'S');
   const template = sPool.length > 0 ? pickRandom(sPool, rng) : FALLBACK_MILESTONE_S;
   const serialNumber = generateUniqueSerialNumber(rng, usedSerials);
@@ -130,7 +150,13 @@ export function applyXpGain(
 
     if (level % 10 === 0) {
       milestoneCards.push(
-        drawMilestoneSCelebrity(options.celebrities, rng, now, options.usedSerials),
+        drawMilestoneSCelebrity(
+          options.celebrities,
+          rng,
+          now,
+          options.usedSerials,
+          options.specialCards,
+        ),
       );
     }
   }

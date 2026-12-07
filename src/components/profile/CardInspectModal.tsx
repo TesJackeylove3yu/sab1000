@@ -7,7 +7,7 @@ import { HumanCard, RARITY_META } from '../../types/card';
 import { HumanCardView } from '../card/HumanCardView';
 
 interface CardInspectModalProps {
-  card: HumanCard | null;
+  cardUid: string | null;
   onClose: () => void;
   onZoomRadar: (card: HumanCard) => void;
   onOpenFullscreen: (card: HumanCard) => void;
@@ -20,12 +20,15 @@ type ModalSubState =
   | 'confirm-sell';
 
 export function CardInspectModal({
-  card,
+  cardUid,
   onClose,
   onZoomRadar,
   onOpenFullscreen,
   onActionNotice,
 }: CardInspectModalProps) {
+  const card = useGameStore((s) =>
+    cardUid ? (s.collection.find((c) => c.uid === cardUid) ?? null) : null,
+  );
   const sellCollectionCard = useGameStore((s) => s.sellCollectionCard);
   const toggleCardLock = useGameStore((s) => s.toggleCardLock);
 
@@ -56,7 +59,7 @@ export function CardInspectModal({
       setSubState('s-unsellable');
       return;
     }
-    if (card.rarity === 'A' || card.rarity === 'F') {
+    if (card.rarity === 'S' || card.rarity === 'A' || card.rarity === 'F') {
       setSubState('confirm-sell');
       return;
     }
@@ -102,7 +105,7 @@ export function CardInspectModal({
           data-testid="card-inspect-modal"
           role="dialog"
           aria-modal="true"
-          className="font-sans-ui fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/80 p-4 text-white backdrop-blur-xs"
+          className="font-sans-ui fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/82 p-4 text-white"
         >
           {card &&
             meta && (
@@ -115,7 +118,7 @@ export function CardInspectModal({
                   onClick={onClose}
                   aria-label="关闭详情"
                   data-testid="inspect-close-btn"
-                  className="mb-3 self-end cursor-pointer rounded-[7px] border border-white/18 bg-white/10 p-1.5 text-white transition hover:bg-white/20"
+                  className="mb-3 self-end cursor-pointer rounded-[7px] border border-white/18 bg-white/10 p-1.5 text-white hover:bg-white/20"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -135,7 +138,7 @@ export function CardInspectModal({
                     disabled={Boolean(card.isLocked)}
                     onClick={handleSellClick}
                     data-testid="inspect-sell-btn"
-                    className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border px-2 py-2.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border px-2 py-2.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm ${
                       sellable && !card.isLocked
                         ? 'border-amber-300/60 bg-amber-400/20 text-amber-100 hover:bg-amber-400/30'
                         : 'border-white/20 bg-white/10 text-white hover:bg-white/18'
@@ -156,7 +159,7 @@ export function CardInspectModal({
                     onClick={handleToggleLock}
                     data-testid="inspect-lock-btn"
                     aria-pressed={Boolean(card.isLocked)}
-                    className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border px-2 py-2.5 text-xs font-semibold transition sm:text-sm ${
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border px-2 py-2.5 text-xs font-semibold sm:text-sm ${
                       card.isLocked
                         ? 'border-amber-300/70 bg-amber-400/25 text-amber-100 hover:bg-amber-400/35'
                         : 'border-white/25 bg-white/12 text-white hover:bg-white/22'
@@ -174,7 +177,7 @@ export function CardInspectModal({
                     type="button"
                     onClick={() => onOpenFullscreen(card)}
                     data-testid="inspect-fullscreen-btn"
-                    className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border border-white bg-white px-2 py-2.5 text-xs font-semibold text-[#1a1a1a] transition hover:bg-white/90 sm:text-sm"
+                    className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-[7px] border border-white bg-white px-2 py-2.5 text-xs font-semibold text-[#1a1a1a] hover:bg-white/90 sm:text-sm"
                   >
                     <Maximize2 className="h-3.5 w-3.5 shrink-0" />
                     <span>全屏展示</span>
@@ -202,7 +205,7 @@ export function CardInspectModal({
                         type="button"
                         onClick={() => setSubState('idle')}
                         data-testid="s-unsellable-close-btn"
-                        className="mt-4 w-full cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-white/90"
+                        className="mt-4 w-full cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-white/90"
                       >
                         知道了
                       </button>
@@ -234,7 +237,7 @@ export function CardInspectModal({
                           type="button"
                           onClick={handleConfirmSell}
                           data-testid="confirm-sell-btn"
-                          className="flex-1 cursor-pointer rounded-[7px] bg-amber-400 py-2 text-sm font-semibold text-[#1a1a1a] transition hover:bg-amber-300"
+                          className="flex-1 cursor-pointer rounded-[7px] bg-amber-400 py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-amber-300"
                         >
                           确认售出
                         </button>
@@ -242,7 +245,7 @@ export function CardInspectModal({
                           type="button"
                           onClick={() => setSubState('idle')}
                           data-testid="cancel-sell-btn"
-                          className="flex-1 cursor-pointer rounded-[7px] border border-white/20 bg-white/10 py-2 text-sm text-white transition hover:bg-white/20"
+                          className="flex-1 cursor-pointer rounded-[7px] border border-white/20 bg-white/10 py-2 text-sm text-white hover:bg-white/20"
                         >
                           取消
                         </button>

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Lock, Sparkles, Unlock } from 'lucide-react';
 import { PACK_CONFIG_MAP } from '../../data/packs';
 import { PackTier } from '../../types/card';
@@ -20,7 +21,7 @@ const SLOT_ACCENT_SURFACE: Readonly<Record<PackTier, string>> = {
   prismatic: 'border-sky-300/70 bg-gradient-to-br from-slate-900/80 via-indigo-900/50 to-sky-900/45',
 };
 
-export function ShopPackSlot({
+export const ShopPackSlot = memo(function ShopPackSlot({
   slot,
   gold,
   onBuy,
@@ -35,7 +36,7 @@ export function ShopPackSlot({
       data-tier={slot.tier}
       data-locked={slot.locked ? 'true' : 'false'}
       data-sold-out={slot.soldOut ? 'true' : 'false'}
-      className={`font-sans-ui relative flex flex-col justify-between rounded-[7px] border p-4 text-white transition ${
+      className={`font-sans-ui relative flex flex-col justify-between rounded-[7px] border p-4 text-white transition-opacity ${
         slot.soldOut
           ? 'border-white/10 bg-white/[0.03] opacity-55'
           : SLOT_ACCENT_SURFACE[slot.tier]
@@ -50,7 +51,7 @@ export function ShopPackSlot({
           data-testid={`shop-lock-btn-${slot.slotIndex}`}
           aria-label={slot.locked ? '解除锁定' : '锁定货位'}
           aria-pressed={slot.locked}
-          className={`inline-flex cursor-pointer items-center gap-1 rounded-[7px] border px-2.5 py-1 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-40 ${
+          className={`inline-flex cursor-pointer items-center gap-1 rounded-[7px] border px-2.5 py-1 text-xs font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
             slot.locked
               ? 'border-amber-300/70 bg-amber-400/20 text-amber-100'
               : 'border-white/18 bg-black/25 text-white/80 hover:bg-white/12 hover:text-white'
@@ -75,7 +76,7 @@ export function ShopPackSlot({
         disabled={slot.soldOut || !canAfford}
         onClick={() => onBuy(slot.slotIndex)}
         data-testid={`shop-buy-btn-${slot.slotIndex}`}
-        className={`w-full cursor-pointer rounded-[7px] border py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed ${
+        className={`w-full cursor-pointer rounded-[7px] border py-2.5 text-sm font-semibold disabled:cursor-not-allowed ${
           slot.soldOut
             ? 'border-white/10 bg-white/5 text-neutral-400'
             : canAfford
@@ -87,4 +88,4 @@ export function ShopPackSlot({
       </button>
     </article>
   );
-}
+});

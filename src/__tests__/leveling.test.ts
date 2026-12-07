@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { applyXpGain, getLevelRewardPackTier, getXpForNextLevel } from '../engine/leveling';
-import { CelebrityTemplate } from '../types/card';
+import { SpecialCardRuntime } from '../types/specialCard';
 
-function loadCelebritiesFromDisk(): CelebrityTemplate[] {
-  const filePath = resolve(process.cwd(), 'public/data/celebrities.json');
-  return JSON.parse(readFileSync(filePath, 'utf-8')) as CelebrityTemplate[];
+function loadSpecialSFromDisk(): SpecialCardRuntime[] {
+  const filePath = resolve(process.cwd(), 'public/data/special/cards-S.json');
+  return JSON.parse(readFileSync(filePath, 'utf-8')) as SpecialCardRuntime[];
 }
 
 describe('leveling curve & milestone rewards', () => {
@@ -34,8 +34,8 @@ describe('leveling curve & milestone rewards', () => {
   });
 
   it('awards 1 pack per level and 1 S-tier celebrity at every 10th level milestone', () => {
-    const celebrities = loadCelebritiesFromDisk();
-    const sIds = new Set(celebrities.filter((c) => c.rarity === 'S').map((c) => c.id));
+    const specialCards = loadSpecialSFromDisk();
+    const sIds = new Set(specialCards.filter((c) => c.rarity === 'S').map((c) => c.id));
 
     let totalXpFor1To21 = 0;
     for (let lv = 1; lv <= 20; lv += 1) {
@@ -45,7 +45,7 @@ describe('leveling curve & milestone rewards', () => {
     const result = applyXpGain(
       { level: 1, currentXp: 0 },
       totalXpFor1To21 + 5,
-      { celebrities, now: 1764790000000 },
+      { specialCards, now: 1764790000000 },
     );
 
     expect(result.level).toBe(21);

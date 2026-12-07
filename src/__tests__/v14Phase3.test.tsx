@@ -1,0 +1,378 @@
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
+import * as synthesisEngine from '../engine/synthesis';
+import { resetMemoryFallbackStorage } from '../services/authService';
+import { buildSpecialLibraryIndex, specialCardToHumanCard } from '../services/specialLoader';
+import { useGameStore } from '../store/useGameStore';
+import { SpecialCardRuntime } from '../types/specialCard';
+
+function makeSpecials(): SpecialCardRuntime[] {
+  const baseStats = {
+    physique: 80,
+    intellect: 90,
+    appearance: 75,
+    wealth: 70,
+    fame: 85,
+    luck: 78,
+  };
+  return [
+    {
+      id: 's-low',
+      rarity: 'S',
+      name: '低分神一',
+      originalName: 'S Low',
+      gender: '男',
+      era: '古代',
+      civilization: '中国',
+      occupation: '学者',
+      shortBio: '67 分基准神卡',
+      domainName: '物理学',
+      domainRank: 9,
+      birthYear: 1643,
+      deathYear: 1727,
+      stats: { ...baseStats },
+      talents: [{ name: '格物', grade: 'S' }],
+      totalScore: 67,
+      customXp: 600,
+      drawable: true,
+      addedVersion: '1.4.0',
+    },
+    {
+      id: 's-high',
+      rarity: 'S',
+      name: '满分神二',
+      originalName: 'S High',
+      gender: '女',
+      era: '现代',
+      civilization: '英国',
+      occupation: '科学家',
+      shortBio: '100 分顶配神卡',
+      domainName: '化学',
+      domainRank: 1,
+      birthYear: 1867,
+      deathYear: 1934,
+      stats: { ...baseStats },
+      talents: [{ name: '发现', grade: 'S' }],
+      totalScore: 100,
+      customXp: 600,
+      drawable: true,
+      addedVersion: '1.4.0',
+    },
+    {
+      id: 's-target-new',
+      rarity: 'S',
+      name: '合成新神',
+      originalName: 'Synth New S',
+      gender: '男',
+      era: '近代',
+      civilization: '德国',
+      occupation: '数学家',
+      shortBio: '等待通过合成解锁',
+      domainName: '数学',
+      domainRank: 2,
+      birthYear: 1777,
+      deathYear: 1855,
+      stats: { ...baseStats },
+      talents: [{ name: '数论', grade: 'S' }],
+      totalScore: 98,
+      customXp: 600,
+      drawable: true,
+      addedVersion: '1.4.0',
+    },
+    {
+      id: 'f-low',
+      rarity: 'F',
+      name: '零分区一',
+      originalName: 'F Low',
+      gender: '男',
+      era: '上古',
+      civilization: '乌尔城邦',
+      occupation: '商人',
+      shortBio: '0 分区卡',
+      birthYear: -1780,
+      deathYear: -1725,
+      stats: { physique: 10, intellect: 10, appearance: 10, wealth: 10, fame: 10, luck: 10 },
+      talents: [{ name: '差评', grade: 'F' }],
+      totalScore: 0,
+      customXp: 320,
+      customGold: 0,
+      drawable: true,
+      addedVersion: '1.4.0',
+    },
+    {
+      id: 'f-high',
+      rarity: 'F',
+      name: '高分区二',
+      originalName: 'F High',
+      gender: '男',
+      era: '当代',
+      civilization: '日本',
+      occupation: '打工人',
+      shortBio: '102 分顶配区卡',
+      birthYear: 1995,
+      deathYear: null,
+      stats: { physique: 90, intellect: 95, appearance: 90, wealth: 90, fame: 95, luck: 95 },
+      talents: [{ name: '整活', grade: 'F' }],
+      totalScore: 102,
+      customXp: 320,
+      customGold: 0,
+      drawable: true,
+      addedVersion: '1.4.0',
+    },
+  ];
+}
+
+beforeEach(() => {
+  resetMemoryFallbackStorage();
+  useGameStore.getState().resetStore();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  cleanup();
+});
+
+describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store persistence & UI', () => {
+  it('normalizes synthesis success rate over [67,100] for S and [0,102] for F, capped strictly at 80%', () => {
+    const specials = makeSpecials();
+    const sLow = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000001', uid: 'sl1' });
+    const sHigh = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000002', uid: 'sh1' });
+    const fLow = specialCardToHumanCard(specials[3]!, { serialNumber: '000000000003', uid: 'fl1' });
+    const fHigh = specialCardToHumanCard(specials[4]!, { serialNumber: '000000000004', uid: 'fh1' });
+
+    // S 卡 67 分严格贴近底线 20% / 40% / 60%
+    expect(synthesisEngine.computeSynthesisSuccessRate([sLow, sLow])).toBeCloseTo(0.2, 6);
+    expect(synthesisEngine.computeSynthesisSuccessRate([sLow, sLow, sLow])).toBeCloseTo(0.4, 6);
+    expect(synthesisEngine.computeSynthesisSuccessRate([sLow, sLow, sLow, sLow])).toBeCloseTo(0.6, 6);
+
+    // S 卡 100 分上限 +20%，4 张严守不超过 80%
+    expect(synthesisEngine.computeSynthesisSuccessRate([sHigh, sHigh])).toBeCloseTo(0.4, 6);
+    expect(synthesisEngine.computeSynthesisSuccessRate([sHigh, sHigh, sHigh])).toBeCloseTo(0.6, 6);
+    expect(synthesisEngine.computeSynthesisSuccessRate([sHigh, sHigh, sHigh, sHigh])).toBeCloseTo(0.8, 6);
+
+    // F 卡按 [0, 102] 归一化
+    expect(synthesisEngine.computeSynthesisSuccessRate([fLow, fLow])).toBeCloseTo(0.2, 6);
+    expect(synthesisEngine.computeSynthesisSuccessRate([fHigh, fHigh])).toBeCloseTo(0.4, 6);
+    expect(synthesisEngine.computeSynthesisSuccessRate([fHigh, fHigh, fHigh, fHigh])).toBeCloseTo(0.8, 6);
+
+    // 校验拦截锁定卡、混放 S/F、人数不足
+    expect(synthesisEngine.validateSynthesisSelection([sLow]).valid).toBe(false);
+    expect(synthesisEngine.validateSynthesisSelection([sLow, fLow]).valid).toBe(false);
+    expect(synthesisEngine.validateSynthesisSelection([{ ...sLow, isLocked: true }, sHigh]).valid).toBe(false);
+    expect(synthesisEngine.validateSynthesisSelection([sLow, sHigh]).valid).toBe(true);
+  });
+
+  it('produces undiscovered special card on success, falls back to D card when pool completed, and refunds 70% G on failure', () => {
+    const specials = makeSpecials();
+    const sLow = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000001', uid: 'sl1' }); // 47G
+    const sHigh = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000002', uid: 'sh1' }); // 94G
+    const fLow = specialCardToHumanCard(specials[3]!, { serialNumber: '000000000003', uid: 'fl1' }); // 0G
+
+    // Success -> undiscovered S card (`s-target-new`)
+    const successRes = synthesisEngine.executeSynthesis({
+      selectedCards: [sLow, sHigh],
+      specialCards: specials,
+      discoveredSpecialIds: ['s-low', 's-high'],
+      rng: () => 0.05,
+    });
+    expect(successRes.ok).toBe(true);
+    if (successRes.ok && successRes.succeeded) {
+      expect(successRes.rewardedType).toBe('new-special');
+      expect(successRes.resultCard.templateId).toBe('s-target-new');
+      expect(successRes.resultCard.isNew).toBe(true);
+    }
+
+    // All S cards already discovered -> fallback ordinary D card
+    const fallbackRes = synthesisEngine.executeSynthesis({
+      selectedCards: [sLow, sHigh],
+      specialCards: specials,
+      discoveredSpecialIds: ['s-low', 's-high', 's-target-new'],
+      rng: () => 0.05,
+    });
+    expect(fallbackRes.ok).toBe(true);
+    if (fallbackRes.ok && fallbackRes.succeeded) {
+      expect(fallbackRes.rewardedType).toBe('completed-fallback-d');
+      expect(fallbackRes.resultCard.rarity).toBe('D');
+      expect(fallbackRes.resultCard.isCelebrity).toBe(false);
+    }
+
+    // Failure with S cards: Math.round((47 + 94) * 0.7) = 99 G
+    const failSRes = synthesisEngine.executeSynthesis({
+      selectedCards: [sLow, sHigh],
+      specialCards: specials,
+      discoveredSpecialIds: ['s-low', 's-high'],
+      rng: () => 0.99,
+    });
+    expect(failSRes.ok).toBe(true);
+    if (failSRes.ok && !failSRes.succeeded) {
+      expect(failSRes.refundGold).toBe(99);
+    }
+
+    // Failure with F cards (0 G): 0 G
+    const fLow2 = { ...fLow, uid: 'fl2' };
+    const failFRes = synthesisEngine.executeSynthesis({
+      selectedCards: [fLow, fLow2],
+      specialCards: specials,
+      discoveredSpecialIds: ['f-low'],
+      rng: () => 0.99,
+    });
+    expect(failFRes.ok).toBe(true);
+    if (failFRes.ok && !failFRes.succeeded) {
+      expect(failFRes.refundGold).toBe(0);
+    }
+  });
+
+  it('renders 4th tab 合成 cleanly without exposing percentages, enforces slot locking, shows claim overlay & failure dialog', async () => {
+    const specials = makeSpecials();
+    const s1 = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000011', uid: 'u-s1' });
+    const s2 = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000012', uid: 'u-s2' });
+    const sLocked = {
+      ...specialCardToHumanCard(specials[0]!, { serialNumber: '000000000013', uid: 'u-s-locked' }),
+      isLocked: true,
+    };
+    const f1 = specialCardToHumanCard(specials[3]!, { serialNumber: '000000000014', uid: 'u-f1' });
+
+    const libIndex = buildSpecialLibraryIndex(specials);
+    useGameStore.getState().setSpecialLibrary(libIndex);
+    useGameStore.setState({
+      hydrated: true,
+      gold: 100,
+      collection: [s1, s2, sLocked, f1],
+      discoveredSpecialIds: ['s-low', 's-high', 'f-low'],
+    });
+
+    render(<App />);
+    fireEvent.click(screen.getByTestId('nav-tab-synthesis'));
+    const synthesisView = screen.getByTestId('synthesis-view');
+    expect(synthesisView).toBeInTheDocument();
+
+    // 严禁在合成页展示任何概率/百分比字符
+    expect(synthesisView.textContent).not.toMatch(/%|概率|保底|出率/);
+    expect(screen.getByTestId('synthesis-submit-btn')).toBeDisabled();
+
+    // 已锁定卡牌覆有遮罩，点击不能放入槽位
+    expect(screen.getByTestId('synthesis-locked-mask-u-s-locked')).toBeInTheDocument();
+    fireEvent.click(within(screen.getByTestId('synthesis-picker-card-u-s-locked')).getByTestId('human-card-S'));
+    expect(screen.getByTestId('synthesis-submit-btn')).toBeDisabled();
+
+    // 导航顺序应为：商店 | 开包 | 库存 | 合成，且 S 卡无动态光效 DOM
+    const navButtons = Array.from(screen.getByTestId('bottom-nav').querySelectorAll('button'));
+    expect(navButtons.map((b) => b.textContent?.trim())).toEqual(['商店', '开包', '库存', '合成']);
+    expect(document.querySelector('.s-holo-sweep, .s-holo-sheen, .s-holo-sweep-grid')).toBeNull();
+
+    // 重复筛选仅显示库存中至少 2 张的 S/F 卡
+    fireEvent.click(screen.getByTestId('synthesis-filter-dup'));
+    expect(screen.queryByTestId('synthesis-picker-card-u-s1')).toBeInTheDocument();
+    expect(screen.queryByTestId('synthesis-picker-card-u-s-locked')).toBeInTheDocument();
+    expect(screen.queryByTestId('synthesis-picker-card-u-s2')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('synthesis-picker-card-u-f1')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('synthesis-filter-all'));
+    expect(screen.queryByTestId('synthesis-picker-card-u-s2')).toBeInTheDocument();
+
+    // 放入第 1 张 S 卡并验证右上角小 X 按钮可可靠撤回
+    fireEvent.click(within(screen.getByTestId('synthesis-picker-card-u-s1')).getByTestId('human-card-S'));
+    expect(screen.getByTestId('synthesis-slot-remove-0')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('synthesis-slot-remove-0'));
+    expect(screen.queryByTestId('synthesis-slot-remove-0')).not.toBeInTheDocument();
+
+    // 验证 HTML5 拖拽到槽位区可放入卡片
+    const s1CardEl = screen.getByTestId('synthesis-picker-card-u-s1');
+    const slotsSection = screen.getByTestId('synthesis-slots-section');
+    const mockDataTransfer = {
+      data: {} as Record<string, string>,
+      effectAllowed: 'none',
+      dropEffect: 'none',
+      types: ['text/plain'],
+      setData(k: string, v: string) {
+        this.data[k] = v;
+      },
+      getData(k: string) {
+        return this.data[k] ?? '';
+      },
+    };
+    fireEvent.dragStart(s1CardEl, { dataTransfer: mockDataTransfer });
+    fireEvent.dragOver(slotsSection, { dataTransfer: mockDataTransfer });
+    fireEvent.drop(slotsSection, { dataTransfer: mockDataTransfer });
+    expect(screen.getByTestId('synthesis-slot-remove-0')).toBeInTheDocument();
+
+    // 锁定本次档位为 S，F 卡不可选
+    expect(screen.getByTestId('synthesis-picker-card-u-f1')).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(within(screen.getByTestId('synthesis-picker-card-u-f1')).getByTestId('human-card-F'));
+    expect(screen.getByTestId('synthesis-submit-btn')).toBeDisabled();
+
+    // 放入第 2 张 S 卡（验证移动端长按拖拽进槽位区） -> 开始合成按钮可用
+    slotsSection.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        right: 400,
+        bottom: 240,
+        width: 400,
+        height: 240,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const s2CardEl = screen.getByTestId('synthesis-picker-card-u-s2');
+    fireEvent.touchStart(s2CardEl, { touches: [{ clientX: 120, clientY: 500 }] });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 175));
+    });
+    expect(screen.getByTestId('synthesis-drag-ghost')).toBeInTheDocument();
+    fireEvent.touchMove(window, { touches: [{ clientX: 150, clientY: 120 }] });
+    fireEvent.touchEnd(window, { changedTouches: [{ clientX: 150, clientY: 120 }] });
+    expect(screen.getByTestId('synthesis-slot-remove-1')).toBeInTheDocument();
+    expect(screen.getByTestId('synthesis-submit-btn')).not.toBeDisabled();
+
+    // 先验证成功分支：出现专属领取页，含「新」标，点击「收下」退出
+    const synthSpy = vi.spyOn(synthesisEngine, 'executeSynthesis');
+    const newSCard = {
+      ...specialCardToHumanCard(specials[2]!, { serialNumber: '000000000099', uid: 'u-synth-new' }),
+      isNew: true,
+    };
+    synthSpy.mockReturnValueOnce({
+      ok: true,
+      succeeded: true,
+      rarity: 'S',
+      consumedUids: ['u-s1', 'u-s2'],
+      resultCard: newSCard,
+      rewardedType: 'new-special',
+    });
+
+    fireEvent.click(screen.getByTestId('synthesis-submit-btn'));
+    expect(screen.getByTestId('synthesis-claim-overlay')).toBeInTheDocument();
+    expect(screen.getByTestId('synthesis-new-badge')).toHaveTextContent('新');
+    // 状态在点收下之前已经安全写入库存与图鉴
+    expect(useGameStore.getState().collection.some((c) => c.uid === 'u-synth-new')).toBe(true);
+    expect(useGameStore.getState().collection.some((c) => c.uid === 'u-s1')).toBe(false);
+    expect(useGameStore.getState().discoveredSpecialIds).toContain('s-target-new');
+
+    fireEvent.click(screen.getByTestId('synthesis-claim-btn'));
+    expect(screen.queryByTestId('synthesis-claim-overlay')).not.toBeInTheDocument();
+
+    // 再注入两张 S 卡测试失败返还 70% G 弹窗
+    const s3 = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000021', uid: 'u-s3' });
+    const s4 = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000022', uid: 'u-s4' });
+    act(() => {
+      useGameStore.setState((prev) => ({ collection: [s3, s4, ...prev.collection] }));
+    });
+    synthSpy.mockReturnValueOnce({
+      ok: true,
+      succeeded: false,
+      rarity: 'S',
+      consumedUids: ['u-s3', 'u-s4'],
+      refundGold: 99,
+    });
+
+    fireEvent.click(within(screen.getByTestId('synthesis-picker-card-u-s3')).getByTestId('human-card-S'));
+    fireEvent.click(within(screen.getByTestId('synthesis-picker-card-u-s4')).getByTestId('human-card-S'));
+    fireEvent.click(screen.getByTestId('synthesis-submit-btn'));
+
+    const failDialog = screen.getByTestId('synthesis-fail-dialog');
+    expect(failDialog).toHaveTextContent('合成失败，已转化为 99 G');
+    expect(useGameStore.getState().gold).toBe(199);
+    fireEvent.click(screen.getByTestId('synthesis-fail-confirm-btn'));
+    expect(screen.queryByTestId('synthesis-fail-dialog')).not.toBeInTheDocument();
+  });
+});

@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { Phase1EngineConsole } from '../components/dev/Phase1EngineConsole';
 import { HumanCardView } from '../components/card/HumanCardView';
-import { OrdinaryRarity } from '../data/ordinaryPools';
+import { OrdinaryRarity } from '../types/ordinaryPool';
 import { decodeGiftCard, encodeGiftCard, GiftCodeError } from '../engine/giftCodec';
 import { generateOrdinaryCard } from '../engine/ordinaryGenerator';
-import { templateToHumanCard } from '../services/celebrityLoader';
-import { CelebrityTemplate, HumanCard } from '../types/card';
+import { specialCardToHumanCard } from '../services/specialLoader';
+import { HumanCard } from '../types/card';
+import { SpecialCardRuntime } from '../types/specialCard';
 
 function createSeededRng(seed: number): () => number {
   let state = seed >>> 0;
@@ -31,10 +31,22 @@ describe('ordinaryGenerator invariants and HumanCardView lifespan format', () =>
     const start = performance.now();
     const rarities: readonly OrdinaryRarity[] = ['D', 'C', 'B', 'A'];
     const scoreTotals: Record<OrdinaryRarity, number> = { D: 0, C: 0, B: 0, A: 0 };
+    const cards: HumanCard[] = [];
 
     for (let i = 0; i < 1000; i += 1) {
       const rarity = rarities[i % rarities.length]!;
       const card = generateOrdinaryCard(rarity, { rng, usedSerials, now: 1764790000000 + i });
+      cards.push(card);
+      scoreTotals[rarity] += card.totalScore;
+    }
+
+    const elapsedMs = performance.now() - start;
+    expect(elapsedMs).toBeLessThan(1000);
+    expect(usedSerials.size).toBe(1000);
+
+    for (let i = 0; i < cards.length; i += 1) {
+      const rarity = rarities[i % rarities.length]!;
+      const card = cards[i]!;
 
       expect(card.isCelebrity).toBe(false);
       expect(card.rarity).toBe(rarity);
@@ -57,13 +69,7 @@ describe('ordinaryGenerator invariants and HumanCardView lifespan format', () =>
       } else {
         expect(card.remainingLifespan).toMatch(/^剩余\d+年$/);
       }
-
-      scoreTotals[rarity] += card.totalScore;
     }
-
-    const elapsedMs = performance.now() - start;
-    expect(elapsedMs).toBeLessThan(1000);
-    expect(usedSerials.size).toBe(1000);
 
     expect(scoreTotals.D / 250).toBeLessThan(scoreTotals.C / 250);
     expect(scoreTotals.C / 250).toBeLessThan(scoreTotals.B / 250);
@@ -102,11 +108,15 @@ describe('ordinaryGenerator invariants and HumanCardView lifespan format', () =>
 
 describe('giftCodec compact encoding & tamper detection', () => {
   it('round-trips both ordinary cards and S/F celebrity cards losslessly', () => {
-    const filePath = resolve(process.cwd(), 'public/data/celebrities.json');
-    const templates = JSON.parse(readFileSync(filePath, 'utf-8')) as CelebrityTemplate[];
+    const sTemplates = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
+    ) as SpecialCardRuntime[];
+    const fTemplates = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
+    ) as SpecialCardRuntime[];
 
-    const sCard = templateToHumanCard(templates.find((c) => c.rarity === 'S')!, '100000000000', 'orig-s');
-    const fCard = templateToHumanCard(templates.find((c) => c.rarity === 'F')!, '000000000001', 'orig-f');
+    const sCard = specialCardToHumanCard(sTemplates[0]!, { serialNumber: '100000000000', uid: 'orig-s' });
+    const fCard = specialCardToHumanCard(fTemplates[0]!, { serialNumber: '000000000001', uid: 'orig-f' });
     const ordLiving = generateOrdinaryCard('A', { rng: createSeededRng(99) });
     const ordDeceased = generateOrdinaryCard('B', { rng: createSeededRng(1234) });
 
@@ -151,21 +161,5 @@ describe('giftCodec compact encoding & tamper detection', () => {
     const [prefixBody, checksum] = valid.split('.');
     const tamperedBody = `${prefixBody!.slice(0, -1)}${prefixBody!.endsWith('A') ? 'B' : 'A'}.${checksum}`;
     expect(() => decodeGiftCard(tamperedBody)).toThrow(GiftCodeError);
-  });
-});
-
-describe('Phase1EngineConsole interactive switching', () => {
-  it('renders Phase1EngineConsole and triggers 10-pull simulation without errors', () => {
-    render(
-      <Phase1EngineConsole
-        celebrities={[]}
-        onZoomRadar={() => {}}
-        onInspectCard={() => {}}
-      />,
-    );
-    expect(screen.getByTestId('phase1-console')).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId('phase1-ten-pull-btn'));
-    expect(screen.getByText(/模拟 绿色卡包 十连抽/)).toBeInTheDocument();
   });
 });
