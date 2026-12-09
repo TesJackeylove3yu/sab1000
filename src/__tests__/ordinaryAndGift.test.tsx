@@ -108,12 +108,17 @@ describe('ordinaryGenerator invariants and HumanCardView lifespan format', () =>
 
 describe('giftCodec compact encoding & tamper detection', () => {
   it('round-trips both ordinary cards and S/F celebrity cards losslessly', () => {
-    const sTemplates = JSON.parse(
-      readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
-    ) as SpecialCardRuntime[];
-    const fTemplates = JSON.parse(
-      readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
-    ) as SpecialCardRuntime[];
+    const manifest = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/data/special/manifest.json'), 'utf-8'),
+    ) as { chunks?: { S?: Array<{ path: string }>; F?: Array<{ path: string }> }; shards: { S: { path: string }; F: { path: string } } };
+    const sTemplates = (manifest.chunks?.S ?? [manifest.shards.S]).flatMap(
+      (entry) =>
+        JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8')) as SpecialCardRuntime[],
+    );
+    const fTemplates = (manifest.chunks?.F ?? [manifest.shards.F]).flatMap(
+      (entry) =>
+        JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8')) as SpecialCardRuntime[],
+    );
 
     const sCard = specialCardToHumanCard(sTemplates[0]!, { serialNumber: '100000000000', uid: 'orig-s' });
     const fCard = specialCardToHumanCard(fTemplates[0]!, { serialNumber: '000000000001', uid: 'orig-f' });

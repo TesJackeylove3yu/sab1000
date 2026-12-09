@@ -47,11 +47,13 @@ export interface SpecialLibraryIndex {
   cardById: Map<string, SpecialCardRuntime>;
   legacyIdMap: Map<string, SpecialCardRuntime>;
   uniqueNameRarityMap: Map<string, SpecialCardRuntime | null>;
+  chunksByPath?: Record<string, { hash: string; cards: SpecialCardRuntime[] }>;
 }
 
 interface PersistedSpecialLibrarySnapshot {
   manifest: SpecialCardsManifest;
   shards: Record<SpecialRarity, SpecialCardRuntime[]>;
+  chunksByPath?: Record<string, { hash: string; cards: SpecialCardRuntime[] }>;
 }
 
 function createEmptyRarityBuckets(): Record<SpecialRarity, SpecialCardRuntime[]> {
@@ -80,6 +82,7 @@ export function createEmptySpecialLibraryIndex(): SpecialLibraryIndex {
 export function buildSpecialLibraryIndex(
   cards: readonly SpecialCardRuntime[],
   manifest: SpecialCardsManifest | null = null,
+  chunksByPath?: Record<string, { hash: string; cards: SpecialCardRuntime[] }>,
 ): SpecialLibraryIndex {
   const cardsByRarity = createEmptyRarityBuckets();
   const drawableByRarity = createEmptyRarityBuckets();
@@ -112,6 +115,7 @@ export function buildSpecialLibraryIndex(
     cardById,
     legacyIdMap,
     uniqueNameRarityMap,
+    ...(chunksByPath ? { chunksByPath } : {}),
   };
 }
 
@@ -539,6 +543,16 @@ export function toStoredCollectionItems(
   });
 }
 
+function isValidChunkEntry(entry: unknown): boolean {
+  if (!entry || typeof entry !== 'object') return false;
+  const obj = entry as Record<string, unknown>;
+  return (
+    typeof obj.path === 'string' &&
+    typeof obj.hash === 'string' &&
+    typeof obj.total === 'number'
+  );
+}
+
 function isValidManifest(raw: unknown): raw is SpecialCardsManifest {
   if (!raw || typeof raw !== 'object') return false;
   const obj = raw as Record<string, unknown>;
@@ -547,14 +561,18 @@ function isValidManifest(raw: unknown): raw is SpecialCardsManifest {
   if (!obj.drawableCounts || typeof obj.drawableCounts !== 'object') return false;
   const shards = obj.shards as Record<string, unknown>;
   for (const r of SPECIAL_RARITIES) {
-    const entry = shards[r] as Record<string, unknown> | undefined;
-    if (
-      !entry ||
-      typeof entry.path !== 'string' ||
-      typeof entry.hash !== 'string' ||
-      typeof entry.total !== 'number'
-    ) {
+    if (!isValidChunkEntry(shards[r])) {
       return false;
+    }
+  }
+  if (obj.chunks !== undefined) {
+    if (!obj.chunks || typeof obj.chunks !== 'object') return false;
+    const chunks = obj.chunks as Record<string, unknown>;
+    for (const r of SPECIAL_RARITIES) {
+      const list = chunks[r];
+      if (!Array.isArray(list) || !list.every(isValidChunkEntry)) {
+        return false;
+      }
     }
   }
   return true;
@@ -612,6 +630,9 @@ export async function loadSpecialLibraryIfChanged(
   }
 
   let baselineIndex = currentIndex ?? null;
+  let baselineChunksByPath: Record<string, { hash: string; cards: SpecialCardRuntime[] }> =
+    baselineIndex?.chunksByPath ? { ...baselineIndex.chunksByPath } : {};
+
   if (!baselineIndex?.manifest && options.useIdbCache !== false) {
     const idbSnap = await readIdbSpecialCache();
     if (idbSnap) {
@@ -622,29 +643,99 @@ export async function loadSpecialLibraryIfChanged(
           mergedFromIdb.push(...list);
         }
       }
+      if (idbSnap.chunksByPath) {
+        baselineChunksByPath = { ...idbSnap.chunksByPath };
+      }
       if (idbSnap.manifest.version === manifestRaw.version) {
         return {
           changed: true,
-          index: buildSpecialLibraryIndex(mergedFromIdb, manifestRaw),
+          index: buildSpecialLibraryIndex(mergedFromIdb, manifestRaw, baselineChunksByPath),
         };
       }
-      baselineIndex = buildSpecialLibraryIndex(mergedFromIdb, idbSnap.manifest);
+      baselineIndex = buildSpecialLibraryIndex(
+        mergedFromIdb,
+        idbSnap.manifest,
+        baselineChunksByPath,
+      );
     }
   }
 
   const nextShards = createEmptyRarityBuckets();
+  const nextChunksByPath: Record<string, { hash: string; cards: SpecialCardRuntime[] }> = {};
   const prevShards = baselineIndex?.cardsByRarity;
   const prevManifestShards = baselineIndex?.manifest?.shards;
 
   await Promise.all(
     SPECIAL_RARITIES.map(async (rarity) => {
+      const chunkEntries = manifestRaw.chunks?.[rarity];
+      if (chunkEntries) {
+        if (chunkEntries.length === 0) {
+          nextShards[rarity] = [];
+          return;
+        }
+        const chunkResults = await Promise.all(
+          chunkEntries.map(async (entry) => {
+            if (entry.total === 0) {
+              return [] as SpecialCardRuntime[];
+            }
+            const cachedChunk = baselineChunksByPath[entry.path];
+            if (
+              cachedChunk &&
+              cachedChunk.hash === entry.hash &&
+              cachedChunk.cards.length === entry.total
+            ) {
+              nextChunksByPath[entry.path] = cachedChunk;
+              return cachedChunk.cards;
+            }
+            const shardUrl = resolvePublicUrl(entry.path);
+            const shardSep = shardUrl.includes('?') ? '&' : '?';
+            const shardRes = await fetch(
+              `${shardUrl}${shardSep}v=${encodeURIComponent(entry.hash)}`,
+              { cache: 'no-cache' },
+            );
+            if (!shardRes.ok) {
+              throw new Error(`Failed to load special chunk ${entry.path}: ${shardRes.status}`);
+            }
+            const rawArr: unknown = await shardRes.json();
+            if (!Array.isArray(rawArr)) {
+              throw new Error(`Special chunk ${entry.path} must export an array`);
+            }
+            const validCards: SpecialCardRuntime[] = [];
+            for (const item of rawArr) {
+              if (isSpecialCardRuntime(item)) {
+                validCards.push(item);
+              }
+            }
+            nextChunksByPath[entry.path] = { hash: entry.hash, cards: validCards };
+            return validCards;
+          }),
+        );
+        const merged: SpecialCardRuntime[] = [];
+        for (const list of chunkResults) {
+          merged.push(...list);
+        }
+        nextShards[rarity] = merged;
+        return;
+      }
+
       const entry = manifestRaw.shards[rarity];
+      const cachedLegacy = baselineChunksByPath[entry.path];
+      if (
+        cachedLegacy &&
+        cachedLegacy.hash === entry.hash &&
+        cachedLegacy.cards.length === entry.total
+      ) {
+        nextShards[rarity] = cachedLegacy.cards;
+        nextChunksByPath[entry.path] = cachedLegacy;
+        return;
+      }
       if (
         prevShards &&
         prevManifestShards?.[rarity]?.hash === entry.hash &&
         prevShards[rarity].length === entry.total
       ) {
         nextShards[rarity] = prevShards[rarity];
+        nextChunksByPath[entry.path] = { hash: entry.hash, cards: prevShards[rarity] };
         return;
       }
       if (entry.total === 0) {
@@ -670,6 +761,7 @@ export async function loadSpecialLibraryIfChanged(
         }
       }
       nextShards[rarity] = validCards;
+      nextChunksByPath[entry.path] = { hash: entry.hash, cards: validCards };
     }),
   );
 
@@ -682,11 +774,12 @@ export async function loadSpecialLibraryIfChanged(
     void writeIdbSpecialCache({
       manifest: manifestRaw,
       shards: nextShards,
+      chunksByPath: nextChunksByPath,
     });
   }
 
   return {
     changed: true,
-    index: buildSpecialLibraryIndex(allCards, manifestRaw),
+    index: buildSpecialLibraryIndex(allCards, manifestRaw, nextChunksByPath),
   };
 }

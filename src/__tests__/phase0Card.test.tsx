@@ -30,15 +30,20 @@ function Phase0CardGridHarness({ cards }: { cards: HumanCard[] }) {
 
 describe('special card shard library validation', () => {
   it('contains valid S-tier and F-tier shard entries matching strict V1.4 schema', () => {
-    const sRaw: unknown = JSON.parse(
-      readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
-    );
-    const fRaw: unknown = JSON.parse(
-      readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
-    );
-    expect(Array.isArray(sRaw)).toBe(true);
-    expect(Array.isArray(fRaw)).toBe(true);
-    const items = [...(sRaw as unknown[]), ...(fRaw as unknown[])];
+    const manifest = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public/data/special/manifest.json'), 'utf-8'),
+    ) as { chunks?: { S?: Array<{ path: string }>; F?: Array<{ path: string }> }; shards: { S: { path: string }; F: { path: string } } };
+    const sRaw: unknown[] = (manifest.chunks?.S ?? [manifest.shards.S]).flatMap((entry) => {
+      const parsed: unknown = JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8'));
+      expect(Array.isArray(parsed)).toBe(true);
+      return parsed as unknown[];
+    });
+    const fRaw: unknown[] = (manifest.chunks?.F ?? [manifest.shards.F]).flatMap((entry) => {
+      const parsed: unknown = JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8'));
+      expect(Array.isArray(parsed)).toBe(true);
+      return parsed as unknown[];
+    });
+    const items = [...sRaw, ...fRaw];
     expect(items.length).toBeGreaterThanOrEqual(2);
 
     const validation = validateSpecialCardLibrary(items, false);

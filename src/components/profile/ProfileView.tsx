@@ -112,7 +112,7 @@ export function ProfileView({
   externalNotice,
 }: ProfileViewProps) {
   const activeTab = useGameStore((s) => s.activeTab);
-  const collection = useGameStore((s) => s.collection);
+  const collectionIndex = useGameStore((s) => s.collectionIndex);
   const celebrities = useGameStore((s) => s.celebrities);
   const specialCards = useGameStore((s) => s.specialCards);
   const specialManifest = useGameStore((s) => s.specialManifest);
@@ -121,12 +121,53 @@ export function ProfileView({
   const lockCards = useGameStore((s) => s.lockCards);
   const setActiveTab = useGameStore((s) => s.setActiveTab);
 
-  // 第 1 排“特殊”“已锁定”可与第 2/3 排组合
-  const [specialOnly, setSpecialOnly] = useState<boolean>(false);
-  const [lockedOnly, setLockedOnly] = useState<boolean>(false);
-  const [subFilter, setSubFilter] = useState<SubCategoryFilter>('all');
-  const [sortKey, setSortKey] = useState<SortKey>('obtainedAt');
-  const [sortAsc, setSortAsc] = useState<boolean>(false);
+  // 第 1 排“特殊”“已锁定”可与第 2/3 排组合（状态存入 Store 内存以便切页卸载后恢复）
+  const profilePrefs = useGameStore((s) => s.profilePrefs);
+  const setProfilePrefs = useGameStore((s) => s.setProfilePrefs);
+  const { specialOnly, lockedOnly, subFilter, sortKey, sortAsc } = profilePrefs;
+
+  const setSpecialOnly = useCallback(
+    (value: boolean | ((prev: boolean) => boolean)) => {
+      setProfilePrefs((prev) => ({
+        ...prev,
+        specialOnly: typeof value === 'function' ? value(prev.specialOnly) : value,
+      }));
+    },
+    [setProfilePrefs],
+  );
+  const setLockedOnly = useCallback(
+    (value: boolean | ((prev: boolean) => boolean)) => {
+      setProfilePrefs((prev) => ({
+        ...prev,
+        lockedOnly: typeof value === 'function' ? value(prev.lockedOnly) : value,
+      }));
+    },
+    [setProfilePrefs],
+  );
+  const setSubFilter = useCallback(
+    (value: SubCategoryFilter | ((prev: SubCategoryFilter) => SubCategoryFilter)) => {
+      setProfilePrefs((prev) => ({
+        ...prev,
+        subFilter: typeof value === 'function' ? value(prev.subFilter) : value,
+      }));
+    },
+    [setProfilePrefs],
+  );
+  const setSortKey = useCallback(
+    (value: SortKey) => {
+      setProfilePrefs({ sortKey: value });
+    },
+    [setProfilePrefs],
+  );
+  const setSortAsc = useCallback(
+    (value: boolean | ((prev: boolean) => boolean)) => {
+      setProfilePrefs((prev) => ({
+        ...prev,
+        sortAsc: typeof value === 'function' ? value(prev.sortAsc) : value,
+      }));
+    },
+    [setProfilePrefs],
+  );
 
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [sAlertOpen, setSAlertOpen] = useState(false);
@@ -156,17 +197,13 @@ export function ProfileView({
 
   useEffect(() => {
     pruneSelection(
-      new Set(collection.filter((c) => !c.isLocked).map((c) => c.uid)),
+      new Set(
+        collectionIndex.orderedUids.filter((uid) => !collectionIndex.byUid[uid]?.isLocked),
+      ),
     );
-  }, [collection, pruneSelection]);
+  }, [collectionIndex, pruneSelection]);
 
-  const rarityCounts = useMemo(() => {
-    const counts: Record<Rarity, number> = { F: 0, D: 0, C: 0, B: 0, A: 0, S: 0 };
-    for (const c of collection) {
-      counts[c.rarity] += 1;
-    }
-    return counts;
-  }, [collection]);
+  const rarityCounts = collectionIndex.rarityCounts;
 
   const specialProgress = useMemo(
     () =>
@@ -179,32 +216,35 @@ export function ProfileView({
   );
 
   const filteredAndSorted = useMemo(() => {
-    const filtered = collection.filter((card) => {
-      if (specialOnly && !card.isCelebrity) {
-        return false;
-      }
-      if (lockedOnly && !card.isLocked) {
-        return false;
-      }
-      switch (subFilter) {
-        case 'S':
-        case 'F':
-        case 'A':
-        case 'B':
-        case 'C':
-        case 'D':
-          if (card.rarity !== subFilter) return false;
-          break;
-        case 'ordinary':
-          if (card.isCelebrity) return false;
-          break;
-        default:
-          break;
-      }
-      return true;
-    });
+    // 优先从已经预先分桶的 UID 列表切入，避免每次筛选全量扫描整份库存
+    let sourceUids: readonly string[];
+    if (
+      subFilter === 'S' ||
+      subFilter === 'F' ||
+      subFilter === 'A' ||
+      subFilter === 'B' ||
+      subFilter === 'C' ||
+      subFilter === 'D'
+    ) {
+      sourceUids = collectionIndex.byRarity[subFilter];
+    } else if (subFilter === 'ordinary') {
+      sourceUids = collectionIndex.ordinaryUids;
+    } else if (specialOnly) {
+      sourceUids = collectionIndex.specialUids;
+    } else {
+      sourceUids = collectionIndex.orderedUids;
+    }
 
-    return [...filtered].sort((a, b) => {
+    const filtered: HumanCard[] = [];
+    for (const uid of sourceUids) {
+      const card = collectionIndex.byUid[uid];
+      if (!card) continue;
+      if (specialOnly && !card.isCelebrity) continue;
+      if (lockedOnly && !card.isLocked) continue;
+      filtered.push(card);
+    }
+
+    return filtered.sort((a, b) => {
       let diff = 0;
       switch (sortKey) {
         case 'obtainedAt':
@@ -235,7 +275,7 @@ export function ProfileView({
       }
       return sortAsc ? diff : -diff;
     });
-  }, [collection, specialOnly, lockedOnly, subFilter, sortKey, sortAsc]);
+  }, [collectionIndex, specialOnly, lockedOnly, subFilter, sortKey, sortAsc]);
 
   const visibleCards = useMemo(
     () => filteredAndSorted.slice(0, visibleCount),
@@ -281,7 +321,11 @@ export function ProfileView({
     selectableFilteredUids.length > 0 &&
     selectableFilteredUids.every((uid) => selectedUids.has(uid));
 
-  const selectedCards = collection.filter((c) => selectedUids.has(c.uid) && !c.isLocked);
+  const selectedCards: HumanCard[] = [];
+  for (const uid of selectedUids) {
+    const card = collectionIndex.byUid[uid];
+    if (card && !card.isLocked) selectedCards.push(card);
+  }
   const selectedSellableCards = selectedCards.filter((c) => isCardSellable(c));
   const selectedSCount = selectedSellableCards.filter((c) => c.rarity === 'S').length;
   const selectedFCount = selectedSellableCards.filter((c) => c.rarity === 'F').length;
@@ -548,7 +592,7 @@ export function ProfileView({
       </div>
 
       {/* 卡册展示网格（右上角无锁定键，禁用列表直接点击六维图，长按进入多选） */}
-      {collection.length === 0 ? (
+      {collectionIndex.orderedUids.length === 0 ? (
         <div
           data-testid="collection-empty-state"
           className="flex flex-col items-center justify-center rounded-[7px] border border-white/12 bg-white/[0.02] px-4 py-12 text-center"

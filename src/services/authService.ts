@@ -7,6 +7,9 @@ import {
   AuthAdapter,
   AuthResult,
   AuthSession,
+  CollectionDeltaHint,
+  PlayerCollectionChunk,
+  PlayerCollectionManifest,
   PlayerCollectionSaveState,
   PlayerMetaSaveState,
   PlayerSaveState,
@@ -23,11 +26,20 @@ const ACCOUNTS_KEY = 'hc:v1:accounts';
 const GUEST_SAVE_KEY = 'hc:v1:save:guest';
 const USER_SAVE_PREFIX = 'hc:v1:save:user:';
 
-// V2 冷热拆表双 Key
+// V2 冷热拆表双 Key（升级到 V3 后保留作兜底）
 const GUEST_META_KEY = 'hc:v2:meta:guest';
 const USER_META_PREFIX = 'hc:v2:meta:user:';
 const GUEST_COLLECTION_KEY = 'hc:v2:collection:guest';
 const USER_COLLECTION_PREFIX = 'hc:v2:collection:user:';
+
+// V3 分块增量存盘 Key（meta + 索引清单 + 固定容量分块）
+const COLLECTION_CHUNK_SIZE = 64;
+const V3_GUEST_META_KEY = 'hc:v3:meta:guest';
+const V3_USER_META_PREFIX = 'hc:v3:meta:user:';
+const V3_GUEST_COL_MANIFEST_KEY = 'hc:v3:col_manifest:guest';
+const V3_USER_COL_MANIFEST_PREFIX = 'hc:v3:col_manifest:user:';
+const V3_GUEST_COL_CHUNK_PREFIX = 'hc:v3:col_chunk:guest:';
+const V3_USER_COL_CHUNK_PREFIX = 'hc:v3:col_chunk:user:';
 
 export interface KeyValueDriver {
   get<T>(key: string): Promise<T | undefined>;
@@ -281,7 +293,7 @@ export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): Play
 
 function toMetaFromSave(save: PlayerSaveState, now: number = Date.now()): PlayerMetaSaveState {
   return {
-    version: 2,
+    version: 3,
     level: save.level,
     currentXp: save.currentXp,
     gold: save.gold,
@@ -455,6 +467,9 @@ function resolveScopeKeys(session: AuthSession): {
   metaKey: string;
   collectionKey: string;
   legacyKey: string;
+  v3MetaKey: string;
+  v3ColManifestKey: string;
+  v3ColChunkPrefix: string;
 } {
   if (session.mode === 'user' && session.username) {
     const userKey = session.username.trim().toLowerCase();
@@ -462,16 +477,34 @@ function resolveScopeKeys(session: AuthSession): {
       metaKey: `${USER_META_PREFIX}${userKey}`,
       collectionKey: `${USER_COLLECTION_PREFIX}${userKey}`,
       legacyKey: `${USER_SAVE_PREFIX}${userKey}`,
+      v3MetaKey: `${V3_USER_META_PREFIX}${userKey}`,
+      v3ColManifestKey: `${V3_USER_COL_MANIFEST_PREFIX}${userKey}`,
+      v3ColChunkPrefix: `${V3_USER_COL_CHUNK_PREFIX}${userKey}:`,
     };
   }
   return {
     metaKey: GUEST_META_KEY,
     collectionKey: GUEST_COLLECTION_KEY,
     legacyKey: GUEST_SAVE_KEY,
+    v3MetaKey: V3_GUEST_META_KEY,
+    v3ColManifestKey: V3_GUEST_COL_MANIFEST_KEY,
+    v3ColChunkPrefix: V3_GUEST_COL_CHUNK_PREFIX,
   };
 }
 
+function isValidCollectionManifest(raw: unknown): raw is PlayerCollectionManifest {
+  if (!isRecord(raw)) return false;
+  return (
+    raw.version === 3 &&
+    Array.isArray(raw.chunkIds) &&
+    isRecord(raw.chunkUids) &&
+    isRecord(raw.uidToChunkId) &&
+    Array.isArray(raw.orderedUids)
+  );
+}
+
 export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver()): AuthAdapter {
+  const manifestCache = new Map<string, PlayerCollectionManifest>();
   async function loadAccountsMap(): Promise<Record<string, AccountRecord>> {
     const raw = await driver.get<unknown>(ACCOUNTS_KEY);
     if (!isRecord(raw)) {
@@ -507,16 +540,183 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
     session: AuthSession,
     metaState: PlayerMetaSaveState,
   ): Promise<void> {
-    const { metaKey } = resolveScopeKeys(session);
-    await driver.set(metaKey, metaState);
+    const { v3MetaKey } = resolveScopeKeys(session);
+    await driver.set(v3MetaKey, { ...metaState, version: 3 });
+  }
+
+  async function saveCollectionIncremental(
+    session: AuthSession,
+    items: readonly StoredCollectionItem[],
+    delta?: CollectionDeltaHint,
+    now: number = Date.now(),
+  ): Promise<void> {
+    const { v3ColManifestKey, v3ColChunkPrefix } = resolveScopeKeys(session);
+    const existingRaw =
+      manifestCache.get(v3ColManifestKey) ?? (await driver.get<unknown>(v3ColManifestKey));
+    const existingManifest = isValidCollectionManifest(existingRaw) ? existingRaw : null;
+
+    const itemByUid = new Map<string, StoredCollectionItem>();
+    const orderedUids: string[] = [];
+    for (const item of items) {
+      itemByUid.set(item.uid, item);
+      orderedUids.push(item.uid);
+    }
+
+    const canIncremental =
+      existingManifest !== null &&
+      !delta?.fullSync &&
+      ((delta?.addedOrUpdatedUids?.length ?? 0) > 0 || (delta?.removedUids?.length ?? 0) > 0);
+
+    if (!canIncremental) {
+      const nextChunkIds: string[] = [];
+      const nextChunkUids: Record<string, string[]> = {};
+      const nextUidToChunkId: Record<string, string> = {};
+      const writes: Promise<void>[] = [];
+
+      for (let i = 0; i < items.length; i += COLLECTION_CHUNK_SIZE) {
+        const slice = items.slice(i, i + COLLECTION_CHUNK_SIZE);
+        const chunkIndex = Math.floor(i / COLLECTION_CHUNK_SIZE);
+        const chunkId = `c${String(chunkIndex).padStart(4, '0')}`;
+        nextChunkIds.push(chunkId);
+        nextChunkUids[chunkId] = slice.map((item) => {
+          nextUidToChunkId[item.uid] = chunkId;
+          return item.uid;
+        });
+        writes.push(
+          driver.set(`${v3ColChunkPrefix}${chunkId}`, {
+            version: 3,
+            chunkId,
+            items: slice,
+            updatedAt: now,
+          } satisfies PlayerCollectionChunk),
+        );
+      }
+
+      if (existingManifest) {
+        const nextSet = new Set(nextChunkIds);
+        for (const oldCid of existingManifest.chunkIds) {
+          if (!nextSet.has(oldCid)) {
+            writes.push(driver.del(`${v3ColChunkPrefix}${oldCid}`));
+          }
+        }
+      }
+
+      const nextManifest: PlayerCollectionManifest = {
+        version: 3,
+        chunkIds: nextChunkIds,
+        chunkUids: nextChunkUids,
+        uidToChunkId: nextUidToChunkId,
+        orderedUids,
+        totalCount: items.length,
+        updatedAt: now,
+      };
+      manifestCache.set(v3ColManifestKey, nextManifest);
+      writes.push(driver.set(v3ColManifestKey, nextManifest));
+      await Promise.all(writes);
+      return;
+    }
+
+    // 增量更新：只重写发生增删改的 64 张分块，其余数千张老卡分块零写入
+    const chunkIds = [...existingManifest.chunkIds];
+    const chunkUids: Record<string, string[]> = {};
+    for (const cid of chunkIds) {
+      chunkUids[cid] = [...(existingManifest.chunkUids[cid] ?? [])];
+    }
+    const uidToChunkId: Record<string, string> = { ...existingManifest.uidToChunkId };
+    const dirtyChunkIds = new Set<string>();
+    const deletedChunkIds = new Set<string>();
+
+    for (const removedUid of delta?.removedUids ?? []) {
+      const cid = uidToChunkId[removedUid];
+      if (!cid) continue;
+      delete uidToChunkId[removedUid];
+      if (chunkUids[cid]) {
+        chunkUids[cid] = chunkUids[cid]!.filter((id) => id !== removedUid);
+        dirtyChunkIds.add(cid);
+      }
+    }
+
+    let nextSeq =
+      chunkIds.reduce((maxSeq, cid) => {
+        const parsed = Number.parseInt(cid.replace(/^c/, ''), 10);
+        return Number.isFinite(parsed) ? Math.max(maxSeq, parsed + 1) : maxSeq;
+      }, 0) || chunkIds.length;
+
+    for (const uid of delta?.addedOrUpdatedUids ?? []) {
+      if (!itemByUid.has(uid)) continue;
+      const existingCid = uidToChunkId[uid];
+      if (existingCid && chunkUids[existingCid]) {
+        dirtyChunkIds.add(existingCid);
+        continue;
+      }
+      // 寻找未满的现有分块，优先复用，否则新开一个分块
+      let targetCid = chunkIds.find((cid) => (chunkUids[cid]?.length ?? 0) < COLLECTION_CHUNK_SIZE);
+      if (!targetCid) {
+        targetCid = `c${String(nextSeq).padStart(4, '0')}`;
+        nextSeq += 1;
+        chunkIds.push(targetCid);
+        chunkUids[targetCid] = [];
+      }
+      chunkUids[targetCid]!.push(uid);
+      uidToChunkId[uid] = targetCid;
+      dirtyChunkIds.add(targetCid);
+    }
+
+    const finalChunkIds: string[] = [];
+    for (const cid of chunkIds) {
+      const list = (chunkUids[cid] ?? []).filter((id) => itemByUid.has(id));
+      chunkUids[cid] = list;
+      if (list.length === 0) {
+        delete chunkUids[cid];
+        dirtyChunkIds.delete(cid);
+        deletedChunkIds.add(cid);
+      } else {
+        finalChunkIds.push(cid);
+      }
+    }
+
+    const ops: Promise<void>[] = [];
+    for (const cid of dirtyChunkIds) {
+      const chunkItems = (chunkUids[cid] ?? [])
+        .map((id) => itemByUid.get(id))
+        .filter((x): x is StoredCollectionItem => Boolean(x));
+      ops.push(
+        driver.set(`${v3ColChunkPrefix}${cid}`, {
+          version: 3,
+          chunkId: cid,
+          items: chunkItems,
+          updatedAt: now,
+        } satisfies PlayerCollectionChunk),
+      );
+    }
+    for (const cid of deletedChunkIds) {
+      ops.push(driver.del(`${v3ColChunkPrefix}${cid}`));
+    }
+
+    const nextManifest: PlayerCollectionManifest = {
+      version: 3,
+      chunkIds: finalChunkIds,
+      chunkUids,
+      uidToChunkId,
+      orderedUids,
+      totalCount: items.length,
+      updatedAt: now,
+    };
+    manifestCache.set(v3ColManifestKey, nextManifest);
+    ops.push(driver.set(v3ColManifestKey, nextManifest));
+    await Promise.all(ops);
   }
 
   async function saveCollectionState(
     session: AuthSession,
     collectionState: PlayerCollectionSaveState,
   ): Promise<void> {
-    const { collectionKey } = resolveScopeKeys(session);
-    await driver.set(collectionKey, collectionState);
+    await saveCollectionIncremental(
+      session,
+      collectionState.items,
+      { fullSync: true },
+      collectionState.updatedAt,
+    );
   }
 
   async function saveCurrentState(
@@ -532,26 +732,74 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
     const collection = toCollectionFromSave(clean, now);
     await Promise.all([
       saveMetaState(session, meta),
-      saveCollectionState(session, collection),
+      saveCollectionIncremental(session, collection.items, { fullSync: true }, now),
     ]);
+  }
+
+  async function readV3CollectionItems(
+    v3ColManifestKey: string,
+    v3ColChunkPrefix: string,
+  ): Promise<StoredCollectionItem[]> {
+    const rawManifest = await driver.get<unknown>(v3ColManifestKey);
+    if (!isValidCollectionManifest(rawManifest)) {
+      return [];
+    }
+    manifestCache.set(v3ColManifestKey, rawManifest);
+    if (rawManifest.chunkIds.length === 0) {
+      return [];
+    }
+    const rawChunks = await Promise.all(
+      rawManifest.chunkIds.map((cid) => driver.get<unknown>(`${v3ColChunkPrefix}${cid}`)),
+    );
+    const byUid = new Map<string, StoredCollectionItem>();
+    const fallbackItems: StoredCollectionItem[] = [];
+    for (const rawChunk of rawChunks) {
+      if (isRecord(rawChunk) && Array.isArray(rawChunk.items)) {
+        for (const item of rawChunk.items as StoredCollectionItem[]) {
+          if (item && typeof item.uid === 'string') {
+            byUid.set(item.uid, item);
+            fallbackItems.push(item);
+          }
+        }
+      }
+    }
+    const ordered: StoredCollectionItem[] = [];
+    const seen = new Set<string>();
+    for (const uid of rawManifest.orderedUids) {
+      const matched = byUid.get(uid);
+      if (matched && !seen.has(uid)) {
+        ordered.push(matched);
+        seen.add(uid);
+      }
+    }
+    for (const item of fallbackItems) {
+      if (!seen.has(item.uid)) {
+        ordered.push(item);
+        seen.add(item.uid);
+      }
+    }
+    return ordered;
   }
 
   async function loadSaveForSession(session: AuthSession): Promise<PlayerSaveState> {
     const now = Date.now();
-    const { metaKey, collectionKey, legacyKey } = resolveScopeKeys(session);
-    const [rawMeta, rawCollection] = await Promise.all([
-      driver.get<unknown>(metaKey),
-      driver.get<unknown>(collectionKey),
-    ]);
+    const {
+      metaKey,
+      collectionKey,
+      legacyKey,
+      v3MetaKey,
+      v3ColManifestKey,
+      v3ColChunkPrefix,
+    } = resolveScopeKeys(session);
 
-    if (isRecord(rawMeta) || isRecord(rawCollection)) {
-      const items: StoredCollectionItem[] =
-        isRecord(rawCollection) && Array.isArray(rawCollection.items)
-          ? (rawCollection.items as StoredCollectionItem[])
-          : Array.isArray(rawCollection)
-            ? (rawCollection as StoredCollectionItem[])
-            : [];
-      const meta = sanitizePlayerMeta(rawMeta, items, now);
+    // 1. 优先读取 V3（热 Meta + 分块增量库存）
+    const [rawV3Meta, rawV3Manifest] = await Promise.all([
+      driver.get<unknown>(v3MetaKey),
+      driver.get<unknown>(v3ColManifestKey),
+    ]);
+    if (isRecord(rawV3Meta) || isValidCollectionManifest(rawV3Manifest)) {
+      const items = await readV3CollectionItems(v3ColManifestKey, v3ColChunkPrefix);
+      const meta = sanitizePlayerMeta(rawV3Meta, items, now);
       return {
         version: 2,
         level: meta.level,
@@ -571,7 +819,44 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
       };
     }
 
-    // 未找到 V2 冷热双 Key：探测并无损迁移 V1 单 Key 存档（迁移后保留旧 Key 作兜底）
+    // 2. 自动无损迁移 V2 冷热双 Key -> V3 分块增量存盘（保留 V2 作兜底）
+    const [rawMeta, rawCollection] = await Promise.all([
+      driver.get<unknown>(metaKey),
+      driver.get<unknown>(collectionKey),
+    ]);
+
+    if (isRecord(rawMeta) || isRecord(rawCollection)) {
+      const items: StoredCollectionItem[] =
+        isRecord(rawCollection) && Array.isArray(rawCollection.items)
+          ? (rawCollection.items as StoredCollectionItem[])
+          : Array.isArray(rawCollection)
+            ? (rawCollection as StoredCollectionItem[])
+            : [];
+      const meta = sanitizePlayerMeta(rawMeta, items, now);
+      await Promise.all([
+        saveMetaState(session, meta),
+        saveCollectionIncremental(session, items, { fullSync: true }, now),
+      ]);
+      return {
+        version: 2,
+        level: meta.level,
+        currentXp: meta.currentXp,
+        gold: meta.gold,
+        pityCounter: meta.pityNewSCounter,
+        pityNewSCounter: meta.pityNewSCounter,
+        specialDupStreak: meta.specialDupStreak,
+        packInventory: meta.packInventory,
+        collection: items as HumanCard[],
+        storedCollection: items,
+        shop: meta.shop,
+        activePull: meta.activePull,
+        legendaryQueue: meta.legendaryQueue,
+        discoveredSpecialIds: meta.discoveredSpecialIds,
+        updatedAt: meta.updatedAt,
+      };
+    }
+
+    // 3. 探测并无损迁移 V1 单 Key 存档 -> V3（保留 V1 作兜底）
     const rawLegacy = await driver.get<unknown>(legacyKey);
     if (isRecord(rawLegacy)) {
       const migrated = sanitizePlayerSave(rawLegacy, now);
@@ -581,12 +866,8 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
         storedCollection: storedItems,
       };
       await Promise.all([
-        driver.set(metaKey, toMetaFromSave(migratedWithRefs, now)),
-        driver.set(collectionKey, {
-          version: 2,
-          items: storedItems,
-          updatedAt: now,
-        } satisfies PlayerCollectionSaveState),
+        saveMetaState(session, toMetaFromSave(migratedWithRefs, now)),
+        saveCollectionIncremental(session, storedItems, { fullSync: true }, now),
       ]);
       return migratedWithRefs;
     }
@@ -653,8 +934,21 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
       createdAt: record.createdAt,
     };
     await saveCurrentState(nextSession, inheritedSave, { skipSanitize: true });
-    // 注册绑定后重置游客存档槽（含 V1/V2），避免退出登录后出现同一张卡的同设备克隆
+    // 注册绑定后重置游客存档槽（含 V1/V2/V3），避免退出登录后出现同一张卡的同设备克隆
+    const guestManifestRaw =
+      manifestCache.get(V3_GUEST_COL_MANIFEST_KEY) ??
+      (await driver.get<unknown>(V3_GUEST_COL_MANIFEST_KEY));
+    const guestChunkDeletes: Promise<void>[] = [];
+    if (isValidCollectionManifest(guestManifestRaw)) {
+      for (const cid of guestManifestRaw.chunkIds) {
+        guestChunkDeletes.push(driver.del(`${V3_GUEST_COL_CHUNK_PREFIX}${cid}`));
+      }
+    }
+    manifestCache.delete(V3_GUEST_COL_MANIFEST_KEY);
     await Promise.all([
+      ...guestChunkDeletes,
+      driver.del(V3_GUEST_META_KEY),
+      driver.del(V3_GUEST_COL_MANIFEST_KEY),
       driver.del(GUEST_META_KEY),
       driver.del(GUEST_COLLECTION_KEY),
       driver.del(GUEST_SAVE_KEY),
@@ -785,6 +1079,7 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
     saveCurrentState,
     saveMetaState,
     saveCollectionState,
+    saveCollectionIncremental,
     register,
     login,
     changePassword,

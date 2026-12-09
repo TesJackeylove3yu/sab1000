@@ -1,5 +1,13 @@
 import { create } from 'zustand';
 import { createInitialPackInventory, INITIAL_GOLD } from '../data/packs';
+import {
+  buildCollectionIndex,
+  CollectionIndex,
+  createEmptyCollectionIndex,
+  prependCardsWithIndex,
+  removeUidsWithIndex,
+  setLockOnUidsWithIndex,
+} from '../engine/collectionIndex';
 import { openPackTenPull } from '../engine/gacha';
 import { encodeGiftCard, decodeGiftCard, GiftCodeError } from '../engine/giftCodec';
 import { applyXpGain, getXpForNextLevel } from '../engine/leveling';
@@ -42,6 +50,7 @@ import {
   ActivePullSession,
   AuthResult,
   AuthSession,
+  CollectionDeltaHint,
   LegendaryRevealItem,
   NavTab,
   PlayerCollectionSaveState,
@@ -49,7 +58,7 @@ import {
   PlayerSaveState,
   StoredCollectionItem,
 } from '../types/account';
-import { CelebrityTemplate, HumanCard, PackTier } from '../types/card';
+import { CelebrityTemplate, CoreStats, HumanCard, PackTier } from '../types/card';
 import { OrdinaryPoolBundle } from '../types/ordinaryPool';
 import { PackInventory, ShopSlot, ShopState } from '../types/shop';
 import { SpecialCardRuntime, SpecialCardsManifest } from '../types/specialCard';
@@ -152,6 +161,44 @@ const FALLBACK_DEMO_F: CelebrityTemplate = {
   customGold: 0,
 };
 
+export interface ProfileViewPrefs {
+  specialOnly: boolean;
+  lockedOnly: boolean;
+  subFilter: 'all' | 'S' | 'F' | 'ordinary' | 'A' | 'B' | 'C' | 'D';
+  sortKey:
+    | 'obtainedAt'
+    | 'rarity'
+    | 'totalScore'
+    | 'domainRank'
+    | 'goldValue'
+    | keyof CoreStats;
+  sortAsc: boolean;
+}
+
+export interface SynthesisViewPrefs {
+  slotUids: string[];
+  rarityFilter: 'all' | 'S' | 'F';
+  dupOnly: boolean;
+}
+
+function createDefaultProfilePrefs(): ProfileViewPrefs {
+  return {
+    specialOnly: false,
+    lockedOnly: false,
+    subFilter: 'all',
+    sortKey: 'obtainedAt',
+    sortAsc: false,
+  };
+}
+
+function createDefaultSynthesisPrefs(): SynthesisViewPrefs {
+  return {
+    slotUids: [],
+    rarityFilter: 'all',
+    dupOnly: false,
+  };
+}
+
 export interface GameStoreState {
   celebrities: CelebrityTemplate[];
   specialIndex: SpecialLibraryIndex;
@@ -167,12 +214,16 @@ export interface GameStoreState {
   specialDupStreak: number;
   packInventory: PackInventory;
   collection: HumanCard[];
+  collectionIndex: CollectionIndex;
   discoveredSpecialIds: string[];
   shop: ShopState;
   sfxMuted: boolean;
   activePull: ActivePullSession | null;
   legendaryQueue: LegendaryRevealItem[];
   activeTab: NavTab;
+  packSelectedTier: PackTier;
+  profilePrefs: ProfileViewPrefs;
+  synthesisPrefs: SynthesisViewPrefs;
   authSession: AuthSession;
   knownAccounts: string[];
   hydrated: boolean;
@@ -181,6 +232,13 @@ export interface GameStoreState {
   setSpecialLibrary: (index: SpecialLibraryIndex) => void;
   setOrdinaryPool: (pool: OrdinaryPoolBundle) => void;
   setActiveTab: (tab: NavTab) => void;
+  setPackSelectedTier: (tier: PackTier) => void;
+  setProfilePrefs: (
+    updater: Partial<ProfileViewPrefs> | ((prev: ProfileViewPrefs) => ProfileViewPrefs),
+  ) => void;
+  setSynthesisPrefs: (
+    updater: Partial<SynthesisViewPrefs> | ((prev: SynthesisViewPrefs) => SynthesisViewPrefs),
+  ) => void;
   toggleSfxMuted: () => void;
   grantPracticePacks: (tier: PackTier, count?: number) => void;
   openPack: (tier: PackTier) => boolean;
@@ -236,12 +294,16 @@ function createInitialStoreValues() {
     specialDupStreak: 0,
     packInventory: createInitialPackInventory(),
     collection: [] as HumanCard[],
+    collectionIndex: createEmptyCollectionIndex(),
     discoveredSpecialIds: [] as string[],
     shop: createInitialShopState(1),
     sfxMuted: false,
     activePull: null as ActivePullSession | null,
     legendaryQueue: [] as LegendaryRevealItem[],
     activeTab: 'pack' as NavTab,
+    packSelectedTier: 'white' as PackTier,
+    profilePrefs: createDefaultProfilePrefs(),
+    synthesisPrefs: createDefaultSynthesisPrefs(),
     authSession: createGuestSession(),
     knownAccounts: [] as string[],
     hydrated: false,
@@ -418,6 +480,7 @@ function applySaveStatePatch(
 
   const resolvedPity = save.pityNewSCounter ?? save.pityCounter ?? 0;
   const resolvedStreak = save.specialDupStreak ?? 0;
+  const nextIndex = registerCollectionIndex(hydratedCollection);
 
   return {
     patch: {
@@ -430,6 +493,7 @@ function applySaveStatePatch(
       specialDupStreak: resolvedStreak,
       packInventory: save.packInventory,
       collection: hydratedCollection,
+      collectionIndex: nextIndex,
       discoveredSpecialIds: discoveredSync.ids,
       shop: syncedShop,
       activePull: nextActivePull,
@@ -461,10 +525,10 @@ function finalizePullToSummary(
     .filter((c) => !soldSet.has(c.uid))
     .map(stripTransientNew);
 
-  const usedSerials = new Set([
-    ...state.collection.map((c) => c.serialNumber),
-    ...session.cards.map((c) => c.serialNumber),
-  ]);
+  const usedSerials = new Set(state.collectionIndex.usedSerials);
+  for (const c of session.cards) {
+    if (c.serialNumber) usedSerials.add(c.serialNumber);
+  }
 
   const levelResult = applyXpGain(
     { level: state.level, currentXp: state.currentXp },
@@ -516,13 +580,23 @@ function finalizePullToSummary(
 
   const nextShop = syncShopSlotCount(state.shop, levelResult.level);
 
+  const addedCards = [...milestoneCollectionCards, ...keptPackCards];
+  const { collection: nextCollection, collectionIndex: nextIndex } = prependCardsWithIndex(
+    state.collection,
+    state.collectionIndex,
+    addedCards,
+  );
+  registerCollectionIndex(nextCollection, nextIndex);
+  markDirtyAddedUids(addedCards.map((c) => c.uid));
+
   return {
     level: levelResult.level,
     currentXp: levelResult.currentXp,
     xpToNextLevel: levelResult.xpToNextLevel,
     gold: state.gold + goldBonus,
     packInventory: nextInventory,
-    collection: [...milestoneCollectionCards, ...keptPackCards, ...state.collection],
+    collection: nextCollection,
+    collectionIndex: nextIndex,
     discoveredSpecialIds: discoveredChanged
       ? Array.from(discoveredSet)
       : state.discoveredSpecialIds,
@@ -549,9 +623,53 @@ let persistDebounceId: number | null = null;
 let persistIdleId: number | null = null;
 let hasDirtyMeta = false;
 let hasDirtyCollection = false;
+let dirtyAddedUids = new Set<string>();
+let dirtyRemovedUids = new Set<string>();
+let collectionNeedsFullSync = false;
 let hydratingTask: Promise<void> | null = null;
 let suppressAutoSave = false;
 let saveLifecycleBound = false;
+
+const collectionIndexCache = new WeakMap<readonly HumanCard[], CollectionIndex>();
+
+function registerCollectionIndex(
+  collection: readonly HumanCard[],
+  existing?: CollectionIndex,
+): CollectionIndex {
+  const index = existing ?? buildCollectionIndex(collection);
+  collectionIndexCache.set(collection, index);
+  return index;
+}
+
+function markDirtyAddedUids(uids: readonly string[]): void {
+  for (const uid of uids) {
+    dirtyRemovedUids.delete(uid);
+    dirtyAddedUids.add(uid);
+  }
+}
+
+function markDirtyRemovedUids(uids: readonly string[]): void {
+  for (const uid of uids) {
+    dirtyAddedUids.delete(uid);
+    dirtyRemovedUids.add(uid);
+  }
+}
+
+function consumeCollectionDeltaHint(): CollectionDeltaHint {
+  if (collectionNeedsFullSync || (dirtyAddedUids.size === 0 && dirtyRemovedUids.size === 0)) {
+    collectionNeedsFullSync = false;
+    dirtyAddedUids.clear();
+    dirtyRemovedUids.clear();
+    return { fullSync: true };
+  }
+  const delta: CollectionDeltaHint = {
+    addedOrUpdatedUids: Array.from(dirtyAddedUids),
+    removedUids: Array.from(dirtyRemovedUids),
+  };
+  dirtyAddedUids.clear();
+  dirtyRemovedUids.clear();
+  return delta;
+}
 
 function clearScheduledSaveTimers(): void {
   if (typeof window === 'undefined') return;
@@ -572,13 +690,14 @@ function clearScheduledSaveTimers(): void {
 function enqueueSplitPersist(
   session: AuthSession,
   state: GameStoreState,
-  opts: { meta: boolean; collection: boolean },
+  opts: { meta: boolean; collection: boolean; delta?: CollectionDeltaHint },
 ): Promise<void> {
   if (!opts.meta && !opts.collection) {
     return writeQueue;
   }
   const metaSnap = opts.meta ? extractPlayerMeta(state) : null;
   const colSnap = opts.collection ? extractPlayerCollection(state) : null;
+  const deltaHint = opts.collection ? opts.delta : undefined;
 
   writeQueue = writeQueue
     .catch(() => {
@@ -589,8 +708,19 @@ function enqueueSplitPersist(
       if (metaSnap && authService.saveMetaState) {
         tasks.push(authService.saveMetaState(session, metaSnap));
       }
-      if (colSnap && authService.saveCollectionState) {
-        tasks.push(authService.saveCollectionState(session, colSnap));
+      if (colSnap) {
+        if (authService.saveCollectionIncremental) {
+          tasks.push(
+            authService.saveCollectionIncremental(
+              session,
+              colSnap.items,
+              deltaHint,
+              colSnap.updatedAt,
+            ),
+          );
+        } else if (authService.saveCollectionState) {
+          tasks.push(authService.saveCollectionState(session, colSnap));
+        }
       }
       if (tasks.length > 0) {
         await Promise.all(tasks);
@@ -624,6 +754,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const nextPatch: Partial<GameStoreState> = { celebrities: templates };
     if (collectionSync.changed) {
       nextPatch.collection = collectionSync.cards;
+      nextPatch.collectionIndex = registerCollectionIndex(collectionSync.cards);
+      collectionNeedsFullSync = true;
     }
     if (discoveredSync.changed) {
       nextPatch.discoveredSpecialIds = discoveredSync.ids;
@@ -668,6 +800,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     };
     if (state.collection.length > 0) {
       nextPatch.collection = collectionHydrated.cards;
+      nextPatch.collectionIndex = registerCollectionIndex(collectionHydrated.cards);
     }
     if (discoveredSync.changed) {
       nextPatch.discoveredSpecialIds = discoveredSync.ids;
@@ -697,6 +830,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       void enqueueSplitPersist(state.authSession, get(), {
         meta: discoveredSync.changed || pullHydrated.changed || queueHydrated.changed,
         collection: collectionHydrated.changed,
+        delta: collectionHydrated.changed ? { fullSync: true } : undefined,
       });
     }
   },
@@ -717,6 +851,28 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       return;
     }
     set({ activeTab: tab });
+  },
+
+  setPackSelectedTier: (tier) => {
+    set({ packSelectedTier: tier });
+  },
+
+  setProfilePrefs: (updater) => {
+    set((state) => ({
+      profilePrefs:
+        typeof updater === 'function'
+          ? updater(state.profilePrefs)
+          : { ...state.profilePrefs, ...updater },
+    }));
+  },
+
+  setSynthesisPrefs: (updater) => {
+    set((state) => ({
+      synthesisPrefs:
+        typeof updater === 'function'
+          ? updater(state.synthesisPrefs)
+          : { ...state.synthesisPrefs, ...updater },
+    }));
   },
 
   toggleSfxMuted: () => {
@@ -741,7 +897,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       return false;
     }
 
-    const usedSerials = new Set(state.collection.map((c) => c.serialNumber));
+    const usedSerials = state.collectionIndex.usedSerials;
     const pull = openPackTenPull({
       packTier: tier,
       level: state.level,
@@ -934,9 +1090,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     playSellCoin();
 
+    const { collection: nextCollection, collectionIndex: nextIndex } = removeUidsWithIndex(
+      state.collection,
+      state.collectionIndex,
+      newlySoldSet,
+    );
+    registerCollectionIndex(nextCollection, nextIndex);
+    markDirtyRemovedUids(Array.from(newlySoldSet));
+
     set({
       gold: state.gold + goldEarned,
-      collection: state.collection.filter((c) => !newlySoldSet.has(c.uid)),
+      collection: nextCollection,
+      collectionIndex: nextIndex,
       activePull: {
         ...session,
         soldUids: nextSoldUids,
@@ -1073,8 +1238,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   toggleCardLock: (uid) => {
     const state = get();
+    const targetInCol = state.collectionIndex.byUid[uid];
     const target =
-      state.collection.find((c) => c.uid === uid) ??
+      targetInCol ??
       state.activePull?.cards.find((c) => c.uid === uid);
     if (!target) {
       return false;
@@ -1082,9 +1248,21 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const nextLocked = !Boolean(target.isLocked);
     playPackSelect();
 
-    const nextCollection = state.collection.some((c) => c.uid === uid)
-      ? state.collection.map((c) => (c.uid === uid ? { ...c, isLocked: nextLocked } : c))
-      : state.collection;
+    let nextCollection = state.collection;
+    let nextIndex = state.collectionIndex;
+    if (targetInCol) {
+      const lockedRes = setLockOnUidsWithIndex(
+        state.collection,
+        state.collectionIndex,
+        new Map([[uid, nextLocked]]),
+      );
+      nextCollection = lockedRes.collection;
+      nextIndex = lockedRes.collectionIndex;
+      registerCollectionIndex(nextCollection, nextIndex);
+      if (lockedRes.changedUids.length > 0) {
+        markDirtyAddedUids(lockedRes.changedUids);
+      }
+    }
 
     const nextActivePull =
       state.activePull && state.activePull.cards.some((c) => c.uid === uid)
@@ -1098,6 +1276,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     set({
       collection: nextCollection,
+      collectionIndex: nextIndex,
       activePull: nextActivePull,
     });
     return nextLocked;
@@ -1107,15 +1286,24 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const uidSet = new Set(uids);
     if (uidSet.size === 0) return 0;
     const state = get();
-    let changedCount = 0;
-
-    const nextCollection = state.collection.map((c) => {
-      if (uidSet.has(c.uid) && !c.isLocked) {
-        changedCount += 1;
-        return { ...c, isLocked: true };
+    const lockUpdates = new Map<string, boolean>();
+    for (const uid of uidSet) {
+      const c = state.collectionIndex.byUid[uid];
+      if (c && !c.isLocked) {
+        lockUpdates.set(uid, true);
       }
-      return c;
-    });
+    }
+
+    const lockedRes = setLockOnUidsWithIndex(
+      state.collection,
+      state.collectionIndex,
+      lockUpdates,
+    );
+    const changedCount = lockedRes.changedUids.length;
+    if (changedCount > 0) {
+      registerCollectionIndex(lockedRes.collection, lockedRes.collectionIndex);
+      markDirtyAddedUids(lockedRes.changedUids);
+    }
 
     let activePullChanged = false;
     const nextActivePull = state.activePull
@@ -1137,7 +1325,8 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     playPackSelect();
     set({
-      collection: changedCount > 0 ? nextCollection : state.collection,
+      collection: changedCount > 0 ? lockedRes.collection : state.collection,
+      collectionIndex: changedCount > 0 ? lockedRes.collectionIndex : state.collectionIndex,
       activePull: activePullChanged ? nextActivePull : state.activePull,
     });
     return Math.max(changedCount, activePullChanged ? uidSet.size : 0);
@@ -1145,7 +1334,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   sellCollectionCard: (uid) => {
     const state = get();
-    const target = state.collection.find((c) => c.uid === uid);
+    const target = state.collectionIndex.byUid[uid];
     if (!target || target.isLocked) {
       return { sold: false, blockedByS: false, goldEarned: 0 };
     }
@@ -1154,9 +1343,17 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
     const goldEarned = Math.max(0, target.goldValue);
     playSellCoin();
+    const { collection: nextCollection, collectionIndex: nextIndex } = removeUidsWithIndex(
+      state.collection,
+      state.collectionIndex,
+      new Set([uid]),
+    );
+    registerCollectionIndex(nextCollection, nextIndex);
+    markDirtyRemovedUids([uid]);
     set({
       gold: state.gold + goldEarned,
-      collection: state.collection.filter((c) => c.uid !== uid),
+      collection: nextCollection,
+      collectionIndex: nextIndex,
     });
     return { sold: true, blockedByS: false, goldEarned };
   },
@@ -1168,7 +1365,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       return { soldCount: 0, goldEarned: 0, skippedSCount: 0 };
     }
 
-    const selected = state.collection.filter((c) => uidSet.has(c.uid) && !c.isLocked);
+    const selected: HumanCard[] = [];
+    for (const uid of uidSet) {
+      const c = state.collectionIndex.byUid[uid];
+      if (c && !c.isLocked) selected.push(c);
+    }
     const sellable = selected.filter((c) => isCardSellable(c));
     const skippedSCount = selected.length - sellable.length;
 
@@ -1180,9 +1381,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const goldEarned = sellable.reduce((sum, c) => sum + Math.max(0, c.goldValue), 0);
     playSellCoin();
 
+    const { collection: nextCollection, collectionIndex: nextIndex } = removeUidsWithIndex(
+      state.collection,
+      state.collectionIndex,
+      soldSet,
+    );
+    registerCollectionIndex(nextCollection, nextIndex);
+    markDirtyRemovedUids(Array.from(soldSet));
+
     set({
       gold: state.gold + goldEarned,
-      collection: state.collection.filter((c) => !soldSet.has(c.uid)),
+      collection: nextCollection,
+      collectionIndex: nextIndex,
     });
 
     return { soldCount: sellable.length, goldEarned, skippedSCount };
@@ -1211,9 +1421,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const goldEarned = sellable.reduce((sum, c) => sum + Math.max(0, c.goldValue), 0);
     playSellCoin();
 
+    const { collection: nextCollection, collectionIndex: nextIndex } = removeUidsWithIndex(
+      state.collection,
+      state.collectionIndex,
+      newlySoldSet,
+    );
+    registerCollectionIndex(nextCollection, nextIndex);
+    markDirtyRemovedUids(Array.from(newlySoldSet));
+
     set({
       gold: state.gold + goldEarned,
-      collection: state.collection.filter((c) => !newlySoldSet.has(c.uid)),
+      collection: nextCollection,
+      collectionIndex: nextIndex,
       activePull: {
         ...session,
         soldUids: [...session.soldUids, ...sellable.map((c) => c.uid)],
@@ -1225,14 +1444,22 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   giftCollectionCard: (uid) => {
     const state = get();
-    const target = state.collection.find((c) => c.uid === uid);
+    const target = state.collectionIndex.byUid[uid];
     if (!target) {
       return { ok: false, error: '库存中未找到该人物卡' };
     }
     const code = encodeGiftCard(target);
     playPackSelect();
+    const { collection: nextCollection, collectionIndex: nextIndex } = removeUidsWithIndex(
+      state.collection,
+      state.collectionIndex,
+      new Set([uid]),
+    );
+    registerCollectionIndex(nextCollection, nextIndex);
+    markDirtyRemovedUids([uid]);
     set({
-      collection: state.collection.filter((c) => c.uid !== uid),
+      collection: nextCollection,
+      collectionIndex: nextIndex,
     });
     return { ok: true, code, card: target };
   },
@@ -1241,9 +1468,19 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     try {
       const card = decodeGiftCard(rawCode);
       playCardFlip(card.rarity);
-      set((state) => ({
-        collection: [card, ...state.collection],
-      }));
+      set((state) => {
+        const { collection: nextCollection, collectionIndex: nextIndex } = prependCardsWithIndex(
+          state.collection,
+          state.collectionIndex,
+          [card],
+        );
+        registerCollectionIndex(nextCollection, nextIndex);
+        markDirtyAddedUids([card.uid]);
+        return {
+          collection: nextCollection,
+          collectionIndex: nextIndex,
+        };
+      });
       return { ok: true, card };
     } catch (err) {
       const msg =
@@ -1256,27 +1493,21 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   synthesizeCardsAction: (uids) => {
     const state = get();
-    const cardByUid = new Map<string, HumanCard>();
-    for (const card of state.collection) {
-      cardByUid.set(card.uid, card);
-    }
-
     const selectedCards: HumanCard[] = [];
     for (const uid of uids) {
-      const matched = cardByUid.get(uid);
+      const matched = state.collectionIndex.byUid[uid];
       if (!matched) {
         return { ok: false, error: '部分所选卡牌已不在库存中，请重新选择' };
       }
       selectedCards.push(matched);
     }
 
-    const usedSerials = new Set(state.collection.map((c) => c.serialNumber));
     const res = executeSynthesis({
       selectedCards,
       specialCards: state.specialCards,
       celebrities: state.celebrities,
       discoveredSpecialIds: state.discoveredSpecialIds,
-      usedSerials,
+      usedSerials: state.collectionIndex.usedSerials,
     });
 
     if (!res.ok) {
@@ -1284,7 +1515,12 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     const consumedSet = new Set(res.consumedUids);
-    const remainingCollection = state.collection.filter((c) => !consumedSet.has(c.uid));
+    const removedRes = removeUidsWithIndex(
+      state.collection,
+      state.collectionIndex,
+      consumedSet,
+    );
+    markDirtyRemovedUids(res.consumedUids);
 
     if (res.succeeded) {
       playCardFlip(res.resultCard.rarity);
@@ -1302,8 +1538,16 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       }
 
       const storedCard = stripTransientNew(res.resultCard);
+      const addedRes = prependCardsWithIndex(
+        removedRes.collection,
+        removedRes.collectionIndex,
+        [storedCard],
+      );
+      registerCollectionIndex(addedRes.collection, addedRes.collectionIndex);
+      markDirtyAddedUids([storedCard.uid]);
       set({
-        collection: [storedCard, ...remainingCollection],
+        collection: addedRes.collection,
+        collectionIndex: addedRes.collectionIndex,
         discoveredSpecialIds: discoveredChanged
           ? Array.from(discoveredSet)
           : state.discoveredSpecialIds,
@@ -1324,9 +1568,11 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     } else {
       playPackSelect();
     }
+    registerCollectionIndex(removedRes.collection, removedRes.collectionIndex);
     set({
       gold: state.gold + res.refundGold,
-      collection: remainingCollection,
+      collection: removedRes.collection,
+      collectionIndex: removedRes.collectionIndex,
     });
     void get().flushPendingSave();
 
@@ -1398,6 +1644,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     );
     set({
       ...patch,
+      packSelectedTier: 'white',
+      profilePrefs: createDefaultProfilePrefs(),
+      synthesisPrefs: createDefaultSynthesisPrefs(),
       authSession: res.session,
       knownAccounts: res.knownAccounts ?? cur.knownAccounts,
       hydrated: true,
@@ -1407,6 +1656,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       void enqueueSplitPersist(res.session, get(), {
         meta: syncedMeta,
         collection: syncedCollection,
+        delta: syncedCollection ? { fullSync: true } : undefined,
       });
     }
     return res;
@@ -1434,6 +1684,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     );
     set({
       ...patch,
+      packSelectedTier: 'white',
+      profilePrefs: createDefaultProfilePrefs(),
+      synthesisPrefs: createDefaultSynthesisPrefs(),
       authSession: res.session,
       knownAccounts: res.knownAccounts ?? state.knownAccounts,
       hydrated: true,
@@ -1443,6 +1696,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       void enqueueSplitPersist(res.session, get(), {
         meta: syncedMeta,
         collection: syncedCollection,
+        delta: syncedCollection ? { fullSync: true } : undefined,
       });
     }
     return res;
@@ -1473,6 +1727,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     );
     set({
       ...patch,
+      packSelectedTier: 'white',
+      profilePrefs: createDefaultProfilePrefs(),
+      synthesisPrefs: createDefaultSynthesisPrefs(),
       authSession: res.session,
       knownAccounts: res.knownAccounts ?? state.knownAccounts,
       hydrated: true,
@@ -1482,6 +1739,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       void enqueueSplitPersist(res.session, get(), {
         meta: syncedMeta,
         collection: syncedCollection,
+        delta: syncedCollection ? { fullSync: true } : undefined,
       });
     }
     return res;
@@ -1494,11 +1752,13 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       const neitherDirty = !hasDirtyMeta && !hasDirtyCollection;
       const writeMeta = hasDirtyMeta || neitherDirty;
       const writeCollection = hasDirtyCollection || neitherDirty;
+      const delta = writeCollection ? consumeCollectionDeltaHint() : undefined;
       hasDirtyMeta = false;
       hasDirtyCollection = false;
       await enqueueSplitPersist(state.authSession, state, {
         meta: writeMeta,
         collection: writeCollection,
+        delta,
       });
     } else {
       await writeQueue;
@@ -1509,6 +1769,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     clearScheduledSaveTimers();
     hasDirtyMeta = false;
     hasDirtyCollection = false;
+    dirtyAddedUids.clear();
+    dirtyRemovedUids.clear();
+    collectionNeedsFullSync = false;
     suppressAutoSave = true;
     setSfxMuted(false);
     set(createInitialStoreValues());
@@ -1539,6 +1802,17 @@ function bindSaveLifecycleGuards(): void {
 bindSaveLifecycleGuards();
 
 useGameStore.subscribe((state, prevState) => {
+  // 兼容测试或外部直接调用 useGameStore.setState({ collection }) 时同步补建分桶索引
+  const collectionChanged = state.collection !== prevState.collection;
+  if (collectionChanged && collectionIndexCache.get(state.collection) !== state.collectionIndex) {
+    const rebuilt = registerCollectionIndex(state.collection);
+    collectionNeedsFullSync = true;
+    const prevSuppress = suppressAutoSave;
+    suppressAutoSave = true;
+    useGameStore.setState({ collectionIndex: rebuilt });
+    suppressAutoSave = prevSuppress;
+  }
+
   if (!state.hydrated || suppressAutoSave) {
     return;
   }
@@ -1556,8 +1830,6 @@ useGameStore.subscribe((state, prevState) => {
     state.activePull !== prevState.activePull ||
     state.legendaryQueue !== prevState.legendaryQueue;
 
-  const collectionChanged = state.collection !== prevState.collection;
-
   if (!metaChanged && !collectionChanged) {
     return;
   }
@@ -1568,9 +1840,10 @@ useGameStore.subscribe((state, prevState) => {
   if (typeof window === 'undefined') {
     const m = hasDirtyMeta;
     const c = hasDirtyCollection;
+    const delta = c ? consumeCollectionDeltaHint() : undefined;
     hasDirtyMeta = false;
     hasDirtyCollection = false;
-    void enqueueSplitPersist(state.authSession, state, { meta: m, collection: c });
+    void enqueueSplitPersist(state.authSession, state, { meta: m, collection: c, delta });
     return;
   }
 
@@ -1585,9 +1858,10 @@ useGameStore.subscribe((state, prevState) => {
       }
       const m = hasDirtyMeta;
       const c = hasDirtyCollection;
+      const delta = c ? consumeCollectionDeltaHint() : undefined;
       hasDirtyMeta = false;
       hasDirtyCollection = false;
-      void enqueueSplitPersist(latest.authSession, latest, { meta: m, collection: c });
+      void enqueueSplitPersist(latest.authSession, latest, { meta: m, collection: c, delta });
     };
 
     if (typeof window.requestIdleCallback === 'function') {

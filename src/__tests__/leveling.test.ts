@@ -2,11 +2,17 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { applyXpGain, getLevelRewardPackTier, getXpForNextLevel } from '../engine/leveling';
-import { SpecialCardRuntime } from '../types/specialCard';
+import { SpecialCardRuntime, SpecialCardsManifest } from '../types/specialCard';
 
 function loadSpecialSFromDisk(): SpecialCardRuntime[] {
-  const filePath = resolve(process.cwd(), 'public/data/special/cards-S.json');
-  return JSON.parse(readFileSync(filePath, 'utf-8')) as SpecialCardRuntime[];
+  const manifest = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/manifest.json'), 'utf-8'),
+  ) as SpecialCardsManifest;
+  const entries = manifest.chunks?.S ?? (manifest.shards.S.total > 0 ? [manifest.shards.S] : []);
+  return entries.flatMap(
+    (entry) =>
+      JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8')) as SpecialCardRuntime[],
+  );
 }
 
 describe('leveling curve & milestone rewards', () => {

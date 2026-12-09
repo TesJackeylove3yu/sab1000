@@ -34,6 +34,7 @@ export interface SpecialCardSource {
   editorTags: string[];
   portraitVersion?: string;
   legacyIds?: string[];
+  series?: string;
 }
 
 export type SpecialCardRuntime = Omit<SpecialCardSource, 'editorTags'>;
@@ -45,10 +46,18 @@ export interface SpecialShardManifestEntry {
   drawable: number;
 }
 
+export interface SpecialShardChunkEntry extends SpecialShardManifestEntry {
+  id: string;
+  series?: string;
+}
+
 export interface SpecialCardsManifest {
   version: string;
+  schemaVersion?: number;
+  chunkSize?: number;
   gameVersion?: string;
   generatedAt: number;
   shards: Record<SpecialRarity, SpecialShardManifestEntry>;
+  chunks?: Record<SpecialRarity, SpecialShardChunkEntry[]>;
   drawableCounts: Record<SpecialRarity, number> & { total: number };
 }

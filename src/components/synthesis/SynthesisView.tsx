@@ -125,13 +125,47 @@ export function SynthesisView({
   onBlockingModalChange,
 }: SynthesisViewProps) {
   const activeTab = useGameStore((s) => s.activeTab);
-  const collection = useGameStore((s) => s.collection);
+  const collectionIndex = useGameStore((s) => s.collectionIndex);
   const synthesizeCardsAction = useGameStore((s) => s.synthesizeCardsAction);
   const setActiveTab = useGameStore((s) => s.setActiveTab);
 
-  const [slotUids, setSlotUids] = useState<string[]>([]);
-  const [rarityFilter, setRarityFilter] = useState<'all' | SynthesisRarity>('all');
-  const [dupOnly, setDupOnly] = useState(false);
+  const synthesisPrefs = useGameStore((s) => s.synthesisPrefs);
+  const setSynthesisPrefs = useGameStore((s) => s.setSynthesisPrefs);
+  const { slotUids, rarityFilter, dupOnly } = synthesisPrefs;
+
+  const setSlotUids = useCallback(
+    (value: string[] | ((prev: string[]) => string[])) => {
+      setSynthesisPrefs((prev) => {
+        const nextSlotUids = typeof value === 'function' ? value(prev.slotUids) : value;
+        if (nextSlotUids === prev.slotUids) return prev;
+        return { ...prev, slotUids: nextSlotUids };
+      });
+    },
+    [setSynthesisPrefs],
+  );
+  const setRarityFilter = useCallback(
+    (
+      value:
+        | ('all' | SynthesisRarity)
+        | ((prev: 'all' | SynthesisRarity) => 'all' | SynthesisRarity),
+    ) => {
+      setSynthesisPrefs((prev) => ({
+        ...prev,
+        rarityFilter: typeof value === 'function' ? value(prev.rarityFilter) : value,
+      }));
+    },
+    [setSynthesisPrefs],
+  );
+  const setDupOnly = useCallback(
+    (value: boolean | ((prev: boolean) => boolean)) => {
+      setSynthesisPrefs((prev) => ({
+        ...prev,
+        dupOnly: typeof value === 'function' ? value(prev.dupOnly) : value,
+      }));
+    },
+    [setSynthesisPrefs],
+  );
+
   const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE_COUNT);
   const [notice, setNotice] = useState<string | null>(null);
   const [claimState, setClaimState] = useState<{
@@ -163,22 +197,29 @@ export function SynthesisView({
   const isBlocking = claimState !== null || failRefundGold !== null || draggingCardState !== null;
   useEffect(() => {
     onBlockingModalChange?.(isBlocking);
+    return () => {
+      onBlockingModalChange?.(false);
+    };
   }, [isBlocking, onBlockingModalChange]);
 
   // 自动清理已不再存在于库存中的槽位 UID
   useEffect(() => {
-    const validMap = new Map(collection.map((c) => [c.uid, c]));
     setSlotUids((prev) => {
       const next = prev.filter((uid) => {
-        const card = validMap.get(uid);
+        const card = collectionIndex.byUid[uid];
         return card && !card.isLocked && (card.rarity === 'S' || card.rarity === 'F');
       });
       return next.length === prev.length ? prev : next;
     });
-  }, [collection]);
+  }, [collectionIndex, setSlotUids]);
 
+  // 直接从 S/F 专属索引桶取值，彻底跳过海量普通卡
   const sfCards = useMemo(() => {
-    const list = collection.filter((c) => c.rarity === 'S' || c.rarity === 'F');
+    const list: HumanCard[] = [];
+    for (const uid of collectionIndex.sfUids) {
+      const card = collectionIndex.byUid[uid];
+      if (card) list.push(card);
+    }
     return list.sort((a, b) => {
       // 未锁定优先，同锁态按神->区及最新获得排序
       const lockDiff = Number(Boolean(a.isLocked)) - Number(Boolean(b.isLocked));
@@ -186,7 +227,7 @@ export function SynthesisView({
       if (a.rarity !== b.rarity) return a.rarity === 'S' ? -1 : 1;
       return b.obtainedAt - a.obtainedAt;
     });
-  }, [collection]);
+  }, [collectionIndex]);
 
   const cardByUid = useMemo(() => new Map(sfCards.map((c) => [c.uid, c])), [sfCards]);
 

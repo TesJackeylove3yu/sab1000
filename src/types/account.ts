@@ -61,7 +61,7 @@ export interface StoredSpecialCardRef {
 export type StoredCollectionItem = HumanCard | StoredSpecialCardRef;
 
 export interface PlayerMetaSaveState {
-  version: 2;
+  version: 2 | 3;
   level: number;
   currentXp: number;
   gold: number;
@@ -79,6 +79,29 @@ export interface PlayerCollectionSaveState {
   version: 2;
   items: StoredCollectionItem[];
   updatedAt: number;
+}
+
+export interface PlayerCollectionManifest {
+  version: 3;
+  chunkIds: string[];
+  chunkUids: Record<string, string[]>;
+  uidToChunkId: Record<string, string>;
+  orderedUids: string[];
+  totalCount: number;
+  updatedAt: number;
+}
+
+export interface PlayerCollectionChunk {
+  version: 3;
+  chunkId: string;
+  items: StoredCollectionItem[];
+  updatedAt: number;
+}
+
+export interface CollectionDeltaHint {
+  fullSync?: boolean;
+  addedOrUpdatedUids?: readonly string[];
+  removedUids?: readonly string[];
 }
 
 export interface PlayerSaveState {
@@ -126,6 +149,12 @@ export interface AuthAdapter {
   saveCollectionState?(
     session: AuthSession,
     collectionState: PlayerCollectionSaveState,
+  ): Promise<void>;
+  saveCollectionIncremental?(
+    session: AuthSession,
+    items: readonly StoredCollectionItem[],
+    delta?: CollectionDeltaHint,
+    now?: number,
   ): Promise<void>;
   register(
     username: string,

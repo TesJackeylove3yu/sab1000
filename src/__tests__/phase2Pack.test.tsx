@@ -20,16 +20,21 @@ import {
 } from '../services/sfx';
 import { useGameStore } from '../store/useGameStore';
 import { CelebrityTemplate } from '../types/card';
-import { SpecialCardRuntime } from '../types/specialCard';
+import { SpecialCardRuntime, SpecialCardsManifest } from '../types/specialCard';
 import { rollRandomSpecialAge } from '../services/specialAge';
 
 function loadCelebritiesFromDisk(): CelebrityTemplate[] {
-  const sCards = JSON.parse(
-    readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
-  ) as SpecialCardRuntime[];
-  const fCards = JSON.parse(
-    readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
-  ) as SpecialCardRuntime[];
+  const manifest = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/manifest.json'), 'utf-8'),
+  ) as SpecialCardsManifest;
+  const sCards = (manifest.chunks?.S ?? [manifest.shards.S]).flatMap(
+    (entry) =>
+      JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8')) as SpecialCardRuntime[],
+  );
+  const fCards = (manifest.chunks?.F ?? [manifest.shards.F]).flatMap(
+    (entry) =>
+      JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8')) as SpecialCardRuntime[],
+  );
   return [...sCards, ...fCards].map((c) => {
     const life = rollRandomSpecialAge(c.birthYear, c.deathYear, { rng: () => 0.5 });
     return {
@@ -343,7 +348,7 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     expect(screen.queryByTestId('legendary-reveal-overlay')).not.toBeInTheDocument();
   });
 
-  it('cascades inward depth scales on rapid taps, rebounds after pause, and interrupts cleanly on S/F', () => {
+  it('triggers single-card elastic pulse without ghost cards on rapid taps, resets after pause, and interrupts cleanly on S/F', () => {
     vi.useFakeTimers();
     render(<App />);
 
@@ -409,34 +414,38 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     });
 
     const stage = screen.getByTestId('tenpull-sequential-stage');
-    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '1');
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-tap-mode', 'normal');
+    expect(screen.queryAllByTestId('tenpull-leaving-ghost')).toHaveLength(0);
 
-    // 间隔 < 350ms 连续快速点击：缩放递进缩小
+    // 首次推进为 normal，间隔 < 350ms 连续快速点击切换为单卡极速脉冲（绝不生成残影卡）
     act(() => {
       vi.advanceTimersByTime(100);
     });
     fireEvent.click(stage);
-    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '1');
-
-    act(() => {
-      vi.advanceTimersByTime(100);
-    });
-    fireEvent.click(stage);
-    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '0.88');
-    expect(screen.getAllByTestId('tenpull-leaving-ghost').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-tap-mode', 'normal');
+    expect(screen.queryAllByTestId('tenpull-leaving-ghost')).toHaveLength(0);
 
     act(() => {
       vi.advanceTimersByTime(100);
     });
     fireEvent.click(stage);
-    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '0.78');
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-tap-mode', 'rapid');
+    expect(screen.getByTestId('tenpull-rapid-pulse')).toBeInTheDocument();
+    expect(screen.queryAllByTestId('tenpull-leaving-ghost')).toHaveLength(0);
 
-    // 停顿 > 450ms 后平滑回正至 scale = 1
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    fireEvent.click(stage);
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-tap-mode', 'rapid');
+    expect(screen.queryAllByTestId('tenpull-leaving-ghost')).toHaveLength(0);
+
+    // 停顿 > 450ms 后回到 normal 模式
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-depth-scale', '1');
-    expect(screen.queryAllByTestId('tenpull-leaving-ghost')).toHaveLength(0);
+    expect(screen.getByTestId('tenpull-current-card')).toHaveAttribute('data-tap-mode', 'normal');
+    expect(screen.queryByTestId('tenpull-rapid-pulse')).toBeNull();
 
     // 遇到 S 卡立刻打断并播放专属出场动画
     fireEvent.click(stage);

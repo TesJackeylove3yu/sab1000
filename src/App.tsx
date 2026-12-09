@@ -138,9 +138,6 @@ export function App() {
 
   return (
     <div className="starry-backdrop font-sans-ui flex h-dvh w-full flex-col overflow-hidden text-white">
-      <div aria-hidden="true" className="starry-stars-layer" />
-      <div aria-hidden="true" className="starry-stars-layer-b" />
-
       <TopStatusBar onOpenAccount={handleOpenAccount} />
 
       <MainSwipeShell

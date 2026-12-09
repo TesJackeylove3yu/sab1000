@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, type UIEvent } from 'react';
 import { animate, motion, useMotionValue } from 'framer-motion';
 import { useGameStore } from '../../store/useGameStore';
 import { NavTab } from '../../types/account';
@@ -59,6 +59,21 @@ export function MainSwipeShell({
 
   const [isDragging, setIsDragging] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [dragPreviewTab, setDragPreviewTab] = useState<NavTab | null>(null);
+  const [animatingFromTab, setAnimatingFromTab] = useState<NavTab | null>(null);
+  const animSafetyTimerRef = useRef<number | null>(null);
+  const scrollPositionsRef = useRef<Record<NavTab, number>>({
+    shop: 0,
+    pack: 0,
+    profile: 0,
+    synthesis: 0,
+  });
+  const sectionRefs = useRef<Record<NavTab, HTMLElement | null>>({
+    shop: null,
+    pack: null,
+    profile: null,
+    synthesis: null,
+  });
 
   // 4.6：在抽卡逐张、十连总览、大招、弹窗打开期间禁用左右切页手势
   const blocked = swipeDisabled || legendaryQueueLength > 0 || activePull !== null;
@@ -99,16 +114,35 @@ export function MainSwipeShell({
     };
   }, [trackX]);
 
-  const springToIndex = (targetIndex: number) => {
+  const clearAnimSafetyTimer = () => {
+    if (animSafetyTimerRef.current !== null) {
+      window.clearTimeout(animSafetyTimerRef.current);
+      animSafetyTimerRef.current = null;
+    }
+  };
+
+  const springToIndex = (targetIndex: number, fromIndex?: number) => {
     const targetX = -targetIndex * shellWidthRef.current;
+    clearAnimSafetyTimer();
+    const prevTab =
+      fromIndex !== undefined && fromIndex !== targetIndex ? INDEX_TAB[fromIndex] ?? null : null;
+    setAnimatingFromTab(prevTab);
+    setDragPreviewTab(null);
     setIsAnimating(true);
+    animSafetyTimerRef.current = window.setTimeout(() => {
+      animSafetyTimerRef.current = null;
+      setIsAnimating(false);
+      setAnimatingFromTab(null);
+    }, 450);
     animate(trackX, targetX, {
       type: 'spring',
       stiffness: 340,
       damping: 34,
       mass: 0.85,
       onComplete: () => {
+        clearAnimSafetyTimer();
         setIsAnimating(false);
+        setAnimatingFromTab(null);
       },
     });
   };
@@ -116,8 +150,9 @@ export function MainSwipeShell({
   // 由底部导航栏或状态栏点击切换 Tab 时平滑滚动至目标页
   useEffect(() => {
     if (prevIndexRef.current !== activeIndex) {
+      const fromIndex = prevIndexRef.current;
       prevIndexRef.current = activeIndex;
-      springToIndex(activeIndex);
+      springToIndex(activeIndex, fromIndex);
     }
   }, [activeIndex]);
 
@@ -125,6 +160,9 @@ export function MainSwipeShell({
     if (blocked) {
       gestureRef.current = null;
       setIsDragging(false);
+      setDragPreviewTab(null);
+      setAnimatingFromTab(null);
+      clearAnimSafetyTimer();
       trackX.set(-activeIndex * shellWidthRef.current);
     }
   }, [blocked, activeIndex, trackX]);
@@ -182,6 +220,12 @@ export function MainSwipeShell({
       (activeIndex === 0 && dx > 0) ||
       (activeIndex === INDEX_TAB.length - 1 && dx < 0);
     const effectiveDx = hittingEdge ? dx * 0.28 : dx;
+    const neighborIndex = dx > 0 ? activeIndex - 1 : dx < 0 ? activeIndex + 1 : -1;
+    const nextPreview =
+      neighborIndex >= 0 && neighborIndex < INDEX_TAB.length
+        ? (INDEX_TAB[neighborIndex] ?? null)
+        : null;
+    setDragPreviewTab((prev) => (prev === nextPreview ? prev : nextPreview));
     trackX.set(-activeIndex * g.width + effectiveDx);
   };
 
@@ -190,6 +234,7 @@ export function MainSwipeShell({
     gestureRef.current = null;
     setIsDragging(false);
     if (blocked || !g) {
+      setDragPreviewTab(null);
       springToIndex(activeIndex);
       return;
     }
@@ -228,11 +273,14 @@ export function MainSwipeShell({
     if (nextIndex !== activeIndex) {
       const next = INDEX_TAB[nextIndex];
       if (next) {
+        const fromIdx = activeIndex;
         prevIndexRef.current = nextIndex;
         setActiveTab(next);
+        springToIndex(nextIndex, fromIdx);
+        return;
       }
     }
-    springToIndex(nextIndex);
+    springToIndex(nextIndex, nextIndex === activeIndex ? dragPreviewTab ? TAB_INDEX[dragPreviewTab] : undefined : undefined);
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -300,6 +348,7 @@ export function MainSwipeShell({
   const handleCancel = () => {
     gestureRef.current = null;
     setIsDragging(false);
+    setDragPreviewTab(null);
     springToIndex(activeIndex);
   };
 
@@ -308,6 +357,7 @@ export function MainSwipeShell({
       if (suppressTimerRef.current !== null) {
         window.clearTimeout(suppressTimerRef.current);
       }
+      clearAnimSafetyTimer();
     };
   }, []);
 
@@ -323,6 +373,31 @@ export function MainSwipeShell({
   };
 
   const isMoving = isDragging || isAnimating;
+  const shouldMountTab = (tab: NavTab) =>
+    tab === activeTab || tab === dragPreviewTab || tab === animatingFromTab;
+
+  const shopMounted = shouldMountTab('shop');
+  const packMounted = shouldMountTab('pack');
+  const profileMounted = shouldMountTab('profile');
+  const synthesisMounted = shouldMountTab('synthesis');
+
+  // 切回已记忆滚动位置的页面时恢复滚条（仅当节点刚激活时）
+  useLayoutEffect(() => {
+    const el = sectionRefs.current[activeTab];
+    const savedTop = scrollPositionsRef.current[activeTab];
+    if (el && savedTop > 0 && el.scrollTop !== savedTop) {
+      el.scrollTop = savedTop;
+    }
+  }, [activeTab]);
+
+  const registerSection = (tab: NavTab) => (el: HTMLElement | null) => {
+    sectionRefs.current[tab] = el;
+  };
+
+  const handleSectionScroll = (tab: NavTab, mounted: boolean) => (e: UIEvent<HTMLElement>) => {
+    if (!mounted) return;
+    scrollPositionsRef.current[tab] = e.currentTarget.scrollTop;
+  };
 
   return (
     <div
@@ -350,43 +425,57 @@ export function MainSwipeShell({
         data-testid="main-swipe-track"
       >
         <section
+          ref={registerSection('shop')}
+          onScroll={handleSectionScroll('shop', shopMounted)}
           aria-hidden={activeTab !== 'shop'}
           data-testid="page-shop"
+          data-mounted={shopMounted ? 'true' : 'false'}
           className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'shop' && !isMoving ? 'tab-inactive' : ''
           }`}
         >
-          <div className="mx-auto w-full max-w-[1200px]">{shopPage}</div>
+          {shopMounted ? <div className="mx-auto w-full max-w-[1200px]">{shopPage}</div> : null}
         </section>
 
         <section
+          ref={registerSection('pack')}
+          onScroll={handleSectionScroll('pack', packMounted)}
           aria-hidden={activeTab !== 'pack'}
           data-testid="page-pack"
+          data-mounted={packMounted ? 'true' : 'false'}
           className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto ${
             activeTab !== 'pack' && !isMoving ? 'tab-inactive' : ''
           }`}
         >
-          {packPage}
+          {packMounted ? packPage : null}
         </section>
 
         <section
+          ref={registerSection('profile')}
+          onScroll={handleSectionScroll('profile', profileMounted)}
           aria-hidden={activeTab !== 'profile'}
           data-testid="page-profile"
+          data-mounted={profileMounted ? 'true' : 'false'}
           className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'profile' && !isMoving ? 'tab-inactive' : ''
           }`}
         >
-          <div className="mx-auto w-full max-w-[1200px]">{profilePage}</div>
+          {profileMounted ? <div className="mx-auto w-full max-w-[1200px]">{profilePage}</div> : null}
         </section>
 
         <section
+          ref={registerSection('synthesis')}
+          onScroll={handleSectionScroll('synthesis', synthesisMounted)}
           aria-hidden={activeTab !== 'synthesis'}
           data-testid="page-synthesis"
+          data-mounted={synthesisMounted ? 'true' : 'false'}
           className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'synthesis' && !isMoving ? 'tab-inactive' : ''
           }`}
         >
-          <div className="mx-auto w-full max-w-[1200px]">{synthesisPage}</div>
+          {synthesisMounted ? (
+            <div className="mx-auto w-full max-w-[1200px]">{synthesisPage}</div>
+          ) : null}
         </section>
       </motion.div>
     </div>

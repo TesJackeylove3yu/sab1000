@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { type CSSProperties } from 'react';
 import { PACK_CONFIGS } from '../../data/packs';
 import { playPackSelect } from '../../services/sfx';
 import { useGameStore } from '../../store/useGameStore';
@@ -50,7 +50,8 @@ const STRIP_VISUAL_MAP: Readonly<Record<PackTier, StripVisualConfig>> = {
 };
 
 export function OpenPackView({ onZoomRadar, onInspectCard }: OpenPackViewProps) {
-  const [selectedTier, setSelectedTier] = useState<PackTier>('white');
+  const selectedTier = useGameStore((s) => s.packSelectedTier);
+  const setSelectedTier = useGameStore((s) => s.setPackSelectedTier);
 
   const packInventory = useGameStore((s) => s.packInventory);
   const activePull = useGameStore((s) => s.activePull);

@@ -10,7 +10,7 @@ import {
   SF_PROBABILITY_CAP,
 } from '../engine/gacha';
 import { Rarity } from '../types/card';
-import { SpecialCardRuntime } from '../types/specialCard';
+import { SpecialCardRuntime, SpecialCardsManifest, SpecialRarity } from '../types/specialCard';
 
 function createSeededRng(seed: number): () => number {
   let state = seed >>> 0;
@@ -22,14 +22,23 @@ function createSeededRng(seed: number): () => number {
   };
 }
 
+function readRarityFromManifest(manifest: SpecialCardsManifest, rarity: SpecialRarity): SpecialCardRuntime[] {
+  const entries = manifest.chunks?.[rarity] ?? (manifest.shards[rarity].total > 0 ? [manifest.shards[rarity]] : []);
+  const out: SpecialCardRuntime[] = [];
+  for (const entry of entries) {
+    const arr = JSON.parse(
+      readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8'),
+    ) as SpecialCardRuntime[];
+    out.push(...arr);
+  }
+  return out;
+}
+
 function loadSpecialsFromDisk(): SpecialCardRuntime[] {
-  const sCards = JSON.parse(
-    readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
-  ) as SpecialCardRuntime[];
-  const fCards = JSON.parse(
-    readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
-  ) as SpecialCardRuntime[];
-  return [...sCards, ...fCards];
+  const manifest = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/manifest.json'), 'utf-8'),
+  ) as SpecialCardsManifest;
+  return [...readRarityFromManifest(manifest, 'S'), ...readRarityFromManifest(manifest, 'F')];
 }
 
 describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', () => {

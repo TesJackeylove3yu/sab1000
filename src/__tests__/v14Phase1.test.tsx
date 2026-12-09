@@ -57,16 +57,23 @@ afterEach(() => {
   cleanup();
 });
 
-describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary pools, and V2 hot/cold saves', () => {
+function readRarityChunks(manifest: SpecialCardsManifest, rarity: 'S' | 'F'): SpecialCardRuntime[] {
+  const entries = manifest.chunks?.[rarity] ?? [manifest.shards[rarity]];
+  return entries.flatMap((entry) => readJson<SpecialCardRuntime[]>(`public/${entry.path}`));
+}
+
+describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary pools, and V3 chunked incremental saves', () => {
   it('loads manifest + shards incrementally and excludes drawable=false cards from pools and collection stats', async () => {
     const realManifest = readJson<SpecialCardsManifest>('public/data/special/manifest.json');
-    const cardsS = readJson<SpecialCardRuntime[]>('public/data/special/cards-S.json');
-    const cardsF = readJson<SpecialCardRuntime[]>('public/data/special/cards-F.json');
+    const cardsS = readRarityChunks(realManifest, 'S');
+    const cardsF = readRarityChunks(realManifest, 'F');
     expect(cardsS.length).toBeGreaterThan(0);
     expect(cardsF.length).toBeGreaterThan(0);
 
     const fetchedUrls: string[] = [];
     let currentManifest: SpecialCardsManifest = structuredClone(realManifest);
+    const sFirstPath = realManifest.chunks?.S?.[0]?.path ?? realManifest.shards.S.path;
+    const fFirstPath = realManifest.chunks?.F?.[0]?.path ?? realManifest.shards.F.path;
     let currentS = structuredClone(cardsS);
     const currentF = structuredClone(cardsF);
 
@@ -78,10 +85,10 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
         if (url.includes('data/special/manifest.json')) {
           return new Response(JSON.stringify(currentManifest), { status: 200 });
         }
-        if (url.includes('data/special/cards-S.json')) {
+        if (url.includes(sFirstPath)) {
           return new Response(JSON.stringify(currentS), { status: 200 });
         }
-        if (url.includes('data/special/cards-F.json')) {
+        if (url.includes(fFirstPath)) {
           return new Response(JSON.stringify(currentF), { status: 200 });
         }
         return new Response('[]', { status: 200 });
@@ -98,7 +105,7 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
     expect(fetchedUrls.length).toBe(1);
     expect(fetchedUrls[0]).toContain('manifest.json');
 
-    // Only update S shard hash -> only S shard should be re-fetched, F shard reused
+    // Only update S chunk -> only S chunk should be re-fetched, F chunk reused
     const retiredCard: SpecialCardRuntime = {
       ...cardsS[0]!,
       id: 'retired-s-test',
@@ -106,6 +113,18 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
       drawable: false,
     };
     currentS = [...cardsS, retiredCard];
+    const nextSChunks = currentManifest.chunks?.S
+      ? currentManifest.chunks.S.map((chunk, idx) =>
+          idx === 0
+            ? {
+                ...chunk,
+                hash: 's-hash-2',
+                total: currentS.length,
+                drawable: cardsS.filter((c) => c.drawable !== false).length,
+              }
+            : chunk,
+        )
+      : undefined;
     currentManifest = {
       ...realManifest,
       version: 'next-ver-2',
@@ -118,6 +137,14 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
           drawable: cardsS.filter((c) => c.drawable !== false).length,
         },
       },
+      ...(nextSChunks && currentManifest.chunks
+        ? {
+            chunks: {
+              ...currentManifest.chunks,
+              S: nextSChunks,
+            },
+          }
+        : {}),
       drawableCounts: {
         ...realManifest.drawableCounts,
       },
@@ -126,8 +153,74 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
     fetchedUrls.length = 0;
     const third = await loadSpecialLibraryIfChanged(second.index, { useIdbCache: false });
     expect(third.changed).toBe(true);
-    expect(fetchedUrls.some((u) => u.includes('cards-S.json'))).toBe(true);
-    expect(fetchedUrls.some((u) => u.includes('cards-F.json'))).toBe(false);
+    expect(fetchedUrls.some((u) => u.includes(sFirstPath))).toBe(true);
+    expect(fetchedUrls.some((u) => u.includes(fFirstPath))).toBe(false);
+
+    // 验证多片定容分片场景：S 共有 2 片，仅第 2 片哈希变动时只重新请求第 2 片
+    const chunk0Cards = cardsS.slice(0, 2);
+    const chunk1Cards = [cardsS[2]!];
+    const twoChunkManifest: SpecialCardsManifest = {
+      ...realManifest,
+      version: 'two-chunk-v1',
+      schemaVersion: 2,
+      chunkSize: 2,
+      chunks: {
+        S: [
+          { id: 'S-000', path: 'data/special/cards-S-000.json', hash: 'h0', total: 2, drawable: 2 },
+          { id: 'S-001', path: 'data/special/cards-S-001.json', hash: 'h1', total: 1, drawable: 1 },
+        ],
+        A: [],
+        B: [],
+        C: [],
+        D: [],
+        F: [],
+      },
+      shards: {
+        ...realManifest.shards,
+        S: { path: 'data/special/cards-S-000.json', hash: 'sum1', total: 3, drawable: 3 },
+      },
+    };
+    let activeChunkManifest = structuredClone(twoChunkManifest);
+    let activeChunk1 = [...chunk1Cards];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        fetchedUrls.push(url);
+        if (url.includes('data/special/manifest.json')) {
+          return new Response(JSON.stringify(activeChunkManifest), { status: 200 });
+        }
+        if (url.includes('cards-S-000.json')) {
+          return new Response(JSON.stringify(chunk0Cards), { status: 200 });
+        }
+        if (url.includes('cards-S-001.json')) {
+          return new Response(JSON.stringify(activeChunk1), { status: 200 });
+        }
+        return new Response('[]', { status: 200 });
+      }),
+    );
+
+    const chunkedInit = await loadSpecialLibraryIfChanged(null, { useIdbCache: false });
+    expect(chunkedInit.index.cardsByRarity.S).toHaveLength(3);
+
+    activeChunk1 = [cardsS[2]!, cardsS[3]!];
+    activeChunkManifest = {
+      ...twoChunkManifest,
+      version: 'two-chunk-v2',
+      chunks: {
+        ...twoChunkManifest.chunks!,
+        S: [
+          twoChunkManifest.chunks!.S[0]!,
+          { id: 'S-001', path: 'data/special/cards-S-001.json', hash: 'h1-next', total: 2, drawable: 2 },
+        ],
+      },
+    };
+    fetchedUrls.length = 0;
+    const chunkedDelta = await loadSpecialLibraryIfChanged(chunkedInit.index, { useIdbCache: false });
+    expect(chunkedDelta.changed).toBe(true);
+    expect(chunkedDelta.index.cardsByRarity.S).toHaveLength(4);
+    expect(fetchedUrls.some((u) => u.includes('cards-S-000.json'))).toBe(false);
+    expect(fetchedUrls.some((u) => u.includes('cards-S-001.json'))).toBe(true);
 
     // drawable: false must be ignored in pull pool AND collection denominator/numerator
     const smallIndex = buildSpecialLibraryIndex(
@@ -169,7 +262,8 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
     expect(crossZeroAtBirthYear.age).toBeGreaterThanOrEqual(0);
     expect(crossZeroAtBirthYear.birthDate).not.toBe('0年');
 
-    const baseTpl = readJson<SpecialCardRuntime[]>('public/data/special/cards-S.json')[0]!;
+    const realManifest = readJson<SpecialCardsManifest>('public/data/special/manifest.json');
+    const baseTpl = readRarityChunks(realManifest, 'S')[0]!;
     const card = specialCardToHumanCard(baseTpl, {
       serialNumber: '000000000042',
       uid: 'owned-age-freeze',
@@ -235,7 +329,8 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
       unmount();
     }
 
-    const sTpl = readJson<SpecialCardRuntime[]>('public/data/special/cards-S.json')[0]!;
+    const realManifest = readJson<SpecialCardsManifest>('public/data/special/manifest.json');
+    const sTpl = readRarityChunks(realManifest, 'S')[0]!;
     const sCard = specialCardToHumanCard(sTpl, { serialNumber: '000000000001' });
 
     const gridView = render(<HumanCardView card={sCard} variant="grid" enableTilt={false} />);
@@ -259,11 +354,12 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
     }
   });
 
-  it('splits V2 meta vs collection writes, stores lightweight special refs, and migrates V1 saves losslessly while keeping legacy key', async () => {
+  it('splits V3 meta vs incremental chunked collection writes, stores lightweight special refs, and migrates V1/V2 saves losslessly', async () => {
     const { store, setCalls, driver } = createSpyKvDriver();
     const svc = createAuthService(driver);
 
-    const sTpl = readJson<SpecialCardRuntime[]>('public/data/special/cards-S.json')[0]!;
+    const realManifest = readJson<SpecialCardsManifest>('public/data/special/manifest.json');
+    const sTpl = readRarityChunks(realManifest, 'S')[0]!;
     const ownedS = specialCardToHumanCard(sTpl, {
       serialNumber: '000000000099',
       uid: 'v1-s-uid',
@@ -287,24 +383,25 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
     const loaded = await svc.loadInitialSessionAndSave();
     expect(loaded.saveState.pityNewSCounter).toBe(321);
     expect(loaded.saveState.specialDupStreak).toBe(0);
-    // Legacy V1 key preserved as fallback
+    // Legacy V1 key preserved as fallback, migrated to V3 chunked storage
     expect(store.has('hc:v1:save:guest')).toBe(true);
-    expect(store.has('hc:v2:meta:guest')).toBe(true);
-    expect(store.has('hc:v2:collection:guest')).toBe(true);
+    expect(store.has('hc:v3:meta:guest')).toBe(true);
+    expect(store.has('hc:v3:col_manifest:guest')).toBe(true);
+    expect(store.has('hc:v3:col_chunk:guest:c0000')).toBe(true);
 
-    // Collection stores lightweight ref without heavy stats/shortBio
-    const storedCol = store.get('hc:v2:collection:guest') as { items: Array<Record<string, unknown>> };
-    const sRef = storedCol.items.find((x) => x.uid === 'v1-s-uid')!;
+    // Collection chunk stores lightweight ref without heavy stats/shortBio
+    const storedChunk = store.get('hc:v3:col_chunk:guest:c0000') as { items: Array<Record<string, unknown>> };
+    const sRef = storedChunk.items.find((x) => x.uid === 'v1-s-uid')!;
     expect(sRef.isCelebrity).toBe(true);
     expect(sRef.templateId).toBe(sTpl.id);
     expect('stats' in sRef).toBe(false);
     expect('shortBio' in sRef).toBe(false);
 
-    // Hot/cold split: meta-only update must NEVER write hc:v2:collection:*
+    // Hot/cold split: meta-only update must NEVER write collection manifest/chunks
     setCalls.length = 0;
     const baseSave = createDefaultPlayerSave(2000);
     await svc.saveMetaState!(createGuestSession(), {
-      version: 2,
+      version: 3,
       level: baseSave.level,
       currentXp: baseSave.currentXp,
       gold: 999,
@@ -317,6 +414,29 @@ describe('V1.4 Phase 1: special shard loader, 0-age snapshot, external ordinary 
       discoveredSpecialIds: [],
       updatedAt: 2000,
     });
-    expect(setCalls).toEqual(['hc:v2:meta:guest']);
+    expect(setCalls).toEqual(['hc:v3:meta:guest']);
+
+    // Incremental chunked write: 130 cards -> 3 chunks (64 + 64 + 2); updating 1 card only rewrites 1 chunk + manifest
+    const bulkItems = Array.from({ length: 130 }, (_, idx) => ({
+      ...ordD,
+      uid: `bulk-inc-${idx}`,
+      serialNumber: String(idx + 1).padStart(12, '0'),
+    }));
+    await svc.saveCollectionIncremental!(createGuestSession(), bulkItems, { fullSync: true }, 3000);
+
+    setCalls.length = 0;
+    const updatedBulk = bulkItems.map((item, idx) =>
+      idx === 129 ? { ...item, isLocked: true } : item,
+    );
+    await svc.saveCollectionIncremental!(
+      createGuestSession(),
+      updatedBulk,
+      { addedOrUpdatedUids: ['bulk-inc-129'] },
+      3100,
+    );
+    expect(setCalls).toContain('hc:v3:col_manifest:guest');
+    expect(setCalls).toContain('hc:v3:col_chunk:guest:c0002');
+    expect(setCalls).not.toContain('hc:v3:col_chunk:guest:c0000');
+    expect(setCalls).not.toContain('hc:v3:col_chunk:guest:c0001');
   });
 });

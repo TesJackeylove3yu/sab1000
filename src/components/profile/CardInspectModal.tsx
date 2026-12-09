@@ -27,7 +27,7 @@ export function CardInspectModal({
   onActionNotice,
 }: CardInspectModalProps) {
   const card = useGameStore((s) =>
-    cardUid ? (s.collection.find((c) => c.uid === cardUid) ?? null) : null,
+    cardUid ? (s.collectionIndex.byUid[cardUid] ?? null) : null,
   );
   const sellCollectionCard = useGameStore((s) => s.sellCollectionCard);
   const toggleCardLock = useGameStore((s) => s.toggleCardLock);

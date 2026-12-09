@@ -132,16 +132,12 @@ const SummaryCardItem = memo(function SummaryCardItem({
   );
 });
 
-const DEPTH_SCALES = [1, 0.88, 0.78, 0.7, 0.64] as const;
 const RAPID_TAP_THRESHOLD_MS = 350;
 const PAUSE_REBOUND_MS = 450;
-const MAX_GHOST_CARDS = 4;
 
-interface LeavingGhostCard {
-  key: string;
-  card: HumanCard;
-  scale: number;
-  zIndex: number;
+interface TapFeedbackState {
+  seq: number;
+  mode: 'normal' | 'rapid';
 }
 
 interface TenPullResultsProps {
@@ -176,18 +172,11 @@ export function TenPullResults({
   const [sellAllSpecialConfirmOpen, setSellAllSpecialConfirmOpen] = useState(false);
   const [summaryNotice, setSummaryNotice] = useState<string | null>(null);
 
-  // 3.1 连点景深递进动效状态
-  const [currentScale, setCurrentScale] = useState<number>(1);
-  const [leavingGhosts, setLeavingGhosts] = useState<LeavingGhostCard[]>([]);
+  // 单卡原位极速弹性脉冲动效状态（零残影 DOM，避免多卡叠层解码卡顿）
+  const [tapFeedback, setTapFeedback] = useState<TapFeedbackState>({ seq: 0, mode: 'normal' });
   const lastAdvanceAtRef = useRef<number>(0);
-  const depthStepRef = useRef<number>(0);
-  const resetDepthTimerRef = useRef<number | null>(null);
-  const ghostCleanupTimersRef = useRef<number[]>([]);
-  const ghostSeqRef = useRef<number>(0);
+  const rapidResetTimerRef = useRef<number | null>(null);
   const prevIndexRef = useRef<number>(session.activeIndex);
-  const prevCardRef = useRef<HumanCard>(session.cards[session.activeIndex] ?? session.cards[0]!);
-  const currentScaleRef = useRef<number>(1);
-  currentScaleRef.current = currentScale;
 
   const {
     selectionMode,
@@ -205,50 +194,40 @@ export function TenPullResults({
   const currentCard = session.cards[session.activeIndex] ?? session.cards[0]!;
   const isSummaryGrid = session.inSummary && !isPausedByLegendary;
 
-  const clearDepthTimers = () => {
-    if (resetDepthTimerRef.current !== null) {
-      window.clearTimeout(resetDepthTimerRef.current);
-      resetDepthTimerRef.current = null;
+  const clearRapidTimer = () => {
+    if (rapidResetTimerRef.current !== null) {
+      window.clearTimeout(rapidResetTimerRef.current);
+      rapidResetTimerRef.current = null;
     }
-    for (const tid of ghostCleanupTimersRef.current) {
-      window.clearTimeout(tid);
-    }
-    ghostCleanupTimersRef.current = [];
   };
 
   useEffect(() => {
     return () => {
-      clearDepthTimers();
+      clearRapidTimer();
     };
   }, []);
 
-  // S/F 特殊卡切入时立即中断连点、清理残影并回正
+  // S/F 特殊卡切入或进入总览时立即重置连点状态
   useEffect(() => {
     if (isPausedByLegendary || isSummaryGrid) {
-      clearDepthTimers();
+      clearRapidTimer();
       lastAdvanceAtRef.current = 0;
-      depthStepRef.current = 0;
-      setCurrentScale(1);
-      setLeavingGhosts([]);
+      setTapFeedback((prev) => (prev.mode === 'normal' ? prev : { seq: prev.seq, mode: 'normal' }));
     }
   }, [isPausedByLegendary, isSummaryGrid]);
 
   useLayoutEffect(() => {
     const prevIdx = prevIndexRef.current;
-    const prevCard = prevCardRef.current;
     prevIndexRef.current = session.activeIndex;
-    prevCardRef.current = currentCard;
 
     if (session.activeIndex === prevIdx) {
       return;
     }
 
     if (isPausedByLegendary || session.inSummary) {
-      clearDepthTimers();
+      clearRapidTimer();
       lastAdvanceAtRef.current = 0;
-      depthStepRef.current = 0;
-      setCurrentScale(1);
-      setLeavingGhosts([]);
+      setTapFeedback((prev) => (prev.mode === 'normal' ? prev : { seq: prev.seq, mode: 'normal' }));
       return;
     }
 
@@ -257,37 +236,17 @@ export function TenPullResults({
       lastAdvanceAtRef.current > 0 && now - lastAdvanceAtRef.current < RAPID_TAP_THRESHOLD_MS;
     lastAdvanceAtRef.current = now;
 
-    const nextStep = isRapidTap ? Math.min(DEPTH_SCALES.length - 1, depthStepRef.current + 1) : 0;
-    depthStepRef.current = nextStep;
-    const nextScale = DEPTH_SCALES[nextStep] ?? 0.64;
+    setTapFeedback((prev) => ({
+      seq: prev.seq + 1,
+      mode: isRapidTap ? 'rapid' : 'normal',
+    }));
 
-    const prevScale = currentScaleRef.current;
-    ghostSeqRef.current += 1;
-    const ghostKey = `${prevCard.uid}-${ghostSeqRef.current}`;
-    const ghostZ = 20 + ghostSeqRef.current;
-
-    setLeavingGhosts((prev) =>
-      [...prev, { key: ghostKey, card: prevCard, scale: prevScale, zIndex: ghostZ }].slice(
-        -MAX_GHOST_CARDS,
-      ),
-    );
-    setCurrentScale(nextScale);
-
-    const removeTimer = window.setTimeout(() => {
-      setLeavingGhosts((prev) => prev.filter((item) => item.key !== ghostKey));
-    }, 240);
-    ghostCleanupTimersRef.current.push(removeTimer);
-
-    if (resetDepthTimerRef.current !== null) {
-      window.clearTimeout(resetDepthTimerRef.current);
-    }
-    resetDepthTimerRef.current = window.setTimeout(() => {
-      resetDepthTimerRef.current = null;
-      depthStepRef.current = 0;
-      setCurrentScale(1);
-      setLeavingGhosts([]);
+    clearRapidTimer();
+    rapidResetTimerRef.current = window.setTimeout(() => {
+      rapidResetTimerRef.current = null;
+      setTapFeedback((prev) => (prev.mode === 'normal' ? prev : { seq: prev.seq, mode: 'normal' }));
     }, PAUSE_REBOUND_MS);
-  }, [session.activeIndex, session.inSummary, isPausedByLegendary, currentCard]);
+  }, [session.activeIndex, session.inSummary, isPausedByLegendary]);
 
   useEffect(() => {
     if (!isSummaryGrid) {
@@ -613,38 +572,36 @@ export function TenPullResults({
       data-testid="tenpull-sequential-stage"
       className="font-sans-ui fixed inset-0 z-40 flex cursor-pointer flex-col items-center justify-center bg-[#090b10]/92 px-4 pb-8 text-white select-none"
     >
-      {/* 景深走廊式连点切卡舞台：旧卡平滑淡出，新卡在后方递进缩小，停顿后回正 */}
+      {/* 单卡原位极速弹性脉冲舞台：屏幕仅保留当前 1 张卡，零残影叠加 */}
       <div className="flex flex-col items-center">
         <div className="relative flex w-[min(82vw,340px)] items-center justify-center">
-          {/* 旧卡淡出残影（上限 4 张，处于前层平滑消散，减少闪烁） */}
-          {leavingGhosts.map((ghost) => (
-            <motion.div
-              key={ghost.key}
-              aria-hidden="true"
-              data-testid="tenpull-leaving-ghost"
-              initial={{ opacity: 0.92, scale: ghost.scale }}
-              animate={{ opacity: 0, scale: ghost.scale }}
-              transition={{ duration: 0.22, ease: 'easeOut' }}
-              style={{ zIndex: ghost.zIndex }}
-              className="pointer-events-none absolute inset-0"
-            >
-              <HumanCardView card={ghost.card} enableTilt={false} />
-            </motion.div>
-          ))}
-
           {/* 当前激活卡面（外上方含场景 A「新」标签） */}
           <motion.div
             key={currentCard.uid}
-            initial={{
-              opacity: 0.35,
-              scale: Math.max(0.6, currentScale * 0.94),
-            }}
-            animate={{ opacity: 1, scale: currentScale }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-            data-depth-scale={currentScale}
+            initial={
+              tapFeedback.mode === 'rapid'
+                ? { opacity: 0.88, scale: 0.965 }
+                : { opacity: 0.45, scale: 0.94 }
+            }
+            animate={{ opacity: 1, scale: 1 }}
+            transition={
+              tapFeedback.mode === 'rapid'
+                ? { duration: 0.11, ease: 'easeOut' }
+                : { type: 'spring', stiffness: 420, damping: 30 }
+            }
+            data-tap-mode={tapFeedback.mode}
+            data-pulse-seq={tapFeedback.seq}
             className="pointer-events-none relative z-10 w-full"
             data-testid="tenpull-current-card"
           >
+            {tapFeedback.mode === 'rapid' && tapFeedback.seq > 0 && (
+              <div
+                key={tapFeedback.seq}
+                aria-hidden="true"
+                data-testid="tenpull-rapid-pulse"
+                className="tenpull-rapid-pulse pointer-events-none absolute -inset-1 z-20 rounded-[10px] border-2 border-white/65"
+              />
+            )}
             {currentCard.isNew && (
               <span
                 data-testid="sequential-new-badge"

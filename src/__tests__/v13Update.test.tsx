@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { PACK_CONFIG_MAP } from '../data/packs';
@@ -16,16 +16,21 @@ import {
 } from '../services/authService';
 import { useGameStore } from '../store/useGameStore';
 import { CelebrityTemplate, HumanCard } from '../types/card';
-import { SpecialCardRuntime } from '../types/specialCard';
+import { SpecialCardRuntime, SpecialCardsManifest } from '../types/specialCard';
 import { rollRandomSpecialAge } from '../services/specialAge';
 
 function loadCelebrities(): CelebrityTemplate[] {
-  const sCards = JSON.parse(
-    readFileSync(resolve(process.cwd(), 'public/data/special/cards-S.json'), 'utf-8'),
-  ) as SpecialCardRuntime[];
-  const fCards = JSON.parse(
-    readFileSync(resolve(process.cwd(), 'public/data/special/cards-F.json'), 'utf-8'),
-  ) as SpecialCardRuntime[];
+  const manifest = JSON.parse(
+    readFileSync(resolve(process.cwd(), 'public/data/special/manifest.json'), 'utf-8'),
+  ) as SpecialCardsManifest;
+  const sCards = (manifest.chunks?.S ?? [manifest.shards.S]).flatMap(
+    (entry) =>
+      JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8')) as SpecialCardRuntime[],
+  );
+  const fCards = (manifest.chunks?.F ?? [manifest.shards.F]).flatMap(
+    (entry) =>
+      JSON.parse(readFileSync(resolve(process.cwd(), 'public', entry.path), 'utf-8')) as SpecialCardRuntime[],
+  );
   return [...sCards, ...fCards].map((c) => {
     const life = rollRandomSpecialAge(c.birthYear, c.deathYear, { rng: () => 0.5 });
     return {
@@ -470,5 +475,70 @@ describe('V1.3 naming, discovery tracking, legacy migration, and lock protection
       configurable: true,
       get: () => 'visible',
     });
+  });
+
+  it('removes starry background layers, unmounts dormant off-screen pages after transition, and restores profile/synthesis UI prefs', () => {
+    vi.useFakeTimers();
+    const sample = buildPhase0PreviewCards();
+    const sTpl = sample.find((c) => c.rarity === 'S')!;
+    const fTpl = sample.find((c) => c.rarity === 'F')!;
+    useGameStore.setState({
+      hydrated: true,
+      collection: [
+        { ...sTpl, uid: 'dormant-s-1', obtainedAt: 1764790000001 },
+        { ...sTpl, uid: 'dormant-s-2', obtainedAt: 1764790000002 },
+        { ...fTpl, uid: 'dormant-f-1', obtainedAt: 1764790000003 },
+      ],
+    });
+
+    const { container } = render(<App />);
+
+    // 第 4 项：星空闪烁图层已彻底移除
+    expect(container.querySelector('.starry-stars-layer')).toBeNull();
+    expect(container.querySelector('.starry-stars-layer-b')).toBeNull();
+
+    // 初始在开包页，其他 3 个休眠页未挂载内容节点
+    expect(screen.getByTestId('open-pack-view')).toBeInTheDocument();
+    expect(screen.queryByTestId('shop-view')).toBeNull();
+    expect(screen.queryByTestId('profile-view')).toBeNull();
+    expect(screen.queryByTestId('synthesis-view')).toBeNull();
+
+    // 切到库存页并勾选「特殊」筛选，动画结束后开包页卸载
+    fireEvent.click(screen.getByTestId('nav-tab-profile'));
+    fireEvent.click(screen.getByTestId('filter-special'));
+    expect(screen.getByTestId('filter-special')).toHaveAttribute('aria-pressed', 'true');
+
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.queryByTestId('open-pack-view')).toBeNull();
+    expect(screen.getByTestId('profile-view')).toBeInTheDocument();
+
+    // 切到合成页放入 1 张卡，动画结束后库存页卸载
+    fireEvent.click(screen.getByTestId('nav-tab-synthesis'));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.queryByTestId('profile-view')).toBeNull();
+    expect(screen.getByTestId('synthesis-view')).toBeInTheDocument();
+
+    fireEvent.click(
+      within(screen.getByTestId('synthesis-picker-card-dormant-s-1')).getByTestId('human-card-S'),
+    );
+    expect(useGameStore.getState().synthesisPrefs.slotUids).toEqual(['dormant-s-1']);
+
+    // 切回库存页再切回合成页：筛选与合成槽位均无缝保留
+    fireEvent.click(screen.getByTestId('nav-tab-profile'));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByTestId('filter-special')).toHaveAttribute('aria-pressed', 'true');
+
+    fireEvent.click(screen.getByTestId('nav-tab-synthesis'));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByTestId('synthesis-selected-badge-dormant-s-1')).toBeInTheDocument();
+    vi.useRealTimers();
   });
 });

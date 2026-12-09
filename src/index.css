@@ -70,7 +70,7 @@ button:not(:disabled):active {
 }
 
 /* ============================================================================
-   深炭黑背景 (#1a1a1a)：极淡极克制的星辰纹理
+   深炭黑静帧背景 (#1a1a1a)：去除动态星空图层以降低全屏重绘开销
    ============================================================================ */
 
 .starry-backdrop {
@@ -80,64 +80,23 @@ button:not(:disabled):active {
     radial-gradient(ellipse 85% 60% at 50% 15%, rgba(255, 255, 255, 0.03) 0%, rgba(26, 26, 26, 0.4) 55%, rgba(18, 18, 18, 0.92) 100%);
 }
 
-.starry-stars-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    radial-gradient(1px 1px at 14% 18%, rgba(255, 255, 255, 0.22) 50%, transparent 100%),
-    radial-gradient(1px 1px at 37% 11%, rgba(255, 255, 255, 0.16) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 62% 24%, rgba(255, 255, 255, 0.2) 50%, transparent 100%),
-    radial-gradient(1px 1px at 84% 14%, rgba(255, 255, 255, 0.14) 50%, transparent 100%),
-    radial-gradient(1px 1px at 22% 52%, rgba(255, 255, 255, 0.14) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 49% 46%, rgba(255, 255, 255, 0.18) 50%, transparent 100%),
-    radial-gradient(1px 1px at 76% 62%, rgba(255, 255, 255, 0.15) 50%, transparent 100%),
-    radial-gradient(1px 1px at 91% 48%, rgba(255, 255, 255, 0.2) 50%, transparent 100%),
-    radial-gradient(1px 1px at 9% 81%, rgba(255, 255, 255, 0.13) 50%, transparent 100%),
-    radial-gradient(1.1px 1.1px at 41% 86%, rgba(255, 255, 255, 0.17) 50%, transparent 100%),
-    radial-gradient(1px 1px at 69% 89%, rgba(255, 255, 255, 0.14) 50%, transparent 100%),
-    radial-gradient(1px 1px at 88% 82%, rgba(255, 255, 255, 0.18) 50%, transparent 100%);
-  background-size: 340px 340px;
-  animation: starTwinkleA 7s ease-in-out infinite alternate;
-}
-
-.starry-stars-layer-b {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background-image:
-    radial-gradient(1px 1px at 8% 34%, rgba(255, 255, 255, 0.12) 50%, transparent 100%),
-    radial-gradient(1.1px 1.1px at 29% 71%, rgba(255, 255, 255, 0.15) 50%, transparent 100%),
-    radial-gradient(1px 1px at 54% 14%, rgba(255, 255, 255, 0.14) 50%, transparent 100%),
-    radial-gradient(1.2px 1.2px at 71% 36%, rgba(255, 255, 255, 0.18) 50%, transparent 100%),
-    radial-gradient(1px 1px at 94% 68%, rgba(255, 255, 255, 0.13) 50%, transparent 100%),
-    radial-gradient(1px 1px at 18% 92%, rgba(255, 255, 255, 0.15) 50%, transparent 100%),
-    radial-gradient(1px 1px at 58% 76%, rgba(255, 255, 255, 0.12) 50%, transparent 100%);
-  background-size: 480px 480px;
-  animation: starTwinkleB 9.5s ease-in-out infinite alternate;
-}
-
-@keyframes starTwinkleA {
-  0% { opacity: 0.4; }
-  100% { opacity: 0.72; }
-}
-
-@keyframes starTwinkleB {
-  0% { opacity: 0.65; }
-  100% { opacity: 0.3; }
-}
-
-@media (max-width: 767px) {
-  .starry-stars-layer-b {
-    display: none;
+@keyframes tenpullRapidFlash {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.992);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.028);
   }
 }
 
+.tenpull-rapid-pulse {
+  animation: tenpullRapidFlash 180ms ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .starry-stars-layer,
-  .starry-stars-layer-b,
+  .tenpull-rapid-pulse,
   .pack-foil-sheen,
   .pack-prismatic-foil,
   .legendary-burst-s,
