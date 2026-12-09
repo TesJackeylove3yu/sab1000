@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Maximize2, Minimize2, X } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import {
   enterBrowserFullscreen,
   exitBrowserFullscreen,
@@ -8,6 +8,7 @@ import {
   subscribeFullscreenChange,
 } from '../../services/fullscreen';
 import { useGameStore } from '../../store/useGameStore';
+import { QUALITY_CONFIGS, QUALITY_MODE_OPTIONS } from '../../types/quality';
 
 interface AuthModalProps {
   open: boolean;
@@ -26,12 +27,29 @@ function formatRegisterDate(timestamp: number | null): string {
 }
 
 export function AuthModal({ open, onClose }: AuthModalProps) {
-  const authSession = useGameStore((s) => s.authSession);
-  const knownAccounts = useGameStore((s) => s.knownAccounts);
-  const loginAccount = useGameStore((s) => s.loginAccount);
-  const registerAccount = useGameStore((s) => s.registerAccount);
-  const changeAccountPassword = useGameStore((s) => s.changeAccountPassword);
-  const logoutAccount = useGameStore((s) => s.logoutAccount);
+  const {
+    authSession,
+    knownAccounts,
+    loginAccount,
+    registerAccount,
+    changeAccountPassword,
+    logoutAccount,
+    qualityMode,
+    effectiveQuality,
+    setQualityMode,
+  } = useGameStore(
+    useShallow((s) => ({
+      authSession: s.authSession,
+      knownAccounts: s.knownAccounts,
+      loginAccount: s.loginAccount,
+      registerAccount: s.registerAccount,
+      changeAccountPassword: s.changeAccountPassword,
+      logoutAccount: s.logoutAccount,
+      qualityMode: s.qualityMode,
+      effectiveQuality: s.effectiveQuality,
+      setQualityMode: s.setQualityMode,
+    })),
+  );
 
   const [guestTab, setGuestTab] = useState<GuestTab>('login');
   const [username, setUsername] = useState('');
@@ -168,31 +186,24 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
     }
   };
 
+  if (!open) {
+    return null;
+  }
+
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          key="auth-modal-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          onClick={onClose}
-          data-testid="auth-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={authSession.mode === 'user' ? '个人信息' : '账号登录与注册'}
-          className="font-sans-ui fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 text-white"
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 6 }}
-            transition={{ duration: 0.18 }}
-            onClick={(e) => e.stopPropagation()}
-            data-testid="auth-modal-panel"
-            className="w-full max-w-md rounded-[7px] border border-white/15 bg-[#1a1a1a] p-5 text-white shadow-2xl"
-          >
+    <div
+      onClick={onClose}
+      data-testid="auth-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={authSession.mode === 'user' ? '个人信息' : '账号登录与注册'}
+      className="modal-backdrop-enter font-sans-ui fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 text-white"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        data-testid="auth-modal-panel"
+        className="modal-panel-enter w-full max-w-md rounded-[7px] border border-white/18 bg-[#1a1a1a] p-5 text-white shadow-sm"
+      >
             <div className="flex items-center justify-between border-b border-white/12 pb-3">
               <h2 className="text-lg font-semibold text-white">
                 {authSession.mode === 'user' ? '个人信息' : '账号登录与注册'}
@@ -462,9 +473,42 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 </form>
               </div>
             )}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+
+            {/* 画质切换选择器（自动 / 流畅 / 均衡 / 极致，游客与登录玩家均可用） */}
+            <div
+              data-testid="quality-settings-section"
+              className="mt-4 rounded-[7px] border border-white/12 bg-white/[0.03] p-3"
+            >
+              <div className="mb-2 flex items-center justify-between text-xs">
+                <span className="font-medium text-neutral-300">渲染画质</span>
+                <span data-testid="quality-effective-label" className="text-neutral-400">
+                  当前：{QUALITY_CONFIGS[effectiveQuality].label}
+                  {qualityMode === 'auto' ? '（自动）' : ''}
+                </span>
+              </div>
+              <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="渲染画质选择">
+                {QUALITY_MODE_OPTIONS.map((opt) => {
+                  const isActive = qualityMode === opt.mode;
+                  return (
+                    <button
+                      key={opt.mode}
+                      type="button"
+                      onClick={() => setQualityMode(opt.mode)}
+                      data-testid={`quality-btn-${opt.mode}`}
+                      aria-pressed={isActive}
+                      className={`cursor-pointer rounded-[7px] border py-1.5 text-xs font-medium transition-colors ${
+                        isActive
+                          ? 'border-white bg-white text-[#1a1a1a]'
+                          : 'border-white/15 bg-white/5 text-white/75 hover:bg-white/12 hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
   );
 }

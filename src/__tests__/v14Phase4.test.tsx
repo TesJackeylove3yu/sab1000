@@ -50,7 +50,7 @@ describe('V1.4 Phase 4: inventory lock badge geometry & shop buy-all + countdown
 
     // 点击锁定卡依然打开详情弹窗（保持防误触，仅在详情底栏解锁）
     fireEvent.click(within(lockedCardEl).getByTestId('human-card-S'));
-    expect(screen.getByTestId('card-inspect-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('card-inspect-modal', {}, { timeout: 4000 })).toBeInTheDocument();
   });
 
   it('positions shop countdown above refresh button and implements 全部购买(XXG) with insufficient-gold guard & all-sold-out disable', async () => {

@@ -1,4 +1,4 @@
-import { del as idbDel, get as idbGet, set as idbSet } from 'idb-keyval';
+import { del as idbDel, get as idbGet, getMany as idbGetMany, set as idbSet } from 'idb-keyval';
 import { createInitialPackInventory, INITIAL_GOLD, PACK_TIER_ORDER } from '../data/packs';
 import { getXpForNextLevel } from '../engine/leveling';
 import { createInitialShopState, syncShopFreeRefreshes } from '../engine/shop';
@@ -43,6 +43,7 @@ const V3_USER_COL_CHUNK_PREFIX = 'hc:v3:col_chunk:user:';
 
 export interface KeyValueDriver {
   get<T>(key: string): Promise<T | undefined>;
+  getMany?<T = unknown>(keys: readonly string[]): Promise<Array<T | undefined>>;
   set<T>(key: string, value: T): Promise<void>;
   del(key: string): Promise<void>;
 }
@@ -60,6 +61,15 @@ export function createDefaultKvDriver(): KeyValueDriver {
         return idbGet<T>(key);
       }
       return memoryFallbackMap.get(key) as T | undefined;
+    },
+    async getMany<T = unknown>(keys: readonly string[]): Promise<Array<T | undefined>> {
+      if (keys.length === 0) {
+        return [];
+      }
+      if (typeof indexedDB !== 'undefined') {
+        return idbGetMany<T>(keys as string[]);
+      }
+      return keys.map((key) => memoryFallbackMap.get(key) as T | undefined);
     },
     async set<T>(key: string, value: T): Promise<void> {
       if (typeof indexedDB !== 'undefined') {
@@ -739,8 +749,12 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
   async function readV3CollectionItems(
     v3ColManifestKey: string,
     v3ColChunkPrefix: string,
+    preloadedManifest?: unknown,
   ): Promise<StoredCollectionItem[]> {
-    const rawManifest = await driver.get<unknown>(v3ColManifestKey);
+    const rawManifest =
+      preloadedManifest !== undefined
+        ? preloadedManifest
+        : await driver.get<unknown>(v3ColManifestKey);
     if (!isValidCollectionManifest(rawManifest)) {
       return [];
     }
@@ -748,9 +762,10 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
     if (rawManifest.chunkIds.length === 0) {
       return [];
     }
-    const rawChunks = await Promise.all(
-      rawManifest.chunkIds.map((cid) => driver.get<unknown>(`${v3ColChunkPrefix}${cid}`)),
-    );
+    const chunkKeys = rawManifest.chunkIds.map((cid) => `${v3ColChunkPrefix}${cid}`);
+    const rawChunks = driver.getMany
+      ? await driver.getMany<unknown>(chunkKeys)
+      : await Promise.all(chunkKeys.map((key) => driver.get<unknown>(key)));
     const byUid = new Map<string, StoredCollectionItem>();
     const fallbackItems: StoredCollectionItem[] = [];
     for (const rawChunk of rawChunks) {
@@ -792,13 +807,19 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
       v3ColChunkPrefix,
     } = resolveScopeKeys(session);
 
-    // 1. 优先读取 V3（热 Meta + 分块增量库存）
-    const [rawV3Meta, rawV3Manifest] = await Promise.all([
-      driver.get<unknown>(v3MetaKey),
-      driver.get<unknown>(v3ColManifestKey),
-    ]);
+    // 1. 优先读取 V3（热 Meta + 分块增量库存；优先单事务 getMany 并发批量读取）
+    const [rawV3Meta, rawV3Manifest] = driver.getMany
+      ? await driver.getMany<unknown>([v3MetaKey, v3ColManifestKey])
+      : await Promise.all([
+          driver.get<unknown>(v3MetaKey),
+          driver.get<unknown>(v3ColManifestKey),
+        ]);
     if (isRecord(rawV3Meta) || isValidCollectionManifest(rawV3Manifest)) {
-      const items = await readV3CollectionItems(v3ColManifestKey, v3ColChunkPrefix);
+      const items = await readV3CollectionItems(
+        v3ColManifestKey,
+        v3ColChunkPrefix,
+        rawV3Manifest,
+      );
       const meta = sanitizePlayerMeta(rawV3Meta, items, now);
       return {
         version: 2,
@@ -884,8 +905,10 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
 
   async function loadInitialSessionAndSave() {
     const session = await getSession();
-    const saveState = await loadSaveForSession(session);
-    const knownAccounts = await listAccounts();
+    const [saveState, knownAccounts] = await Promise.all([
+      loadSaveForSession(session),
+      listAccounts(),
+    ]);
     return { session, saveState, knownAccounts };
   }
 

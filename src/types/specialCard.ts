@@ -1,3 +1,4 @@
+import { FxPresetId } from '../engine/fxPresets';
 import { CoreStats, Rarity, TalentItem } from './card';
 
 export type SpecialRarity = Rarity; // 'S' | 'A' | 'B' | 'C' | 'D' | 'F'
@@ -35,6 +36,10 @@ export interface SpecialCardSource {
   portraitVersion?: string;
   legacyIds?: string[];
   series?: string;
+  fxPreset?: FxPresetId;
+  themeVariant?: string;
+  portraitMode?: 'webp' | 'svg-preset';
+  assetKey?: string;
 }
 
 export type SpecialCardRuntime = Omit<SpecialCardSource, 'editorTags'>;

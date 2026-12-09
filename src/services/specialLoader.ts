@@ -10,6 +10,7 @@ import {
 } from '../types/specialCard';
 import { rollRandomSpecialAge } from './specialAge';
 import { isSpecialCardRuntime } from './specialCardSchema';
+import { buildSpecialRegistry, SpecialRegistry } from './specialRegistry';
 
 export const SPECIAL_MANIFEST_PATH = 'data/special/manifest.json';
 const SPECIAL_IDB_CACHE_KEY = 'hc:v2:cache:special';
@@ -47,6 +48,7 @@ export interface SpecialLibraryIndex {
   cardById: Map<string, SpecialCardRuntime>;
   legacyIdMap: Map<string, SpecialCardRuntime>;
   uniqueNameRarityMap: Map<string, SpecialCardRuntime | null>;
+  registry: SpecialRegistry;
   chunksByPath?: Record<string, { hash: string; cards: SpecialCardRuntime[] }>;
 }
 
@@ -76,6 +78,7 @@ export function createEmptySpecialLibraryIndex(): SpecialLibraryIndex {
     cardById: new Map(),
     legacyIdMap: new Map(),
     uniqueNameRarityMap: new Map(),
+    registry: buildSpecialRegistry([], null),
   };
 }
 
@@ -115,6 +118,7 @@ export function buildSpecialLibraryIndex(
     cardById,
     legacyIdMap,
     uniqueNameRarityMap,
+    registry: buildSpecialRegistry(cards, manifest),
     ...(chunksByPath ? { chunksByPath } : {}),
   };
 }
@@ -171,7 +175,7 @@ export function buildSpecialPortraitAssetPath(
 }
 
 export function resolveCardPortraitUrl(
-  card: Pick<HumanCard, 'portraitPath' | 'templateId' | 'portraitVersion' | 'rarity'>,
+  card: Pick<HumanCard, 'portraitPath' | 'templateId' | 'portraitVersion' | 'rarity' | 'assetKey'>,
   quality: PortraitQuality = 'full',
   specialCardMap?: ReadonlyMap<string, SpecialCardRuntime>,
 ): string | undefined {
@@ -179,7 +183,7 @@ export function resolveCardPortraitUrl(
     const matched = specialCardMap.get(card.templateId);
     if (matched) {
       const url = resolvePublicUrl(
-        buildSpecialPortraitAssetPath(matched.rarity, matched.id, quality),
+        buildSpecialPortraitAssetPath(matched.rarity, matched.assetKey ?? matched.id, quality),
       );
       return appendCacheBustQuery(url, matched.portraitVersion ?? card.portraitVersion);
     }
@@ -191,14 +195,14 @@ export function resolveCardPortraitUrl(
       /^assets\/special\/(full|thumbs)\//i,
       `assets/special/${quality}/`,
     );
-  } else if (!rawSrc && card.templateId) {
-    rawSrc = buildSpecialPortraitAssetPath(card.rarity, card.templateId, quality);
+  } else if (!rawSrc && (card.assetKey || card.templateId)) {
+    rawSrc = buildSpecialPortraitAssetPath(card.rarity, (card.assetKey ?? card.templateId)!, quality);
   } else if (
     rawSrc &&
     /^assets\/celebrities\//i.test(rawSrc) &&
     card.templateId
   ) {
-    rawSrc = buildSpecialPortraitAssetPath(card.rarity, card.templateId, quality);
+    rawSrc = buildSpecialPortraitAssetPath(card.rarity, card.assetKey ?? card.templateId, quality);
   }
 
   if (!rawSrc) {
@@ -264,8 +268,17 @@ export function specialCardToHumanCard(
     talents: template.talents.map((t) => ({ ...t })),
     xpValue: template.customXp ?? meta.defaultXp,
     goldValue: computeSpecialCardGoldValue(template),
-    portraitPath: buildSpecialPortraitAssetPath(template.rarity, template.id, quality),
+    portraitPath: buildSpecialPortraitAssetPath(
+      template.rarity,
+      template.assetKey ?? template.id,
+      quality,
+    ),
     portraitVersion: template.portraitVersion,
+    ...(template.fxPreset ? { fxPreset: template.fxPreset } : {}),
+    ...(template.series ? { series: template.series } : {}),
+    ...(template.themeVariant ? { themeVariant: template.themeVariant } : {}),
+    ...(template.portraitMode ? { portraitMode: template.portraitMode } : {}),
+    ...(template.assetKey ? { assetKey: template.assetKey } : {}),
     obtainedAt: options.obtainedAt ?? Date.now(),
   };
 }
@@ -466,8 +479,17 @@ export function hydrateStoredItemWithSpecialIndex(
     talents: matched.talents.map((t) => ({ ...t })),
     xpValue: matched.customXp ?? meta.defaultXp,
     goldValue: computeSpecialCardGoldValue(matched),
-    portraitPath: buildSpecialPortraitAssetPath(matched.rarity, matched.id, 'full'),
+    portraitPath: buildSpecialPortraitAssetPath(
+      matched.rarity,
+      matched.assetKey ?? matched.id,
+      'full',
+    ),
     portraitVersion: matched.portraitVersion,
+    ...(matched.fxPreset ? { fxPreset: matched.fxPreset } : {}),
+    ...(matched.series ? { series: matched.series } : {}),
+    ...(matched.themeVariant ? { themeVariant: matched.themeVariant } : {}),
+    ...(matched.portraitMode ? { portraitMode: matched.portraitMode } : {}),
+    ...(matched.assetKey ? { assetKey: matched.assetKey } : {}),
     obtainedAt: item.obtainedAt,
     ...(item.isLocked ? { isLocked: true } : {}),
     ...(!isStoredSpecialCardRef(item) && item.isNew ? { isNew: true } : {}),

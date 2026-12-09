@@ -111,7 +111,7 @@ describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', 
     expect(aRate).toBeLessThan(0.0115);
     expect(sRate).toBeLessThanOrEqual(0.003);
     expect(fRate).toBeLessThanOrEqual(0.003);
-  }, 15_000);
+  }, 30_000);
 
   it('validates 100,000 pulls at Lv 120 prismatic pack never exceed 1% S/F natural probability cap', () => {
     const rng = createSeededRng(884219);

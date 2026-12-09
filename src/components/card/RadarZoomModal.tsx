@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { CORE_STAT_AXES, HumanCard, RARITY_META } from '../../types/card';
 
@@ -48,35 +47,28 @@ export function RadarZoomModal({ card, onClose }: RadarZoomModalProps) {
       )
     : 100;
 
+  if (!card || !meta) {
+    return null;
+  }
+
   return (
-    <AnimatePresence>
-      {card && meta && (
-        <motion.div
-          key="radar-zoom-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18 }}
-          onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
-          data-testid="radar-zoom-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={`${card.name} 六维属性详情`}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 6 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-            onClick={(e) => e.stopPropagation()}
-            className={`relative w-full max-w-[420px] rounded-xl border p-5 shadow-2xl ${
-              isDark
-                ? 'border-zinc-500/60 bg-[#17171C] text-white'
-                : 'border-slate-300 bg-[#FAFAFA] text-[#2d2d2d]'
-            }`}
-            data-testid="radar-zoom-panel"
-          >
+    <div
+      onClick={onClose}
+      className="modal-backdrop-enter fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
+      data-testid="radar-zoom-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${card.name} 六维属性详情`}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`modal-panel-enter relative w-full max-w-[420px] rounded-xl border p-5 shadow-sm ${
+          isDark
+            ? 'border-zinc-500/60 bg-[#17171C] text-white'
+            : 'border-slate-300 bg-[#FAFAFA] text-[#2d2d2d]'
+        }`}
+        data-testid="radar-zoom-panel"
+      >
             <div className="flex items-start justify-between border-b pb-3 border-current/15">
               <div>
                 <div className="flex items-center gap-2">
@@ -225,9 +217,7 @@ export function RadarZoomModal({ card, onClose }: RadarZoomModalProps) {
             <p className="mt-3 text-center text-[11px] opacity-55">
               点击弹窗外任意空白处关闭并返回卡面
             </p>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </div>
+        </div>
   );
 }

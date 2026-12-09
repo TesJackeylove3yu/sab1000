@@ -1,19 +1,31 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FullscreenCardView } from './components/card/FullscreenCardView';
-import { RadarZoomModal } from './components/card/RadarZoomModal';
-import { AuthModal } from './components/layout/AuthModal';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { FxCanvasStage } from './components/fx/FxCanvasStage';
 import { BottomNav } from './components/layout/BottomNav';
 import { MainSwipeShell } from './components/layout/MainSwipeShell';
 import { TopStatusBar } from './components/layout/TopStatusBar';
 import { OpenPackView } from './components/pack/OpenPackView';
-import { CardInspectModal } from './components/profile/CardInspectModal';
 import { ProfileView } from './components/profile/ProfileView';
 import { ShopView } from './components/shop/ShopView';
 import { SynthesisView } from './components/synthesis/SynthesisView';
 import { loadOrdinaryPoolBundle } from './services/ordinaryLoader';
+import { applyQualityToDom, startQualityFpsMonitor } from './services/qualityManager';
 import { loadSpecialLibraryIfChanged } from './services/specialLoader';
 import { useGameStore } from './store/useGameStore';
 import { HumanCard } from './types/card';
+import { useShallow } from 'zustand/react/shallow';
+
+const LazyAuthModal = lazy(() =>
+  import('./components/layout/AuthModal').then((m) => ({ default: m.AuthModal })),
+);
+const LazyCardInspectModal = lazy(() =>
+  import('./components/profile/CardInspectModal').then((m) => ({ default: m.CardInspectModal })),
+);
+const LazyFullscreenCardView = lazy(() =>
+  import('./components/card/FullscreenCardView').then((m) => ({ default: m.FullscreenCardView })),
+);
+const LazyRadarZoomModal = lazy(() =>
+  import('./components/card/RadarZoomModal').then((m) => ({ default: m.RadarZoomModal })),
+);
 
 export function App() {
   const [authOpen, setAuthOpen] = useState(false);
@@ -23,10 +35,38 @@ export function App() {
   const [profileNotice, setProfileNotice] = useState<string | null>(null);
   const [synthesisBlockingSwipe, setSynthesisBlockingSwipe] = useState(false);
 
-  const legendaryQueueLength = useGameStore((s) => s.legendaryQueue.length);
-  const setSpecialLibrary = useGameStore((s) => s.setSpecialLibrary);
-  const setOrdinaryPool = useGameStore((s) => s.setOrdinaryPool);
-  const hydrateFromStorage = useGameStore((s) => s.hydrateFromStorage);
+  const {
+    legendaryQueueLength,
+    setSpecialLibrary,
+    setOrdinaryPool,
+    hydrateFromStorage,
+    qualityMode,
+    effectiveQuality,
+    downgradeAutoQuality,
+  } = useGameStore(
+    useShallow((s) => ({
+      legendaryQueueLength: s.legendaryQueue.length,
+      setSpecialLibrary: s.setSpecialLibrary,
+      setOrdinaryPool: s.setOrdinaryPool,
+      hydrateFromStorage: s.hydrateFromStorage,
+      qualityMode: s.qualityMode,
+      effectiveQuality: s.effectiveQuality,
+      downgradeAutoQuality: s.downgradeAutoQuality,
+    })),
+  );
+
+  useEffect(() => {
+    applyQualityToDom(effectiveQuality);
+  }, [effectiveQuality]);
+
+  useEffect(() => {
+    if (qualityMode !== 'auto' || effectiveQuality === 'lite') {
+      return;
+    }
+    return startQualityFpsMonitor({
+      onDowngrade: downgradeAutoQuality,
+    });
+  }, [qualityMode, effectiveQuality, downgradeAutoQuality]);
 
   const handleOpenAccount = useCallback(() => setAuthOpen(true), []);
   const handleCloseAuth = useCallback(() => setAuthOpen(false), []);
@@ -150,27 +190,46 @@ export function App() {
 
       <BottomNav />
 
-      {/* 点击顶部昵称打开登录/注册或个人信息页 */}
-      <AuthModal open={authOpen} onClose={handleCloseAuth} />
+      {/* 点击顶部昵称打开登录/注册或个人信息页（按需拆包） */}
+      {authOpen && (
+        <Suspense fallback={null}>
+          <LazyAuthModal open={authOpen} onClose={handleCloseAuth} />
+        </Suspense>
+      )}
 
-      {/* 库存卡片详情弹窗：内部精准订阅单卡，避免 App 订阅整份 collection */}
-      <CardInspectModal
-        cardUid={inspectedCardUid}
-        onClose={handleCloseInspect}
-        onZoomRadar={setZoomedCard}
-        onOpenFullscreen={setFullscreenCard}
-        onActionNotice={setProfileNotice}
-      />
+      {/* 库存卡片详情弹窗：按需拆包且内部精准订阅单卡 */}
+      {inspectedCardUid && (
+        <Suspense fallback={null}>
+          <LazyCardInspectModal
+            cardUid={inspectedCardUid}
+            onClose={handleCloseInspect}
+            onZoomRadar={setZoomedCard}
+            onOpenFullscreen={setFullscreenCard}
+            onActionNotice={setProfileNotice}
+          />
+        </Suspense>
+      )}
 
-      {/* 点击卡面或“全屏展示”进入无遮挡全屏检视 */}
-      <FullscreenCardView
-        card={fullscreenCard}
-        onClose={handleCloseFullscreen}
-        onZoomRadar={setZoomedCard}
-      />
+      {/* 点击卡面或“全屏展示”进入无遮挡全屏检视（按需拆包） */}
+      {fullscreenCard && (
+        <Suspense fallback={null}>
+          <LazyFullscreenCardView
+            card={fullscreenCard}
+            onClose={handleCloseFullscreen}
+            onZoomRadar={setZoomedCard}
+          />
+        </Suspense>
+      )}
 
-      {/* 点击六维图弹出高清放大窗 */}
-      <RadarZoomModal card={zoomedCard} onClose={handleCloseZoom} />
+      {/* 点击六维图弹出高清放大窗（按需拆包） */}
+      {zoomedCard && (
+        <Suspense fallback={null}>
+          <LazyRadarZoomModal card={zoomedCard} onClose={handleCloseZoom} />
+        </Suspense>
+      )}
+
+      {/* 全应用唯一共享 2D 特效舞台 */}
+      <FxCanvasStage />
     </div>
   );
 }

@@ -51,6 +51,7 @@ button:not(:disabled):active {
 .mobile-scroll-smooth {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
+  overscroll-behavior-x: none;
 }
 
 /* 非激活离屏 Tab 暂停内部无限 CSS 动画并隔离重绘 */
@@ -61,6 +62,12 @@ button:not(:disabled):active {
 .tab-inactive,
 .tab-inactive * {
   animation-play-state: paused !important;
+}
+
+.tab-inactive .pack-foil-sheen::after,
+.tab-inactive .pack-prismatic-foil::after {
+  animation: none !important;
+  opacity: 0 !important;
 }
 
 /* 商店货架与仓库长列表卡片重绘隔离 */
@@ -99,14 +106,217 @@ button:not(:disabled):active {
   animation: tenpullRapidFlash 180ms ease-out forwards;
 }
 
+@keyframes tenpullCardEnter {
+  0% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes tenpullCardEnterRapid {
+  0% {
+    opacity: 0.88;
+    transform: scale(0.965);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.tenpull-card-enter {
+  animation: tenpullCardEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tenpull-card-enter-rapid {
+  animation: tenpullCardEnterRapid 110ms ease-out forwards;
+}
+
+@keyframes packGuideArrowGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+  12% {
+    opacity: 0.32;
+  }
+  26% {
+    opacity: 0.32;
+  }
+  36% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+}
+
+.pack-guide-arrow {
+  will-change: transform, opacity;
+  animation: packGuideArrowGlide 2.9s ease-in-out infinite;
+}
+
+@keyframes legendarySpotlightEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes legendarySlotLand {
+  0% {
+    opacity: 0.25;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes legendaryCardPop {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.75);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1.055);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes synthesisClaimPop {
+  0% {
+    opacity: 0.25;
+    transform: scale(0.78);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes modalBackdropFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes modalPanelSlideIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.legendary-spotlight-enter {
+  animation: legendarySpotlightEnter 180ms ease-out forwards;
+}
+
+.legendary-slot-land {
+  animation: legendarySlotLand 170ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.legendary-card-pop {
+  animation: legendaryCardPop 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.synthesis-claim-pop {
+  animation: synthesisClaimPop 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.modal-backdrop-enter {
+  animation: modalBackdropFadeIn 160ms ease-out forwards;
+}
+
+.modal-panel-enter {
+  animation: modalPanelSlideIn 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tenpull-rapid-pulse,
-  .pack-foil-sheen,
-  .pack-prismatic-foil,
+  .tenpull-card-enter,
+  .tenpull-card-enter-rapid,
+  .pack-guide-arrow,
+  .pack-foil-sheen::after,
+  .pack-prismatic-foil::after,
   .legendary-burst-s,
-  .legendary-burst-f {
+  .legendary-burst-f,
+  .legendary-spotlight-enter,
+  .legendary-slot-land,
+  .legendary-card-pop,
+  .synthesis-claim-pop,
+  .modal-backdrop-enter,
+  .modal-panel-enter {
     animation: none !important;
   }
+}
+
+/* ============================================================================
+   画质自适应规则（lite 档关闭高开销投影与流光）与 rAF 3D 倾角 CSS 变量
+   ============================================================================ */
+
+.card-tilt-3d {
+  transform:
+    perspective(900px)
+    rotateX(var(--tilt-rx, 0deg))
+    rotateY(var(--tilt-ry, 0deg))
+    translate3d(0, var(--tilt-lift, 0px), 0);
+  transform-style: preserve-3d;
+}
+
+.card-tilt-3d:hover {
+  will-change: transform;
+}
+
+[data-quality="lite"] .pack-foil-sheen::after,
+[data-quality="lite"] .pack-prismatic-foil::after,
+[data-quality="lite"] .pack-guide-arrow {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+[data-quality="lite"] .modal-backdrop-enter,
+[data-quality="lite"] .modal-panel-enter,
+[data-quality="lite"] .tenpull-card-enter,
+[data-quality="lite"] .tenpull-card-enter-rapid {
+  animation: none !important;
+}
+
+[data-quality="lite"] .rarity-frame-F,
+[data-quality="lite"] .rarity-frame-D,
+[data-quality="lite"] .rarity-frame-C,
+[data-quality="lite"] .rarity-frame-B,
+[data-quality="lite"] .rarity-frame-A,
+[data-quality="lite"] .s-card-prism-ring,
+[data-quality="lite"] .rarity-frame-grid,
+[data-quality="lite"] .s-card-prism-ring-grid {
+  box-shadow: none !important;
 }
 
 /* ============================================================================
@@ -145,34 +355,28 @@ button:not(:disabled):active {
 .rarity-frame-F {
   background: linear-gradient(145deg, #52525b 0%, #27272a 48%, #a1a1aa 100%);
   box-shadow:
-    0 18px 40px -14px rgba(0, 0, 0, 0.88),
+    0 6px 14px -6px rgba(0, 0, 0, 0.7),
     0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
 .rarity-frame-D {
   background: linear-gradient(145deg, #94a3b8 0%, #64748b 55%, #cbd5e1 100%);
-  box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 10px -4px rgba(0, 0, 0, 0.45);
 }
 
 .rarity-frame-C {
   background: linear-gradient(145deg, #60a5fa 0%, #1d4ed8 52%, #2563eb 100%);
-  box-shadow:
-    0 16px 36px -12px rgba(29, 78, 216, 0.45),
-    0 0 18px -6px rgba(96, 165, 250, 0.35);
+  box-shadow: 0 5px 12px -4px rgba(29, 78, 216, 0.42);
 }
 
 .rarity-frame-B {
   background: linear-gradient(145deg, #c084fc 0%, #6d28d9 52%, #9333ea 100%);
-  box-shadow:
-    0 16px 38px -12px rgba(109, 40, 217, 0.5),
-    0 0 22px -6px rgba(192, 132, 252, 0.4);
+  box-shadow: 0 5px 12px -4px rgba(109, 40, 217, 0.45);
 }
 
 .rarity-frame-A {
   background: linear-gradient(135deg, #fef08a 0%, #f59e0b 32%, #b45309 68%, #fbbf24 100%);
-  box-shadow:
-    0 18px 42px -12px rgba(180, 83, 9, 0.55),
-    0 0 26px -6px rgba(251, 191, 36, 0.48);
+  box-shadow: 0 6px 14px -4px rgba(180, 83, 9, 0.48);
 }
 
 .s-card-prism-ring {
@@ -186,25 +390,26 @@ button:not(:disabled):active {
     #6366f1 88%,
     #ec4899 100%
   );
-  box-shadow:
-    0 18px 42px -10px rgba(56, 189, 248, 0.4),
-    0 0 24px -4px rgba(244, 114, 182, 0.36);
+  box-shadow: 0 6px 16px -4px rgba(56, 189, 248, 0.36);
 }
 
-@keyframes holoSweepFlow {
+@keyframes foilSheenSweep {
   0% {
-    background-position: 0% 50%;
+    transform: translate3d(-55%, -10%, 0) rotate(18deg);
+    opacity: 0.45;
   }
   50% {
-    background-position: 100% 50%;
+    transform: translate3d(55%, 10%, 0) rotate(18deg);
+    opacity: 0.85;
   }
   100% {
-    background-position: 0% 50%;
+    transform: translate3d(-55%, -10%, 0) rotate(18deg);
+    opacity: 0.45;
   }
 }
 
 .rarity-frame-grid {
-  box-shadow: 0 8px 16px -6px rgba(0, 0, 0, 0.5) !important;
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.42) !important;
 }
 
 .s-card-prism-ring-grid {
@@ -218,9 +423,7 @@ button:not(:disabled):active {
     #6366f1 88%,
     #ec4899 100%
   );
-  box-shadow:
-    0 8px 18px -6px rgba(56, 189, 248, 0.36),
-    0 0 12px -4px rgba(244, 114, 182, 0.32);
+  box-shadow: 0 2px 8px -2px rgba(56, 189, 248, 0.32);
 }
 
 .s-rank-prism-text-grid {
@@ -254,22 +457,43 @@ button:not(:disabled):active {
    Phase 2: 卡包金属箔光、S/F 暗场微光与爆闪冲击波
    ============================================================================ */
 
-.pack-foil-sheen {
-  background: linear-gradient(
-    125deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.14) 38%,
-    rgba(255, 255, 255, 0.04) 50%,
-    rgba(255, 255, 255, 0.16) 62%,
-    transparent 80%
-  );
-  background-size: 220% 220%;
-  animation: holoSweepFlow 6s ease-in-out infinite;
+.pack-foil-sheen,
+.pack-prismatic-foil {
+  overflow: hidden;
 }
 
-.pack-prismatic-foil {
-  background-size: 220% 220%;
-  animation: holoSweepFlow 3.6s linear infinite;
+.pack-foil-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.14) 45%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.12) 55%,
+    transparent 76%
+  );
+  will-change: transform, opacity;
+  animation: foilSheenSweep 5.6s ease-in-out infinite;
+}
+
+.pack-prismatic-foil::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 20%,
+    rgba(244, 114, 182, 0.2) 38%,
+    rgba(56, 189, 248, 0.24) 50%,
+    rgba(250, 204, 21, 0.2) 62%,
+    transparent 80%
+  );
+  will-change: transform, opacity;
+  animation: foilSheenSweep 3.4s linear infinite;
 }
 
 .legendary-aura-s {
@@ -286,46 +510,23 @@ button:not(:disabled):active {
 
 @keyframes legendaryBurstExpand {
   0% {
-    transform: scale(0.88);
-    opacity: 0.96;
-  }
-  72% {
-    transform: scale(4.2);
-    opacity: 0.85;
+    transform: scale(0.96);
+    opacity: 0.72;
   }
   100% {
-    transform: scale(6.4);
+    transform: scale(1.18);
     opacity: 0;
   }
 }
 
 .legendary-burst-s {
   border-radius: 0;
-  border: 5px solid transparent;
-  border-image: conic-gradient(
-      from 0deg,
-      #ff2a85,
-      #ff8800,
-      #facc15,
-      #10b981,
-      #06b6d4,
-      #6366f1,
-      #ec4899,
-      #ff2a85
-    )
-    1;
-  box-shadow:
-    0 0 36px rgba(56, 189, 248, 0.65),
-    0 0 70px rgba(244, 114, 182, 0.45),
-    inset 0 0 28px rgba(250, 204, 21, 0.35);
-  animation: legendaryBurstExpand 0.95s cubic-bezier(0.14, 0.9, 0.25, 1) forwards;
+  border: 2px solid rgba(56, 189, 248, 0.85);
+  animation: legendaryBurstExpand 0.36s ease-out forwards;
 }
 
 .legendary-burst-f {
   border-radius: 0;
-  border: 2px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 0 22px rgba(255, 255, 255, 0.55),
-    inset 0 0 12px rgba(255, 255, 255, 0.25);
-  animation: legendaryBurstExpand 0.9s cubic-bezier(0.14, 0.9, 0.25, 1) forwards;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  animation: legendaryBurstExpand 0.34s ease-out forwards;
 }

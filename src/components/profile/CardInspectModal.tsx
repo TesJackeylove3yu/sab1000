@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Lock, Maximize2, Trash2, Unlock, X } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { isCardSellable } from '../../engine/pricing';
 import { useGameStore } from '../../store/useGameStore';
 import { HumanCard, RARITY_META } from '../../types/card';
-import { HumanCardView } from '../card/HumanCardView';
+import { CardSpotlight } from '../card/CardSpotlight';
 
 interface CardInspectModalProps {
   cardUid: string | null;
@@ -26,11 +26,13 @@ export function CardInspectModal({
   onOpenFullscreen,
   onActionNotice,
 }: CardInspectModalProps) {
-  const card = useGameStore((s) =>
-    cardUid ? (s.collectionIndex.byUid[cardUid] ?? null) : null,
+  const { card, sellCollectionCard, toggleCardLock } = useGameStore(
+    useShallow((s) => ({
+      card: cardUid ? (s.collectionIndex.byUid[cardUid] ?? null) : null,
+      sellCollectionCard: s.sellCollectionCard,
+      toggleCardLock: s.toggleCardLock,
+    })),
   );
-  const sellCollectionCard = useGameStore((s) => s.sellCollectionCard);
-  const toggleCardLock = useGameStore((s) => s.toggleCardLock);
 
   const [subState, setSubState] = useState<ModalSubState>('idle');
 
@@ -92,21 +94,18 @@ export function CardInspectModal({
   const meta = card ? RARITY_META[card.rarity] : null;
   const sellable = card ? isCardSellable(card) : false;
 
+  if (!isVisible) {
+    return null;
+  }
+
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          key="card-inspect-backdrop"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          onClick={onClose}
-          data-testid="card-inspect-modal"
-          role="dialog"
-          aria-modal="true"
-          className="font-sans-ui fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/82 p-4 text-white"
-        >
+    <div
+      onClick={onClose}
+      data-testid="card-inspect-modal"
+      role="dialog"
+      aria-modal="true"
+      className="modal-backdrop-enter font-sans-ui fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/82 p-4 text-white"
+    >
           {card &&
             meta && (
               <div
@@ -124,7 +123,7 @@ export function CardInspectModal({
                 </button>
 
                 <div className="w-[min(84vw,350px)]">
-                  <HumanCardView
+                  <CardSpotlight
                     card={card}
                     onZoomRadar={onZoomRadar}
                     enableTilt={true}
@@ -195,7 +194,7 @@ export function CardInspectModal({
                   >
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+                      className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-sm"
                     >
                       <h4 className="text-sm font-bold text-white">神级卡不可售卖</h4>
                       <p className="mt-2 text-xs leading-relaxed text-neutral-300">
@@ -223,7 +222,7 @@ export function CardInspectModal({
                   >
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+                      className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-sm"
                     >
                       <h4 className="text-sm font-bold text-white">
                         确认售出「{meta.label}」人物卡？
@@ -256,8 +255,6 @@ export function CardInspectModal({
 
               </div>
             )}
-        </motion.div>
-      )}
-    </AnimatePresence>
+    </div>
   );
 }

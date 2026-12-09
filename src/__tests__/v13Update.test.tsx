@@ -429,12 +429,16 @@ describe('V1.3 naming, discovery tracking, legacy migration, and lock protection
     expect(screen.getByTestId('page-profile').className).toContain('tab-inactive');
     expect(screen.getByTestId('page-pack').className).not.toContain('tab-inactive');
 
-    // 切到库存页，仅首屏渲染 24 张卡，且存在触底加载哨兵；S 卡在列表中走轻量 grid 样式
+    // 切到库存页，仅渲染可视窗口及缓冲行卡（不挂载全量 60 张）；S 卡在列表中走轻量 grid 样式
     fireEvent.click(screen.getByTestId('nav-tab-profile'));
     expect(screen.getByTestId('page-profile').className).not.toContain('tab-inactive');
     const grid = screen.getByTestId('collection-grid');
-    expect(grid.children).toHaveLength(24);
-    expect(screen.getByTestId('collection-load-more-sentinel')).toBeInTheDocument();
+    expect(grid.children.length).toBeGreaterThan(0);
+    expect(grid.children.length).toBeLessThan(60);
+    expect(screen.getByTestId('collection-grid-virtual-outer')).toHaveAttribute(
+      'data-virtual-total-count',
+      '60',
+    );
 
     const sCardInGrid = grid.querySelector('[data-testid="human-card-S"]');
     expect(sCardInGrid?.className).toContain('s-card-prism-ring-grid');

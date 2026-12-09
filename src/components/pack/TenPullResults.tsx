@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
 import { AlertCircle, Coins, Lock, RotateCcw, Trash2, Unlock } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { getSellableCardsTotalGold, isCardSellable } from '../../engine/pricing';
 import {
   ActivePullSession,
@@ -11,7 +11,8 @@ import {
   useGameStore,
 } from '../../store/useGameStore';
 import { HumanCard } from '../../types/card';
-import { HumanCardView } from '../card/HumanCardView';
+import { CardSpotlight } from '../card/CardSpotlight';
+import { CardThumbnail } from '../card/CardThumbnail';
 import {
   CardLockedOverlay,
   CardSelectCheckbox,
@@ -114,13 +115,10 @@ const SummaryCardItem = memo(function SummaryCardItem({
       {selectionMode && !isSold && isLocked && <CardLockedOverlay />}
 
       <div className={isSold ? 'opacity-45 grayscale-[35%] transition-opacity' : ''}>
-        <HumanCardView
+        <CardThumbnail
           card={card}
-          variant="grid"
-          onZoomRadar={undefined}
           showNewBadge={true}
           onClick={isSold ? undefined : handleCardClick}
-          enableTilt={false}
         />
       </div>
       {isSold && (
@@ -163,9 +161,13 @@ export function TenPullResults({
   onZoomRadar: _onZoomRadar,
   onInspectCard,
 }: TenPullResultsProps) {
-  const activeTab = useGameStore((s) => s.activeTab);
-  const toggleCardLock = useGameStore((s) => s.toggleCardLock);
-  const lockCards = useGameStore((s) => s.lockCards);
+  const { isPackActive, toggleCardLock, lockCards } = useGameStore(
+    useShallow((s) => ({
+      isPackActive: s.activeTab === 'pack',
+      toggleCardLock: s.toggleCardLock,
+      lockCards: s.lockCards,
+    })),
+  );
 
   const [sAlertOpen, setSAlertOpen] = useState(false);
   const [batchConfirmOpen, setBatchConfirmOpen] = useState(false);
@@ -190,7 +192,7 @@ export function TenPullResults({
     consumeSuppressedClick,
   } = useCardSelection();
 
-  const soldSet = new Set(session.soldUids);
+  const soldSet = useMemo(() => new Set(session.soldUids), [session.soldUids]);
   const currentCard = session.cards[session.activeIndex] ?? session.cards[0]!;
   const isSummaryGrid = session.inSummary && !isPausedByLegendary;
 
@@ -266,16 +268,30 @@ export function TenPullResults({
     pruneSelection(validSelectable);
   }, [session.cards, session.soldUids, pruneSelection]);
 
-  const unsoldSellableCards = session.cards.filter(
-    (c) => !soldSet.has(c.uid) && !c.isLocked && isCardSellable(c),
+  const unsoldSellableCards = useMemo(
+    () => session.cards.filter((c) => !soldSet.has(c.uid) && !c.isLocked && isCardSellable(c)),
+    [session.cards, soldSet],
   );
-  const unsoldSellableSCount = unsoldSellableCards.filter((c) => c.rarity === 'S').length;
-  const unsoldSellableFCount = unsoldSellableCards.filter((c) => c.rarity === 'F').length;
-  const sellableTotalGold = getSellableCardsTotalGold(unsoldSellableCards);
+  const unsoldSellableSCount = useMemo(
+    () => unsoldSellableCards.filter((c) => c.rarity === 'S').length,
+    [unsoldSellableCards],
+  );
+  const unsoldSellableFCount = useMemo(
+    () => unsoldSellableCards.filter((c) => c.rarity === 'F').length,
+    [unsoldSellableCards],
+  );
+  const sellableTotalGold = useMemo(
+    () => getSellableCardsTotalGold(unsoldSellableCards),
+    [unsoldSellableCards],
+  );
 
-  const selectableSummaryUids = session.cards
-    .filter((c) => !soldSet.has(c.uid) && !c.isLocked)
-    .map((c) => c.uid);
+  const selectableSummaryUids = useMemo(
+    () =>
+      session.cards
+        .filter((c) => !soldSet.has(c.uid) && !c.isLocked)
+        .map((c) => c.uid),
+    [session.cards, soldSet],
+  );
   const allSummarySelected =
     selectableSummaryUids.length > 0 &&
     selectableSummaryUids.every((uid) => selectedUids.has(uid));
@@ -310,17 +326,37 @@ export function TenPullResults({
     executeSellAll();
   };
 
-  const selectedSummaryCards = session.cards.filter(
-    (c) => selectedUids.has(c.uid) && !soldSet.has(c.uid) && !c.isLocked,
+  const selectedSummaryCards = useMemo(
+    () =>
+      session.cards.filter(
+        (c) => selectedUids.has(c.uid) && !soldSet.has(c.uid) && !c.isLocked,
+      ),
+    [session.cards, selectedUids, soldSet],
   );
-  const selectedSellableCards = selectedSummaryCards.filter((c) => isCardSellable(c));
-  const selectedSCount = selectedSellableCards.filter((c) => c.rarity === 'S').length;
-  const selectedFCount = selectedSellableCards.filter((c) => c.rarity === 'F').length;
+  const selectedSellableCards = useMemo(
+    () => selectedSummaryCards.filter((c) => isCardSellable(c)),
+    [selectedSummaryCards],
+  );
+  const selectedSCount = useMemo(
+    () => selectedSellableCards.filter((c) => c.rarity === 'S').length,
+    [selectedSellableCards],
+  );
+  const selectedFCount = useMemo(
+    () => selectedSellableCards.filter((c) => c.rarity === 'F').length,
+    [selectedSellableCards],
+  );
   const selectedHasSF = selectedSCount > 0 || selectedFCount > 0;
-  const selectedHasAF = selectedSummaryCards.some(
-    (c) => c.rarity === 'S' || c.rarity === 'A' || c.rarity === 'F',
+  const selectedHasAF = useMemo(
+    () =>
+      selectedSummaryCards.some(
+        (c) => c.rarity === 'S' || c.rarity === 'A' || c.rarity === 'F',
+      ),
+    [selectedSummaryCards],
   );
-  const selectedSellableGold = getSellableCardsTotalGold(selectedSellableCards);
+  const selectedSellableGold = useMemo(
+    () => getSellableCardsTotalGold(selectedSellableCards),
+    [selectedSellableCards],
+  );
 
   const executeBatchSell = () => {
     const targetUids = selectedSummaryCards.map((c) => c.uid);
@@ -375,7 +411,7 @@ export function TenPullResults({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+            className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-sm"
           >
             <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-[7px] bg-white/10 text-white">
               <AlertCircle className="h-6 w-6" />
@@ -412,7 +448,7 @@ export function TenPullResults({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+            className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-sm"
           >
             <h4 className="text-sm font-bold text-white">确认批量售出所选人物卡？</h4>
             <p className="mt-2 text-xs leading-relaxed text-neutral-300">
@@ -457,7 +493,7 @@ export function TenPullResults({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+            className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-sm"
           >
             <h4 className="text-sm font-bold text-white">确认卖出全部卡包人物？</h4>
             <p className="mt-2 text-xs leading-relaxed text-neutral-300">
@@ -488,7 +524,7 @@ export function TenPullResults({
 
   if (isSummaryGrid) {
     const floatingSummaryActions =
-      activeTab === 'pack' && !selectionMode ? (
+      isPackActive && !selectionMode ? (
         <div
           data-testid="summary-floating-actions"
           className="font-sans-ui fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-center gap-2.5 sm:right-8"
@@ -498,7 +534,7 @@ export function TenPullResults({
             onClick={handleSellAllClick}
             disabled={unsoldSellableCards.length === 0}
             data-testid="sell-all-btn"
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-amber-300/55 bg-[#1a1a1a]/95 px-4 py-2.5 text-sm font-semibold text-amber-100 shadow-xl hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-45"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] border border-amber-300/55 bg-[#1a1a1a]/95 px-4 py-2.5 text-sm font-semibold text-amber-100 shadow-sm hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <Trash2 className="h-4 w-4 shrink-0" />
             <span>{`卖出全部（${sellableTotalGold}G）`}</span>
@@ -508,7 +544,7 @@ export function TenPullResults({
             type="button"
             onClick={onComplete}
             data-testid="continue-open-pack-btn"
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-white px-5 py-2.5 text-sm font-semibold text-[#1a1a1a] shadow-xl hover:bg-white/90"
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-[7px] bg-white px-5 py-2.5 text-sm font-semibold text-[#1a1a1a] shadow-sm hover:bg-white/90"
           >
             <RotateCcw className="h-4 w-4 shrink-0" />
             <span>继续开包</span>
@@ -548,7 +584,7 @@ export function TenPullResults({
         {portalToBody(floatingSummaryActions)}
 
         <SelectionActionBar
-          open={activeTab === 'pack' && selectionMode}
+          open={isPackActive && selectionMode}
           selectedCount={selectedUids.size}
           selectedGoldTotal={selectedSellableGold}
           allSelected={allSummarySelected}
@@ -576,22 +612,13 @@ export function TenPullResults({
       <div className="flex flex-col items-center">
         <div className="relative flex w-[min(82vw,340px)] items-center justify-center">
           {/* 当前激活卡面（外上方含场景 A「新」标签） */}
-          <motion.div
+          <div
             key={currentCard.uid}
-            initial={
-              tapFeedback.mode === 'rapid'
-                ? { opacity: 0.88, scale: 0.965 }
-                : { opacity: 0.45, scale: 0.94 }
-            }
-            animate={{ opacity: 1, scale: 1 }}
-            transition={
-              tapFeedback.mode === 'rapid'
-                ? { duration: 0.11, ease: 'easeOut' }
-                : { type: 'spring', stiffness: 420, damping: 30 }
-            }
             data-tap-mode={tapFeedback.mode}
             data-pulse-seq={tapFeedback.seq}
-            className="pointer-events-none relative z-10 w-full"
+            className={`pointer-events-none relative z-10 w-full ${
+              tapFeedback.mode === 'rapid' ? 'tenpull-card-enter-rapid' : 'tenpull-card-enter'
+            }`}
             data-testid="tenpull-current-card"
           >
             {tapFeedback.mode === 'rapid' && tapFeedback.seq > 0 && (
@@ -610,15 +637,15 @@ export function TenPullResults({
                 新
               </span>
             )}
-            <HumanCardView card={currentCard} enableTilt={false} />
-          </motion.div>
+            <CardSpotlight card={currentCard} enableTilt={false} />
+          </div>
         </div>
 
         <button
           type="button"
           onClick={handleQuickSellClick}
           data-testid="quick-sell-btn"
-          className="relative z-30 mt-5 inline-flex cursor-pointer items-center gap-2 rounded-[7px] border border-amber-300/60 bg-amber-500 px-6 py-2.5 text-xs font-semibold text-[#1a1a1a] shadow-lg shadow-amber-500/25 hover:bg-amber-400"
+          className="relative z-30 mt-5 inline-flex cursor-pointer items-center gap-2 rounded-[7px] border border-amber-300/60 bg-amber-500 px-6 py-2.5 text-xs font-semibold text-[#1a1a1a] shadow-sm hover:bg-amber-400"
         >
           <Coins className="h-3.5 w-3.5" />
           <span>{`直接售出 ${currentCard.goldValue}G`}</span>

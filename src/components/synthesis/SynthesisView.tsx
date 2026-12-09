@@ -1,15 +1,14 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock, Plus, Sparkles, X } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { SYNTHESIS_MAX_CARDS, SYNTHESIS_MIN_CARDS, SynthesisRarity } from '../../engine/synthesis';
 import { playPackSelect } from '../../services/sfx';
 import { useGameStore } from '../../store/useGameStore';
 import { HumanCard, RARITY_META } from '../../types/card';
-import { HumanCardView } from '../card/HumanCardView';
+import { CardThumbnail } from '../card/CardThumbnail';
+import { VirtualizedCardGrid } from '../card/VirtualizedCardGrid';
 import { SynthesisClaimOverlay } from './SynthesisClaimOverlay';
-
-const INITIAL_VISIBLE_COUNT = 24;
-const LOAD_MORE_BATCH_SIZE = 24;
 
 interface SynthesisViewProps {
   onZoomRadar: (card: HumanCard) => void;
@@ -108,29 +107,36 @@ const SynthesisPickerCardItem = memo(function SynthesisPickerCardItem({
       )}
 
       <div className={isSelected ? 'rounded-[7px] ring-2 ring-amber-400' : ''}>
-        <HumanCardView
+        <CardThumbnail
           card={card}
-          variant="grid"
-          onZoomRadar={undefined}
           onClick={disabled ? undefined : handleClick}
-          enableTilt={false}
         />
       </div>
     </div>
   );
 });
 
-export function SynthesisView({
+export const SynthesisView = memo(function SynthesisView({
   onZoomRadar,
   onBlockingModalChange,
 }: SynthesisViewProps) {
-  const activeTab = useGameStore((s) => s.activeTab);
-  const collectionIndex = useGameStore((s) => s.collectionIndex);
-  const synthesizeCardsAction = useGameStore((s) => s.synthesizeCardsAction);
-  const setActiveTab = useGameStore((s) => s.setActiveTab);
-
-  const synthesisPrefs = useGameStore((s) => s.synthesisPrefs);
-  const setSynthesisPrefs = useGameStore((s) => s.setSynthesisPrefs);
+  const {
+    isSynthesisActive,
+    collectionIndex,
+    synthesizeCardsAction,
+    setActiveTab,
+    synthesisPrefs,
+    setSynthesisPrefs,
+  } = useGameStore(
+    useShallow((s) => ({
+      isSynthesisActive: s.activeTab === 'synthesis',
+      collectionIndex: s.collectionIndex,
+      synthesizeCardsAction: s.synthesizeCardsAction,
+      setActiveTab: s.setActiveTab,
+      synthesisPrefs: s.synthesisPrefs,
+      setSynthesisPrefs: s.setSynthesisPrefs,
+    })),
+  );
   const { slotUids, rarityFilter, dupOnly } = synthesisPrefs;
 
   const setSlotUids = useCallback(
@@ -166,7 +172,6 @@ export function SynthesisView({
     [setSynthesisPrefs],
   );
 
-  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE_COUNT);
   const [notice, setNotice] = useState<string | null>(null);
   const [claimState, setClaimState] = useState<{
     card: HumanCard;
@@ -182,7 +187,6 @@ export function SynthesisView({
   const [htmlDraggingUid, setHtmlDraggingUid] = useState<string | null>(null);
   const [isOverSlots, setIsOverSlots] = useState(false);
 
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const slotsSectionRef = useRef<HTMLElement | null>(null);
   const holdTimerRef = useRef<number | null>(null);
   const pendingTouchRef = useRef<{
@@ -258,35 +262,6 @@ export function SynthesisView({
       return true;
     });
   }, [sfCards, rarityFilter, dupOnly, sfGroupCounts]);
-
-  const visibleCards = useMemo(
-    () => filteredSfCards.slice(0, visibleCount),
-    [filteredSfCards, visibleCount],
-  );
-  const hasMoreCards = visibleCount < filteredSfCards.length;
-
-  useEffect(() => {
-    setVisibleCount(INITIAL_VISIBLE_COUNT);
-  }, [rarityFilter, dupOnly]);
-
-  useEffect(() => {
-    if (!hasMoreCards || activeTab !== 'synthesis') return;
-    const sentinel = sentinelRef.current;
-    if (!sentinel || typeof IntersectionObserver === 'undefined') return;
-    const scrollRoot = sentinel.closest('[data-testid="page-synthesis"]');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisibleCount((prev) =>
-            Math.min(filteredSfCards.length, prev + LOAD_MORE_BATCH_SIZE),
-          );
-        }
-      },
-      { root: scrollRoot, rootMargin: '300px 0px' },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMoreCards, activeTab, filteredSfCards.length]);
 
   const slotUidSet = useMemo(() => new Set(slotUids), [slotUids]);
 
@@ -563,7 +538,7 @@ export function SynthesisView({
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+                className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-sm"
               >
                 <h4 className="text-sm font-bold text-white">合成失败</h4>
                 <p className="mt-2 text-xs leading-relaxed text-neutral-300">
@@ -817,13 +792,15 @@ export function SynthesisView({
           当前筛选下暂无可投入的特殊卡
         </div>
       ) : (
-        <div
-          className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-          data-testid="synthesis-card-grid"
-        >
-          {visibleCards.map((card) => (
+        <VirtualizedCardGrid
+          items={filteredSfCards}
+          getKey={(card) => card.uid}
+          gridTestId="synthesis-card-grid"
+          scrollContainerSelector='[data-testid="page-synthesis"]'
+          isActive={isSynthesisActive}
+          resetScrollKey={`${rarityFilter}|${dupOnly ? 1 : 0}`}
+          renderItem={(card) => (
             <SynthesisPickerCardItem
-              key={card.uid}
               card={card}
               isSelected={slotUidSet.has(card.uid)}
               isLocked={Boolean(card.isLocked)}
@@ -835,16 +812,7 @@ export function SynthesisView({
               onHtmlDragEnd={handleHtmlDragEnd}
               shouldSuppressClick={shouldSuppressClick}
             />
-          ))}
-        </div>
-      )}
-
-      {hasMoreCards && (
-        <div
-          ref={sentinelRef}
-          data-testid="synthesis-load-more-sentinel"
-          aria-hidden="true"
-          className="h-4 w-full"
+          )}
         />
       )}
 
@@ -853,7 +821,7 @@ export function SynthesisView({
         createPortal(
           <div
             data-testid="synthesis-drag-ghost"
-            className="pointer-events-none fixed z-50 scale-90 opacity-90 shadow-2xl"
+            className="pointer-events-none fixed z-50 scale-90 opacity-90 shadow-sm"
             style={{
               width: `${Math.min(180, draggingCardState.width)}px`,
               left: `${draggingCardState.x}px`,
@@ -861,7 +829,7 @@ export function SynthesisView({
               transform: 'translate(-50%, -60%)',
             }}
           >
-            <HumanCardView card={draggingCardState.card} variant="grid" enableTilt={false} />
+            <CardThumbnail card={draggingCardState.card} />
           </div>,
           document.body,
         )}
@@ -876,4 +844,4 @@ export function SynthesisView({
       {failDialog}
     </div>
   );
-}
+});

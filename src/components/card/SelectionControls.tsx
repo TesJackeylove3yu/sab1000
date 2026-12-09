@@ -171,7 +171,7 @@ export function CardLockedOverlay() {
       data-testid="card-locked-mask"
       className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center rounded-[7px] bg-[rgba(180,180,180,0.35)]"
     >
-      <span className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] border border-white/60 bg-black/75 text-amber-300 shadow-md">
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-[7px] border border-white/60 bg-black/75 text-amber-300">
         <Lock className="h-4 w-4" />
       </span>
     </div>
@@ -204,7 +204,7 @@ export function CardSelectCheckbox({
       aria-pressed={selected}
       className={`absolute top-2 left-2 z-30 flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] border ${
         selected
-          ? 'border-white bg-white text-[#1a1a1a] shadow-md'
+          ? 'border-white bg-white text-[#1a1a1a] shadow-sm'
           : 'border-white/75 bg-black/60 text-transparent hover:border-white'
       }`}
     >
@@ -266,7 +266,7 @@ export function SelectionActionBar({
             disabled={selectedCount === 0}
             onClick={onSell}
             data-testid="selection-sell-btn"
-            className="flex h-[54px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-amber-300/70 bg-amber-400 px-3 text-[15px] font-semibold leading-none text-[#1a1a1a] shadow-lg hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-45 sm:w-[160px] sm:flex-none sm:text-base"
+            className="flex h-[54px] flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[7px] border border-amber-300/70 bg-amber-400 px-3 text-[15px] font-semibold leading-none text-[#1a1a1a] shadow-sm hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-45 sm:w-[160px] sm:flex-none sm:text-base"
           >
             {`出售(${selectedGoldTotal}G)`}
           </button>

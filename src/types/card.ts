@@ -1,3 +1,5 @@
+import { FxPresetId } from '../engine/fxPresets';
+
 export type Rarity = 'F' | 'D' | 'C' | 'B' | 'A' | 'S';
 export type TalentGrade = 'F' | 'D' | 'C' | 'B' | 'A' | 'S';
 export type PackTier = 'white' | 'green' | 'blue' | 'purple' | 'gold' | 'orange' | 'prismatic';
@@ -84,6 +86,11 @@ export interface HumanCard {
   goldValue: number;
   portraitPath?: string;      // 特殊卡外部图片路径
   portraitVersion?: string;   // 立绘版本戳（用于防缓存）
+  fxPreset?: FxPresetId;      // 数据驱动粒子/光效配方
+  series?: string;            // 所属扩展系列标识
+  themeVariant?: string;      // 主题变体名
+  portraitMode?: 'webp' | 'svg-preset';
+  assetKey?: string;          // 立绘资源键（缺省回退 templateId）
   woodcutSeed?: number;       // D/C/B/A 普通人轻量版画头像随机种子
   obtainedAt: number;
   isLocked?: boolean;         // 仓库与总览持久化锁定状态（缺省 false）

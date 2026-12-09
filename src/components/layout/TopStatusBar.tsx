@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGameStore } from '../../store/useGameStore';
 
 interface TopStatusBarProps {
@@ -5,15 +7,23 @@ interface TopStatusBarProps {
 }
 
 export function TopStatusBar({ onOpenAccount }: TopStatusBarProps) {
-  const level = useGameStore((s) => s.level);
-  const currentXp = useGameStore((s) => s.currentXp);
-  const xpToNextLevel = useGameStore((s) => s.xpToNextLevel);
-  const gold = useGameStore((s) => s.gold);
-  const packInventory = useGameStore((s) => s.packInventory);
-  const authSession = useGameStore((s) => s.authSession);
-  const setActiveTab = useGameStore((s) => s.setActiveTab);
+  const { level, currentXp, xpToNextLevel, gold, packInventory, authSession, setActiveTab } =
+    useGameStore(
+      useShallow((s) => ({
+        level: s.level,
+        currentXp: s.currentXp,
+        xpToNextLevel: s.xpToNextLevel,
+        gold: s.gold,
+        packInventory: s.packInventory,
+        authSession: s.authSession,
+        setActiveTab: s.setActiveTab,
+      })),
+    );
 
-  const totalPacks = Object.values(packInventory).reduce((sum, n) => sum + n, 0);
+  const totalPacks = useMemo(
+    () => Object.values(packInventory).reduce((sum, n) => sum + n, 0),
+    [packInventory],
+  );
   const xpRatio = xpToNextLevel > 0 ? Math.min(100, Math.max(0, (currentXp / xpToNextLevel) * 100)) : 0;
   const displayName = authSession.mode === 'user' && authSession.username
     ? authSession.username

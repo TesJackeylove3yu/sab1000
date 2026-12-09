@@ -1,20 +1,19 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, ArrowDownUp } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { computeSpecialCollectionProgress } from '../../engine/collectionStats';
 import { getSellableCardsTotalGold, isCardSellable } from '../../engine/pricing';
 import { useGameStore } from '../../store/useGameStore';
 import { CORE_STAT_AXES, CoreStats, HumanCard, RARITY_META, RARITY_ORDER, Rarity } from '../../types/card';
-import { HumanCardView } from '../card/HumanCardView';
+import { CardThumbnail } from '../card/CardThumbnail';
 import {
   CardLockedOverlay,
   CardSelectCheckbox,
   SelectionActionBar,
   useCardSelection,
 } from '../card/SelectionControls';
-
-const INITIAL_VISIBLE_COUNT = 24;
-const LOAD_MORE_BATCH_SIZE = 24;
+import { VirtualizedCardGrid } from '../card/VirtualizedCardGrid';
 
 type PressHandlerFactory = ReturnType<typeof useCardSelection>['getPressHandlers'];
 
@@ -77,13 +76,10 @@ const InventoryCardItem = memo(function InventoryCardItem({
 
       {selectionMode && isLocked && <CardLockedOverlay />}
 
-      <HumanCardView
+      <CardThumbnail
         card={card}
-        variant="grid"
         showLockedBadge={true}
-        onZoomRadar={undefined}
         onClick={handleClick}
-        enableTilt={false}
       />
     </div>
   );
@@ -106,24 +102,38 @@ type SortKey =
 
 const RARITY_DISPLAY_ORDER: readonly Rarity[] = [...RARITY_ORDER].reverse();
 
-export function ProfileView({
+export const ProfileView = memo(function ProfileView({
   onZoomRadar: _onZoomRadar,
   onInspectCard,
   externalNotice,
 }: ProfileViewProps) {
-  const activeTab = useGameStore((s) => s.activeTab);
-  const collectionIndex = useGameStore((s) => s.collectionIndex);
-  const celebrities = useGameStore((s) => s.celebrities);
-  const specialCards = useGameStore((s) => s.specialCards);
-  const specialManifest = useGameStore((s) => s.specialManifest);
-  const discoveredSpecialIds = useGameStore((s) => s.discoveredSpecialIds);
-  const sellCollectionCards = useGameStore((s) => s.sellCollectionCards);
-  const lockCards = useGameStore((s) => s.lockCards);
-  const setActiveTab = useGameStore((s) => s.setActiveTab);
-
-  // 第 1 排“特殊”“已锁定”可与第 2/3 排组合（状态存入 Store 内存以便切页卸载后恢复）
-  const profilePrefs = useGameStore((s) => s.profilePrefs);
-  const setProfilePrefs = useGameStore((s) => s.setProfilePrefs);
+  const {
+    isProfileActive,
+    collectionIndex,
+    celebrities,
+    specialCards,
+    specialManifest,
+    discoveredSpecialIds,
+    sellCollectionCards,
+    lockCards,
+    setActiveTab,
+    profilePrefs,
+    setProfilePrefs,
+  } = useGameStore(
+    useShallow((s) => ({
+      isProfileActive: s.activeTab === 'profile',
+      collectionIndex: s.collectionIndex,
+      celebrities: s.celebrities,
+      specialCards: s.specialCards,
+      specialManifest: s.specialManifest,
+      discoveredSpecialIds: s.discoveredSpecialIds,
+      sellCollectionCards: s.sellCollectionCards,
+      lockCards: s.lockCards,
+      setActiveTab: s.setActiveTab,
+      profilePrefs: s.profilePrefs,
+      setProfilePrefs: s.setProfilePrefs,
+    })),
+  );
   const { specialOnly, lockedOnly, subFilter, sortKey, sortAsc } = profilePrefs;
 
   const setSpecialOnly = useCallback(
@@ -172,8 +182,6 @@ export function ProfileView({
   const [notice, setNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
   const [sAlertOpen, setSAlertOpen] = useState(false);
   const [batchConfirmOpen, setBatchConfirmOpen] = useState(false);
-  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_VISIBLE_COUNT);
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   const {
     selectionMode,
@@ -189,11 +197,11 @@ export function ProfileView({
   } = useCardSelection();
 
   useEffect(() => {
-    if (activeTab !== 'profile') {
+    if (!isProfileActive) {
       exitSelection();
       setBatchConfirmOpen(false);
     }
-  }, [activeTab, exitSelection]);
+  }, [isProfileActive, exitSelection]);
 
   useEffect(() => {
     pruneSelection(
@@ -277,42 +285,6 @@ export function ProfileView({
     });
   }, [collectionIndex, specialOnly, lockedOnly, subFilter, sortKey, sortAsc]);
 
-  const visibleCards = useMemo(
-    () => filteredAndSorted.slice(0, visibleCount),
-    [filteredAndSorted, visibleCount],
-  );
-  const hasMoreCards = visibleCount < filteredAndSorted.length;
-
-  useEffect(() => {
-    setVisibleCount(INITIAL_VISIBLE_COUNT);
-  }, [specialOnly, lockedOnly, subFilter, sortKey, sortAsc]);
-
-  useEffect(() => {
-    if (!hasMoreCards || activeTab !== 'profile') {
-      return;
-    }
-    const sentinel = sentinelRef.current;
-    if (!sentinel || typeof IntersectionObserver === 'undefined') {
-      return;
-    }
-    const scrollRoot = sentinel.closest('[data-testid="page-profile"]');
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisibleCount((prev) =>
-            Math.min(filteredAndSorted.length, prev + LOAD_MORE_BATCH_SIZE),
-          );
-        }
-      },
-      {
-        root: scrollRoot,
-        rootMargin: '300px 0px',
-      },
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, [hasMoreCards, activeTab, filteredAndSorted.length]);
-
   const selectableFilteredUids = useMemo(
     () => filteredAndSorted.filter((c) => !c.isLocked).map((c) => c.uid),
     [filteredAndSorted],
@@ -321,19 +293,35 @@ export function ProfileView({
     selectableFilteredUids.length > 0 &&
     selectableFilteredUids.every((uid) => selectedUids.has(uid));
 
-  const selectedCards: HumanCard[] = [];
-  for (const uid of selectedUids) {
-    const card = collectionIndex.byUid[uid];
-    if (card && !card.isLocked) selectedCards.push(card);
-  }
-  const selectedSellableCards = selectedCards.filter((c) => isCardSellable(c));
-  const selectedSCount = selectedSellableCards.filter((c) => c.rarity === 'S').length;
-  const selectedFCount = selectedSellableCards.filter((c) => c.rarity === 'F').length;
-  const selectedHasSF = selectedSCount > 0 || selectedFCount > 0;
-  const selectedHasSAF = selectedCards.some(
-    (c) => c.rarity === 'S' || c.rarity === 'A' || c.rarity === 'F',
+  const selectedCards = useMemo(() => {
+    const list: HumanCard[] = [];
+    for (const uid of selectedUids) {
+      const card = collectionIndex.byUid[uid];
+      if (card && !card.isLocked) list.push(card);
+    }
+    return list;
+  }, [selectedUids, collectionIndex]);
+  const selectedSellableCards = useMemo(
+    () => selectedCards.filter((c) => isCardSellable(c)),
+    [selectedCards],
   );
-  const selectedSellableGold = getSellableCardsTotalGold(selectedSellableCards);
+  const selectedSCount = useMemo(
+    () => selectedSellableCards.filter((c) => c.rarity === 'S').length,
+    [selectedSellableCards],
+  );
+  const selectedFCount = useMemo(
+    () => selectedSellableCards.filter((c) => c.rarity === 'F').length,
+    [selectedSellableCards],
+  );
+  const selectedHasSF = selectedSCount > 0 || selectedFCount > 0;
+  const selectedHasSAF = useMemo(
+    () => selectedCards.some((c) => c.rarity === 'S' || c.rarity === 'A' || c.rarity === 'F'),
+    [selectedCards],
+  );
+  const selectedSellableGold = useMemo(
+    () => getSellableCardsTotalGold(selectedSellableCards),
+    [selectedSellableCards],
+  );
 
   const executeBatchSell = () => {
     const targetUids = selectedCards.map((c) => c.uid);
@@ -614,13 +602,15 @@ export function ProfileView({
           当前筛选条件下暂无符合条件的人物卡
         </div>
       ) : (
-        <div
-          className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4"
-          data-testid="collection-grid"
-        >
-          {visibleCards.map((card) => (
+        <VirtualizedCardGrid
+          items={filteredAndSorted}
+          getKey={(card) => card.uid}
+          gridTestId="collection-grid"
+          scrollContainerSelector='[data-testid="page-profile"]'
+          isActive={isProfileActive}
+          resetScrollKey={`${specialOnly ? 1 : 0}|${lockedOnly ? 1 : 0}|${subFilter}|${sortKey}|${sortAsc ? 1 : 0}`}
+          renderItem={(card) => (
             <InventoryCardItem
-              key={card.uid}
               card={card}
               selectionMode={selectionMode}
               isSelected={selectedUids.has(card.uid)}
@@ -629,21 +619,12 @@ export function ProfileView({
               getPressHandlers={getPressHandlers}
               consumeSuppressedClick={consumeSuppressedClick}
             />
-          ))}
-        </div>
-      )}
-
-      {hasMoreCards && (
-        <div
-          ref={sentinelRef}
-          data-testid="collection-load-more-sentinel"
-          aria-hidden="true"
-          className="h-4 w-full"
+          )}
         />
       )}
 
       <SelectionActionBar
-        open={activeTab === 'profile' && selectionMode}
+        open={isProfileActive && selectionMode}
         selectedCount={selectedUids.size}
         selectedGoldTotal={selectedSellableGold}
         allSelected={allFilteredSelected}
@@ -665,7 +646,7 @@ export function ProfileView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+              className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-sm"
             >
               <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-[7px] bg-white/10 text-white">
                 <AlertCircle className="h-6 w-6" />
@@ -697,7 +678,7 @@ export function ProfileView({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-2xl"
+              className="w-full max-w-xs rounded-[7px] border border-amber-300/45 bg-[#1a1a1a] p-5 text-center shadow-sm"
             >
               <h4 className="text-sm font-bold text-white">确认批量售出所选人物卡？</h4>
               <p className="mt-2 text-xs leading-relaxed text-neutral-300">
@@ -733,4 +714,4 @@ export function ProfileView({
         )}
     </div>
   );
-}
+});

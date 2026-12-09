@@ -1,3 +1,4 @@
+import { useShallow } from 'zustand/react/shallow';
 import { useGameStore } from '../../store/useGameStore';
 import { NavTab } from '../../types/account';
 
@@ -9,12 +10,16 @@ const NAV_ITEMS: readonly { tab: NavTab; label: string }[] = [
 ] as const;
 
 export function BottomNav() {
-  const activeTab = useGameStore((s) => s.activeTab);
-  const setActiveTab = useGameStore((s) => s.setActiveTab);
-  const activePull = useGameStore((s) => s.activePull);
-  const legendaryQueueLength = useGameStore((s) => s.legendaryQueue.length);
+  const { activeTab, setActiveTab, isPullBlockingNav, legendaryQueueLength } = useGameStore(
+    useShallow((s) => ({
+      activeTab: s.activeTab,
+      setActiveTab: s.setActiveTab,
+      isPullBlockingNav: s.activePull !== null && !s.activePull.inSummary,
+      legendaryQueueLength: s.legendaryQueue.length,
+    })),
+  );
 
-  const locked = legendaryQueueLength > 0 || (activePull !== null && !activePull.inSummary);
+  const locked = legendaryQueueLength > 0 || isPullBlockingNav;
 
   return (
     <nav

@@ -1,6 +1,7 @@
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { RefreshCw, ShoppingBag } from 'lucide-react';
+import { useShallow } from 'zustand/react/shallow';
 import { PACK_CONFIG_MAP } from '../../data/packs';
 import { computeBuyAllShopSlotsSummary, getNextRefreshCost } from '../../engine/shop';
 import { useGameStore } from '../../store/useGameStore';
@@ -28,14 +29,27 @@ interface ShopRefreshTimerProps {
  * - 商店未激活或未处于冷却倒计时时自动停表。
  */
 const ShopRefreshTimer = memo(function ShopRefreshTimer({ onNotice }: ShopRefreshTimerProps) {
-  const isShopActive = useGameStore((s) => s.activeTab === 'shop');
-  const gold = useGameStore((s) => s.gold);
-  const freeRefreshesLeft = useGameStore((s) => s.shop.freeRefreshesLeft);
-  const nextFreeRefreshAt = useGameStore((s) => s.shop.nextFreeRefreshAt);
-  const paidRefreshCount = useGameStore((s) => s.shop.paidRefreshCount);
-  const maxFreeRefreshes = useGameStore((s) => s.shop.maxFreeRefreshes);
-  const refreshShopAction = useGameStore((s) => s.refreshShopAction);
-  const syncShopTimers = useGameStore((s) => s.syncShopTimers);
+  const {
+    isShopActive,
+    gold,
+    freeRefreshesLeft,
+    nextFreeRefreshAt,
+    paidRefreshCount,
+    maxFreeRefreshes,
+    refreshShopAction,
+    syncShopTimers,
+  } = useGameStore(
+    useShallow((s) => ({
+      isShopActive: s.activeTab === 'shop',
+      gold: s.gold,
+      freeRefreshesLeft: s.shop.freeRefreshesLeft,
+      nextFreeRefreshAt: s.shop.nextFreeRefreshAt,
+      paidRefreshCount: s.shop.paidRefreshCount,
+      maxFreeRefreshes: s.shop.maxFreeRefreshes,
+      refreshShopAction: s.refreshShopAction,
+      syncShopTimers: s.syncShopTimers,
+    })),
+  );
 
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
 
@@ -110,7 +124,7 @@ const ShopRefreshTimer = memo(function ShopRefreshTimer({ onNotice }: ShopRefres
         onClick={handleRefresh}
         disabled={!hasFreeRefresh && gold < nextCost}
         data-testid="shop-refresh-btn"
-        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border px-4 py-2.5 text-sm font-semibold shadow-xl transition-transform active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border px-4 py-2.5 text-sm font-semibold shadow-sm transition-transform active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
           hasFreeRefresh
             ? 'border-white bg-white text-[#1a1a1a] hover:bg-white/90'
             : 'border-amber-300/60 bg-[#1a1a1a]/95 text-amber-100 hover:bg-amber-400/25'
@@ -138,21 +152,30 @@ const ShopFloatingActions = memo(function ShopFloatingActions({
   onNotice,
   onBuyAll,
 }: ShopFloatingActionsProps) {
-  const isShopActive = useGameStore((s) => s.activeTab === 'shop');
-  const gold = useGameStore((s) => s.gold);
-  const slots = useGameStore((s) => s.shop.slots);
+  const { isShopActive, gold, slots } = useGameStore(
+    useShallow((s) => ({
+      isShopActive: s.activeTab === 'shop',
+      gold: s.gold,
+      slots: s.shop.slots,
+    })),
+  );
+
+  const { unsoldCount, totalCost } = useMemo(
+    () =>
+      computeBuyAllShopSlotsSummary({
+        slots,
+        freeRefreshesLeft: 0,
+        maxFreeRefreshes: 5,
+        nextFreeRefreshAt: null,
+        paidRefreshCount: 0,
+      }),
+    [slots],
+  );
 
   if (!isShopActive) {
     return null;
   }
 
-  const { unsoldCount, totalCost } = computeBuyAllShopSlotsSummary({
-    slots,
-    freeRefreshesLeft: 0,
-    maxFreeRefreshes: 5,
-    nextFreeRefreshAt: null,
-    paidRefreshCount: 0,
-  });
   const allSoldOut = unsoldCount === 0;
   const canAffordAll = !allSoldOut && gold >= totalCost;
 
@@ -166,7 +189,7 @@ const ShopFloatingActions = memo(function ShopFloatingActions({
         disabled={allSoldOut}
         onClick={onBuyAll}
         data-testid="shop-buy-all-btn"
-        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border px-4 py-2.5 text-sm font-semibold shadow-xl transition-transform active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
+        className={`inline-flex cursor-pointer items-center gap-1.5 rounded-[7px] border px-4 py-2.5 text-sm font-semibold shadow-sm transition-transform active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45 ${
           allSoldOut
             ? 'border-white/15 bg-[#1a1a1a]/95 text-white/50'
             : canAffordAll
@@ -186,11 +209,21 @@ const ShopFloatingActions = memo(function ShopFloatingActions({
 });
 
 export const ShopView = memo(function ShopView() {
-  const gold = useGameStore((s) => s.gold);
-  const slots = useGameStore((s) => s.shop.slots);
-  const buyShopSlotAction = useGameStore((s) => s.buyShopSlotAction);
-  const buyAllShopSlotsAction = useGameStore((s) => s.buyAllShopSlotsAction);
-  const toggleShopSlotLockAction = useGameStore((s) => s.toggleShopSlotLockAction);
+  const {
+    gold,
+    slots,
+    buyShopSlotAction,
+    buyAllShopSlotsAction,
+    toggleShopSlotLockAction,
+  } = useGameStore(
+    useShallow((s) => ({
+      gold: s.gold,
+      slots: s.shop.slots,
+      buyShopSlotAction: s.buyShopSlotAction,
+      buyAllShopSlotsAction: s.buyAllShopSlotsAction,
+      toggleShopSlotLockAction: s.toggleShopSlotLockAction,
+    })),
+  );
 
   const [notice, setNotice] = useState<ShopNotice | null>(null);
 

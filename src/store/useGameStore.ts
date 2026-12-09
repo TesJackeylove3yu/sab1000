@@ -47,6 +47,14 @@ import {
 } from '../services/specialLoader';
 import { playCardFlip, playLevelUp, playPackSelect, playSellCoin, setSfxMuted } from '../services/sfx';
 import {
+  applyQualityToDom,
+  loadSavedQualityMode,
+  resolveEffectiveQuality,
+  saveQualityMode,
+  stepDowngradeQuality,
+} from '../services/qualityManager';
+import { QualityMode, QualityTier } from '../types/quality';
+import {
   ActivePullSession,
   AuthResult,
   AuthSession,
@@ -227,12 +235,16 @@ export interface GameStoreState {
   authSession: AuthSession;
   knownAccounts: string[];
   hydrated: boolean;
+  qualityMode: QualityMode;
+  effectiveQuality: QualityTier;
 
   setCelebrities: (templates: CelebrityTemplate[]) => void;
   setSpecialLibrary: (index: SpecialLibraryIndex) => void;
   setOrdinaryPool: (pool: OrdinaryPoolBundle) => void;
   setActiveTab: (tab: NavTab) => void;
   setPackSelectedTier: (tier: PackTier) => void;
+  setQualityMode: (mode: QualityMode) => void;
+  downgradeAutoQuality: () => void;
   setProfilePrefs: (
     updater: Partial<ProfileViewPrefs> | ((prev: ProfileViewPrefs) => ProfileViewPrefs),
   ) => void;
@@ -279,6 +291,9 @@ export interface GameStoreState {
 }
 
 function createInitialStoreValues() {
+  const qualityMode = loadSavedQualityMode();
+  const effectiveQuality = resolveEffectiveQuality(qualityMode);
+  applyQualityToDom(effectiveQuality);
   return {
     celebrities: [] as CelebrityTemplate[],
     specialIndex: createEmptySpecialLibraryIndex(),
@@ -307,6 +322,8 @@ function createInitialStoreValues() {
     authSession: createGuestSession(),
     knownAccounts: [] as string[],
     hydrated: false,
+    qualityMode,
+    effectiveQuality,
   };
 }
 
@@ -855,6 +872,23 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   setPackSelectedTier: (tier) => {
     set({ packSelectedTier: tier });
+  },
+
+  setQualityMode: (mode) => {
+    saveQualityMode(mode);
+    const nextEffective = resolveEffectiveQuality(mode);
+    applyQualityToDom(nextEffective);
+    set({ qualityMode: mode, effectiveQuality: nextEffective });
+  },
+
+  downgradeAutoQuality: () => {
+    const state = get();
+    if (state.qualityMode !== 'auto' || state.effectiveQuality === 'lite') {
+      return;
+    }
+    const nextEffective = stepDowngradeQuality(state.effectiveQuality);
+    applyQualityToDom(nextEffective);
+    set({ effectiveQuality: nextEffective });
   },
 
   setProfilePrefs: (updater) => {

@@ -365,7 +365,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
     // 1) 点开 S（神）卡：V1.4 开放售卖，详情按钮为 售卖 / 锁定 / 全屏展示（无赠送），售前二次确认
     const sCard = sampleCards.find((c) => c.rarity === 'S')!;
     fireEvent.click(within(screen.getByTestId(`collection-card-${sCard.uid}`)).getByTestId('human-card-S'));
-    expect(screen.getByTestId('card-inspect-modal')).toBeInTheDocument();
+    expect(await screen.findByTestId('card-inspect-modal', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(screen.queryByTestId('inspect-gift-btn')).not.toBeInTheDocument();
     expect(screen.getByTestId('inspect-lock-btn')).toBeInTheDocument();
     // 详情页中允许放大六维图
@@ -377,7 +377,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
 
     // 全屏展示复用 FullscreenCardView，且已隐藏底部提示小字
     fireEvent.click(screen.getByTestId('inspect-fullscreen-btn'));
-    const fsView = screen.getByTestId('fullscreen-card-view');
+    const fsView = await screen.findByTestId('fullscreen-card-view', {}, { timeout: 4000 });
     expect(fsView).toBeInTheDocument();
     expect(fsView).not.toHaveTextContent(/点击空白处/);
     fireEvent.click(fsView);
@@ -427,7 +427,7 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
 
     // 点击顶部“未登录” -> 注册新账号继承游客进度
     fireEvent.click(screen.getByTestId('status-account-btn'));
-    expect(screen.getByTestId('guest-auth-panel')).toBeInTheDocument();
+    expect(await screen.findByTestId('guest-auth-panel', {}, { timeout: 4000 })).toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('auth-tab-register'));
     fireEvent.change(screen.getByTestId('auth-username-input'), { target: { value: '苏轼' } });

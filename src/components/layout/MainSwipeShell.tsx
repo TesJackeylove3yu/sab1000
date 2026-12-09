@@ -1,5 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, type UIEvent } from 'react';
-import { animate, motion, useMotionValue } from 'framer-motion';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode, type TouchEvent, type UIEvent } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { useGameStore } from '../../store/useGameStore';
 import { NavTab } from '../../types/account';
 
@@ -41,12 +41,17 @@ export function MainSwipeShell({
   profilePage,
   swipeDisabled = false,
 }: MainSwipeShellProps) {
-  const activeTab = useGameStore((s) => s.activeTab);
-  const setActiveTab = useGameStore((s) => s.setActiveTab);
-  const activePull = useGameStore((s) => s.activePull);
-  const legendaryQueueLength = useGameStore((s) => s.legendaryQueue.length);
+  const { activeTab, setActiveTab, hasActivePull, legendaryQueueLength } = useGameStore(
+    useShallow((s) => ({
+      activeTab: s.activeTab,
+      setActiveTab: s.setActiveTab,
+      hasActivePull: s.activePull !== null,
+      legendaryQueueLength: s.legendaryQueue.length,
+    })),
+  );
 
   const shellRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
   const gestureRef = useRef<GestureSession | null>(null);
   const suppressNextClickRef = useRef<boolean>(false);
   const suppressTimerRef = useRef<number | null>(null);
@@ -55,13 +60,28 @@ export function MainSwipeShell({
   );
   const activeIndex = TAB_INDEX[activeTab];
   const prevIndexRef = useRef<number>(activeIndex);
-  const trackX = useMotionValue(-activeIndex * shellWidthRef.current);
+  const trackXRef = useRef<number>(-activeIndex * shellWidthRef.current);
+  const animRafRef = useRef<number | null>(null);
 
   const [isDragging, setIsDragging] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [dragPreviewTab, setDragPreviewTab] = useState<NavTab | null>(null);
   const [animatingFromTab, setAnimatingFromTab] = useState<NavTab | null>(null);
   const animSafetyTimerRef = useRef<number | null>(null);
+
+  const applyTrackX = useCallback((nextX: number) => {
+    trackXRef.current = nextX;
+    if (trackRef.current) {
+      trackRef.current.style.transform = `translate3d(${nextX.toFixed(2)}px, 0, 0)`;
+    }
+  }, []);
+
+  const cancelTrackAnimation = useCallback(() => {
+    if (animRafRef.current !== null && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = null;
+    }
+  }, []);
   const scrollPositionsRef = useRef<Record<NavTab, number>>({
     shop: 0,
     pack: 0,
@@ -76,7 +96,7 @@ export function MainSwipeShell({
   });
 
   // 4.6：在抽卡逐张、十连总览、大招、弹窗打开期间禁用左右切页手势
-  const blocked = swipeDisabled || legendaryQueueLength > 0 || activePull !== null;
+  const blocked = swipeDisabled || legendaryQueueLength > 0 || hasActivePull;
 
   // 提前缓存容器宽度，严禁在 touchstart/pointerdown 内同步读取 clientWidth 触发回流
   useLayoutEffect(() => {
@@ -88,8 +108,8 @@ export function MainSwipeShell({
         390;
       if (measured > 0) {
         shellWidthRef.current = measured;
-        if (!gestureRef.current) {
-          trackX.set(-TAB_INDEX[useGameStore.getState().activeTab] * measured);
+        if (!gestureRef.current && animRafRef.current === null) {
+          applyTrackX(-TAB_INDEX[useGameStore.getState().activeTab] * measured);
         }
       }
     };
@@ -112,40 +132,87 @@ export function MainSwipeShell({
         window.removeEventListener('resize', syncWidth);
       }
     };
-  }, [trackX]);
+  }, [applyTrackX]);
 
-  const clearAnimSafetyTimer = () => {
+  const clearAnimSafetyTimer = useCallback(() => {
     if (animSafetyTimerRef.current !== null) {
       window.clearTimeout(animSafetyTimerRef.current);
       animSafetyTimerRef.current = null;
     }
-  };
+  }, []);
 
-  const springToIndex = (targetIndex: number, fromIndex?: number) => {
-    const targetX = -targetIndex * shellWidthRef.current;
-    clearAnimSafetyTimer();
-    const prevTab =
-      fromIndex !== undefined && fromIndex !== targetIndex ? INDEX_TAB[fromIndex] ?? null : null;
-    setAnimatingFromTab(prevTab);
-    setDragPreviewTab(null);
-    setIsAnimating(true);
-    animSafetyTimerRef.current = window.setTimeout(() => {
-      animSafetyTimerRef.current = null;
-      setIsAnimating(false);
-      setAnimatingFromTab(null);
-    }, 450);
-    animate(trackX, targetX, {
-      type: 'spring',
-      stiffness: 340,
-      damping: 34,
-      mass: 0.85,
-      onComplete: () => {
-        clearAnimSafetyTimer();
+  const springToIndex = useCallback(
+    (targetIndex: number, fromIndex?: number) => {
+      const targetX = -targetIndex * shellWidthRef.current;
+      clearAnimSafetyTimer();
+      cancelTrackAnimation();
+
+      const prevTab =
+        fromIndex !== undefined && fromIndex !== targetIndex
+          ? (INDEX_TAB[fromIndex] ?? null)
+          : null;
+
+      if (
+        typeof window === 'undefined' ||
+        typeof window.requestAnimationFrame !== 'function' ||
+        Math.abs(targetX - trackXRef.current) < 0.5 ||
+        useGameStore.getState().effectiveQuality === 'lite'
+      ) {
+        applyTrackX(targetX);
+        setDragPreviewTab(null);
         setIsAnimating(false);
         setAnimatingFromTab(null);
-      },
-    });
-  };
+        return;
+      }
+
+      setAnimatingFromTab(prevTab);
+      setDragPreviewTab(null);
+      setIsAnimating(true);
+
+      const finishAnimation = () => {
+        clearAnimSafetyTimer();
+        cancelTrackAnimation();
+        applyTrackX(targetX);
+        setIsAnimating(false);
+        setAnimatingFromTab(null);
+      };
+
+      animSafetyTimerRef.current = window.setTimeout(finishAnimation, 450);
+
+      let pos = trackXRef.current;
+      let vel = 0;
+      let lastTs = 0;
+      const stiffness = 340;
+      const damping = 34;
+      const mass = 0.85;
+
+      const step = (now: number) => {
+        animRafRef.current = null;
+        if (lastTs === 0) {
+          lastTs = now;
+          animRafRef.current = window.requestAnimationFrame(step);
+          return;
+        }
+        const dt = Math.min(0.032, Math.max(0.001, (now - lastTs) / 1000));
+        lastTs = now;
+
+        const force = -stiffness * (pos - targetX) - damping * vel;
+        vel += (force / mass) * dt;
+        pos += vel * dt;
+
+        if (Math.abs(targetX - pos) < 0.5 && Math.abs(vel) < 8) {
+          finishAnimation();
+          return;
+        }
+
+        applyTrackX(pos);
+        animRafRef.current = window.requestAnimationFrame(step);
+      };
+
+      animRafRef.current = window.requestAnimationFrame(step);
+    },
+    [applyTrackX, cancelTrackAnimation, clearAnimSafetyTimer],
+  );
 
   // 由底部导航栏或状态栏点击切换 Tab 时平滑滚动至目标页
   useEffect(() => {
@@ -154,7 +221,7 @@ export function MainSwipeShell({
       prevIndexRef.current = activeIndex;
       springToIndex(activeIndex, fromIndex);
     }
-  }, [activeIndex]);
+  }, [activeIndex, springToIndex]);
 
   useEffect(() => {
     if (blocked) {
@@ -163,9 +230,10 @@ export function MainSwipeShell({
       setDragPreviewTab(null);
       setAnimatingFromTab(null);
       clearAnimSafetyTimer();
-      trackX.set(-activeIndex * shellWidthRef.current);
+      cancelTrackAnimation();
+      applyTrackX(-activeIndex * shellWidthRef.current);
     }
-  }, [blocked, activeIndex, trackX]);
+  }, [blocked, activeIndex, applyTrackX, cancelTrackAnimation, clearAnimSafetyTimer]);
 
   const shouldIgnoreTarget = (target: EventTarget | null) => {
     const el = target as HTMLElement | null;
@@ -233,7 +301,7 @@ export function MainSwipeShell({
         ? (INDEX_TAB[neighborIndex] ?? null)
         : null;
     setDragPreviewTab((prev) => (prev === nextPreview ? prev : nextPreview));
-    trackX.set(-activeIndex * g.width + effectiveDx);
+    applyTrackX(-activeIndex * g.width + effectiveDx);
   };
 
   const commitSwipe = (endX: number, endY: number) => {
@@ -389,8 +457,9 @@ export function MainSwipeShell({
         window.clearTimeout(suppressTimerRef.current);
       }
       clearAnimSafetyTimer();
+      cancelTrackAnimation();
     };
-  }, []);
+  }, [cancelTrackAnimation, clearAnimSafetyTimer]);
 
   const handleClickCapture = (e: MouseEvent<HTMLDivElement>) => {
     if (!suppressNextClickRef.current) return;
@@ -436,6 +505,7 @@ export function MainSwipeShell({
       data-testid="main-swipe-shell"
       data-active-tab={activeTab}
       data-swipe-blocked={blocked ? 'true' : 'false'}
+      data-axis-lock={isDragging ? 'x' : 'auto'}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
@@ -445,11 +515,14 @@ export function MainSwipeShell({
       onTouchEnd={handleTouchEnd}
       onTouchCancel={handleCancel}
       onClickCapture={handleClickCapture}
-      className="relative min-h-0 w-full flex-1 overflow-hidden touch-pan-y"
+      className={`relative min-h-0 w-full flex-1 overflow-hidden ${
+        isDragging ? 'touch-none' : 'touch-pan-y'
+      }`}
     >
-      <motion.div
+      <div
+        ref={trackRef}
         style={{
-          x: trackX,
+          transform: `translate3d(${trackXRef.current.toFixed(2)}px, 0, 0)`,
           willChange: isMoving ? 'transform' : 'auto',
         }}
         className="flex h-full w-full"
@@ -462,7 +535,7 @@ export function MainSwipeShell({
           data-testid="page-shop"
           data-mounted={shopMounted ? 'true' : 'false'}
           className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
-            activeTab !== 'shop' && !isMoving ? 'tab-inactive' : ''
+            activeTab !== 'shop' ? 'tab-inactive' : ''
           }`}
         >
           {shopMounted ? <div className="mx-auto w-full max-w-[1200px]">{shopPage}</div> : null}
@@ -475,7 +548,7 @@ export function MainSwipeShell({
           data-testid="page-pack"
           data-mounted={packMounted ? 'true' : 'false'}
           className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto ${
-            activeTab !== 'pack' && !isMoving ? 'tab-inactive' : ''
+            activeTab !== 'pack' ? 'tab-inactive' : ''
           }`}
         >
           {packMounted ? packPage : null}
@@ -488,7 +561,7 @@ export function MainSwipeShell({
           data-testid="page-profile"
           data-mounted={profileMounted ? 'true' : 'false'}
           className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
-            activeTab !== 'profile' && !isMoving ? 'tab-inactive' : ''
+            activeTab !== 'profile' ? 'tab-inactive' : ''
           }`}
         >
           {profileMounted ? <div className="mx-auto w-full max-w-[1200px]">{profilePage}</div> : null}
@@ -501,14 +574,14 @@ export function MainSwipeShell({
           data-testid="page-synthesis"
           data-mounted={synthesisMounted ? 'true' : 'false'}
           className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
-            activeTab !== 'synthesis' && !isMoving ? 'tab-inactive' : ''
+            activeTab !== 'synthesis' ? 'tab-inactive' : ''
           }`}
         >
           {synthesisMounted ? (
             <div className="mx-auto w-full max-w-[1200px]">{synthesisPage}</div>
           ) : null}
         </section>
-      </motion.div>
+      </div>
     </div>
   );
 }

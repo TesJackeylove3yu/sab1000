@@ -1,4 +1,5 @@
-import { type CSSProperties } from 'react';
+import { memo, useMemo, type CSSProperties } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { PACK_CONFIGS } from '../../data/packs';
 import { playPackSelect } from '../../services/sfx';
 import { useGameStore } from '../../store/useGameStore';
@@ -49,25 +50,44 @@ const STRIP_VISUAL_MAP: Readonly<Record<PackTier, StripVisualConfig>> = {
   },
 };
 
-export function OpenPackView({ onZoomRadar, onInspectCard }: OpenPackViewProps) {
-  const selectedTier = useGameStore((s) => s.packSelectedTier);
-  const setSelectedTier = useGameStore((s) => s.setPackSelectedTier);
+export const OpenPackView = memo(function OpenPackView({
+  onZoomRadar,
+  onInspectCard,
+}: OpenPackViewProps) {
+  const {
+    selectedTier,
+    setSelectedTier,
+    packInventory,
+    activePull,
+    activeLegendary,
+    openPack,
+    advancePullCard,
+    sellCurrentPullCard,
+    sellAllInSummary,
+    sellSelectedInSummary,
+    completeActivePull,
+    shiftLegendaryQueue,
+  } = useGameStore(
+    useShallow((s) => ({
+      selectedTier: s.packSelectedTier,
+      setSelectedTier: s.setPackSelectedTier,
+      packInventory: s.packInventory,
+      activePull: s.activePull,
+      activeLegendary: s.legendaryQueue[0] ?? null,
+      openPack: s.openPack,
+      advancePullCard: s.advancePullCard,
+      sellCurrentPullCard: s.sellCurrentPullCard,
+      sellAllInSummary: s.sellAllInSummary,
+      sellSelectedInSummary: s.sellSelectedInSummary,
+      completeActivePull: s.completeActivePull,
+      shiftLegendaryQueue: s.shiftLegendaryQueue,
+    })),
+  );
 
-  const packInventory = useGameStore((s) => s.packInventory);
-  const activePull = useGameStore((s) => s.activePull);
-  const legendaryQueue = useGameStore((s) => s.legendaryQueue);
-
-  const openPack = useGameStore((s) => s.openPack);
-  const advancePullCard = useGameStore((s) => s.advancePullCard);
-  const sellCurrentPullCard = useGameStore((s) => s.sellCurrentPullCard);
-  const sellAllInSummary = useGameStore((s) => s.sellAllInSummary);
-  const sellSelectedInSummary = useGameStore((s) => s.sellSelectedInSummary);
-  const completeActivePull = useGameStore((s) => s.completeActivePull);
-  const shiftLegendaryQueue = useGameStore((s) => s.shiftLegendaryQueue);
-
-  const activeLegendary = legendaryQueue[0] ?? null;
-
-  const stockedConfigs = PACK_CONFIGS.filter((cfg) => packInventory[cfg.tier] > 0);
+  const stockedConfigs = useMemo(
+    () => PACK_CONFIGS.filter((cfg) => packInventory[cfg.tier] > 0),
+    [packInventory],
+  );
   const effectiveTier: PackTier =
     packInventory[selectedTier] > 0
       ? selectedTier
@@ -158,4 +178,4 @@ export function OpenPackView({ onZoomRadar, onInspectCard }: OpenPackViewProps) 
       />
     </div>
   );
-}
+});

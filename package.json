@@ -1,17 +1,19 @@
 {
   "name": "human-card-phase0",
   "private": true,
-  "version": "1.4.1",
+  "version": "1.4.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "validate:special": "node scripts/validate-special-registry.mjs",
+    "check:assets": "node scripts/optimize-special-assets.mjs --check"
   },
   "dependencies": {
-    "framer-motion": "^14.14.0",
+    "@tanstack/react-virtual": "^3.14.32",
     "idb-keyval": "^6.3.0",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",

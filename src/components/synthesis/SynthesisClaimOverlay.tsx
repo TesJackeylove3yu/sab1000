@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { motion } from 'framer-motion';
+import { resolveFxPresetForCard } from '../../engine/fxPresets';
+import { emitFx } from '../../services/fxBus';
 import { HumanCard } from '../../types/card';
-import { HumanCardView } from '../card/HumanCardView';
+import { CardSpotlight } from '../card/CardSpotlight';
 
 interface SynthesisClaimOverlayProps {
   card: HumanCard | null;
@@ -16,6 +18,14 @@ export function SynthesisClaimOverlay({
   onZoomRadar,
   onClaim,
 }: SynthesisClaimOverlayProps) {
+  useEffect(() => {
+    if (!card) return;
+    emitFx({
+      preset: resolveFxPresetForCard(card),
+      kind: 'synthesis-claim',
+    });
+  }, [card?.uid]);
+
   if (!card) return null;
 
   const isS = card.rarity === 'S';
@@ -46,12 +56,9 @@ export function SynthesisClaimOverlay({
         <p className="text-sm font-bold tracking-wider text-white/90">{titleText}</p>
       </div>
 
-      <motion.div
+      <div
         key={card.uid}
-        initial={{ scale: 0.78, opacity: 0.25 }}
-        animate={{ scale: [0.78, 1.04, 1], opacity: [0.25, 1, 1] }}
-        transition={{ duration: 0.44, times: [0, 0.56, 1], ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-20 w-[min(84vw,360px)]"
+        className="synthesis-claim-pop relative z-20 w-[min(84vw,360px)]"
       >
         {card.isNew && (
           <span
@@ -61,19 +68,18 @@ export function SynthesisClaimOverlay({
             新
           </span>
         )}
-        <HumanCardView
+        <CardSpotlight
           card={card}
-          variant="full"
           onZoomRadar={onZoomRadar}
           enableTilt={true}
         />
-      </motion.div>
+      </div>
 
       <button
         type="button"
         onClick={onClaim}
         data-testid="synthesis-claim-btn"
-        className="relative z-20 mt-6 w-[min(84vw,240px)] cursor-pointer rounded-[7px] bg-white py-2.5 text-sm font-semibold text-[#1a1a1a] shadow-xl hover:bg-white/90 active:scale-[0.98]"
+        className="relative z-20 mt-6 w-[min(84vw,240px)] cursor-pointer rounded-[7px] bg-white py-2.5 text-sm font-semibold text-[#1a1a1a] shadow-sm hover:bg-white/90 active:scale-[0.98]"
       >
         收下
       </button>

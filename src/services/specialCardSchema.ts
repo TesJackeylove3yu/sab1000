@@ -1,3 +1,4 @@
+import { FX_PRESETS } from '../engine/fxPresets';
 import {
   CORE_STAT_AXES,
   CoreStats,
@@ -47,6 +48,11 @@ const RUNTIME_ALLOWED_KEYS = new Set([
   'addedVersion',
   'portraitVersion',
   'legacyIds',
+  'series',
+  'fxPreset',
+  'themeVariant',
+  'portraitMode',
+  'assetKey',
 ]);
 
 const SOURCE_ALLOWED_KEYS = new Set([
@@ -198,6 +204,33 @@ function validateSpecialCardInternal(
 
   if (item.portraitVersion !== undefined && !isNonEmptyString(item.portraitVersion)) {
     push('portraitVersion', 'portraitVersion 若提供则不能为空字符串');
+  }
+
+  if (item.series !== undefined && !isNonEmptyString(item.series)) {
+    push('series', 'series 若提供则不能为空字符串');
+  }
+
+  if (item.themeVariant !== undefined && !isNonEmptyString(item.themeVariant)) {
+    push('themeVariant', 'themeVariant 若提供则不能为空字符串');
+  }
+
+  if (item.assetKey !== undefined && !SPECIAL_ID_PATTERN.test(String(item.assetKey))) {
+    push('assetKey', 'assetKey 仅允许小写字母、数字与连字符（^[a-z0-9-]+$）');
+  }
+
+  if (
+    item.portraitMode !== undefined &&
+    item.portraitMode !== 'webp' &&
+    item.portraitMode !== 'svg-preset'
+  ) {
+    push('portraitMode', 'portraitMode 仅允许 webp 或 svg-preset');
+  }
+
+  if (
+    item.fxPreset !== undefined &&
+    (typeof item.fxPreset !== 'string' || !(item.fxPreset in FX_PRESETS))
+  ) {
+    push('fxPreset', 'fxPreset 必须是受支持的特效配方 ID');
   }
 
   if (item.legacyIds !== undefined) {
