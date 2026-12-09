@@ -65,12 +65,13 @@ describe('PERF Phase 4: specialRegistry, CardThumbnail/CardSpotlight split, and 
     expect(resolved?.assetKey).toBe('custom-star-art');
   });
 
-  it('keeps CardThumbnail ultra-lightweight (no pre-mounted SVG on special, 0 SVG/6-row talents on ordinary)', () => {
+  it('keeps CardThumbnail visually consistent with CardSpotlight while avoiding pre-mounted portrait SVGs', () => {
     const samples = buildPhase0PreviewCards();
     const sCard = samples.find((c) => c.rarity === 'S')!;
     const dCard = samples.find((c) => c.rarity === 'D')!;
 
-    // Special thumbnail: only thumb img mounted, NO pre-mounted CelebrityPortrait SVG until onError
+    // Special thumbnail: only thumb img mounted, NO pre-mounted CelebrityPortrait SVG until onError;
+    // still shows full 6 talents + non-interactive 6-axis radar chart to match CardSpotlight
     const sThumb = render(<CardThumbnail card={sCard} />);
     const sImg = sThumb.container.querySelector('img');
     expect(sImg).not.toBeNull();
@@ -78,15 +79,20 @@ describe('PERF Phase 4: specialRegistry, CardThumbnail/CardSpotlight split, and 
     expect(sImg).toHaveAttribute('decoding', 'async');
     expect(sImg?.getAttribute('src')).toContain('assets/special/thumbs/');
     expect(sThumb.queryByTestId('celebrity-portrait-svg')).not.toBeInTheDocument();
+    expect(sThumb.getByTestId('card-talents-list').children).toHaveLength(6);
+    expect(sThumb.getByTestId('radar-chart-box')).toBeInTheDocument();
+    expect(sThumb.queryByTestId('radar-chart-trigger')).not.toBeInTheDocument();
 
     fireEvent.error(sImg!);
     expect(sThumb.getByTestId('celebrity-portrait-svg')).toBeInTheDocument();
     sThumb.unmount();
 
-    // Ordinary thumbnail: cached data:image/svg+xml portrait img (0 inline SVGs, no 6-row talents list, no radar trigger)
+    // Ordinary thumbnail: cached data:image/svg+xml portrait img + full talents + non-interactive 6-axis radar chart
     const dThumb = render(<CardThumbnail card={dCard} />);
-    expect(dThumb.container.querySelectorAll('svg')).toHaveLength(0);
-    expect(dThumb.queryByTestId('card-talents-list')).not.toBeInTheDocument();
+    expect(dThumb.getByTestId('card-talents-list').children).toHaveLength(
+      Math.min(6, dCard.talents.length),
+    );
+    expect(dThumb.getByTestId('radar-chart-box')).toBeInTheDocument();
     expect(dThumb.queryByTestId('radar-chart-trigger')).not.toBeInTheDocument();
     const dImg = dThumb.getByTestId('ordinary-thumb-portrait');
     expect(dImg).toHaveAttribute('decoding', 'async');

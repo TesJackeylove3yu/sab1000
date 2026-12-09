@@ -121,6 +121,7 @@ export const RadarChartBox = memo(function RadarChartBox({
   if (!interactive) {
     return (
       <div
+        data-testid="radar-chart-box"
         className={`aspect-square w-full border p-[0.6cqw] ${
           isDark ? 'border-white/75 bg-white/[0.03]' : 'border-[#2d2d2d] bg-black/[0.015]'
         } ${className}`}
