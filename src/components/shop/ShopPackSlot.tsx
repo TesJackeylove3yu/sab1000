@@ -12,13 +12,13 @@ interface ShopPackSlotProps {
 }
 
 const SLOT_ACCENT_SURFACE: Readonly<Record<PackTier, string>> = {
-  white: 'border-slate-300/45 bg-gradient-to-br from-slate-200/20 via-white/10 to-slate-300/15',
-  green: 'border-emerald-400/50 bg-gradient-to-br from-emerald-900/50 via-emerald-700/30 to-teal-900/40',
-  blue: 'border-blue-400/50 bg-gradient-to-br from-blue-900/55 via-blue-700/30 to-indigo-950/50',
-  purple: 'border-purple-400/55 bg-gradient-to-br from-purple-900/55 via-violet-800/35 to-fuchsia-950/45',
-  gold: 'border-amber-300/60 bg-gradient-to-br from-amber-900/55 via-yellow-700/30 to-amber-950/50',
-  orange: 'border-orange-400/60 bg-gradient-to-br from-orange-900/55 via-orange-700/35 to-red-950/50',
-  prismatic: 'border-sky-300/70 bg-gradient-to-br from-slate-900/80 via-indigo-900/50 to-sky-900/45',
+  white: 'border-slate-300/40 bg-[#252830]',
+  green: 'border-emerald-400/45 bg-[#192823]',
+  blue: 'border-blue-400/45 bg-[#192235]',
+  purple: 'border-purple-400/50 bg-[#231a34]',
+  gold: 'border-amber-300/55 bg-[#2a2216]',
+  orange: 'border-orange-400/55 bg-[#2c1d18]',
+  prismatic: 'border-sky-300/65 bg-[#1c2334]',
 };
 
 export const ShopPackSlot = memo(function ShopPackSlot({
@@ -36,9 +36,9 @@ export const ShopPackSlot = memo(function ShopPackSlot({
       data-tier={slot.tier}
       data-locked={slot.locked ? 'true' : 'false'}
       data-sold-out={slot.soldOut ? 'true' : 'false'}
-      className={`font-sans-ui relative flex flex-col justify-between rounded-[7px] border p-4 text-white transition-opacity ${
+      className={`shop-slot-card font-sans-ui relative flex flex-col justify-between rounded-[7px] border p-4 text-white ${
         slot.soldOut
-          ? 'border-white/10 bg-white/[0.03] opacity-55'
+          ? 'border-white/10 bg-[#1f2024] opacity-55'
           : SLOT_ACCENT_SURFACE[slot.tier]
       }`}
     >

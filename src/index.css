@@ -63,7 +63,11 @@ button:not(:disabled):active {
   animation-play-state: paused !important;
 }
 
-/* 仓库长列表卡片视口外跳过绘制 */
+/* 商店货架与仓库长列表卡片重绘隔离 */
+.shop-slot-card {
+  contain: layout style paint;
+}
+
 .profile-card-item {
   content-visibility: auto;
   contain-intrinsic-size: 200px 300px;

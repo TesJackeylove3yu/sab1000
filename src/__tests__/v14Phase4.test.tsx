@@ -117,4 +117,115 @@ describe('V1.4 Phase 4: inventory lock badge geometry & shop buy-all + countdown
     expect(screen.getByTestId('shop-buy-all-btn')).toHaveTextContent('全部购买(0G)');
     expect(screen.getByTestId('shop-buy-all-btn')).toBeDisabled();
   });
+
+  it('places fullscreen toggle between change-password and logout in profile modal and exits only on second click', async () => {
+    let fsEl: Element | null = null;
+    Object.defineProperty(document, 'fullscreenElement', {
+      configurable: true,
+      get: () => fsEl,
+    });
+    const reqFs = vi.fn(async () => {
+      fsEl = document.documentElement;
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    const exitFs = vi.fn(async () => {
+      fsEl = null;
+      document.dispatchEvent(new Event('fullscreenchange'));
+    });
+    Object.defineProperty(document.documentElement, 'requestFullscreen', {
+      configurable: true,
+      value: reqFs,
+    });
+    Object.defineProperty(document, 'exitFullscreen', {
+      configurable: true,
+      value: exitFs,
+    });
+
+    useGameStore.setState({
+      hydrated: true,
+      authSession: {
+        mode: 'user',
+        username: '全屏测试员',
+        playerId: 'HC-123456',
+        createdAt: 1764790000000,
+      },
+    });
+
+    render(<App />);
+    fireEvent.click(screen.getByTestId('status-account-btn'));
+    const panel = await screen.findByTestId('user-profile-panel');
+
+    const buttons = Array.from(panel.querySelectorAll('button')).map((b) =>
+      b.getAttribute('data-testid'),
+    );
+    const pwdIdx = buttons.indexOf('open-change-pwd-btn');
+    const fsIdx = buttons.indexOf('fullscreen-mode-toggle-btn');
+    const logoutIdx = buttons.indexOf('logout-btn');
+    expect(pwdIdx).toBeGreaterThanOrEqual(0);
+    expect(fsIdx).toBe(pwdIdx + 1);
+    expect(logoutIdx).toBe(fsIdx + 1);
+
+    const fsBtn = screen.getByTestId('fullscreen-mode-toggle-btn');
+    expect(fsBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(fsBtn).toHaveTextContent('全屏模式');
+
+    // 首次点击进入全屏
+    await act(async () => {
+      fireEvent.click(fsBtn);
+    });
+    expect(reqFs).toHaveBeenCalledTimes(1);
+    expect(fsBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(fsBtn).toHaveTextContent('退出全屏模式');
+
+    // 关闭弹窗或切换页面不得退出全屏
+    fireEvent.click(screen.getByTestId('auth-close-btn'));
+    fireEvent.click(screen.getByTestId('nav-tab-shop'));
+    expect(exitFs).not.toHaveBeenCalled();
+    expect(fsEl).toBe(document.documentElement);
+
+    // 再次打开个人信息点击全屏按钮才退出
+    fireEvent.click(screen.getByTestId('status-account-btn'));
+    const fsBtnAgain = await screen.findByTestId('fullscreen-mode-toggle-btn');
+    expect(fsBtnAgain).toHaveAttribute('aria-pressed', 'true');
+    await act(async () => {
+      fireEvent.click(fsBtnAgain);
+    });
+    expect(exitFs).toHaveBeenCalledTimes(1);
+    expect(fsBtnAgain).toHaveAttribute('aria-pressed', 'false');
+    expect(fsBtnAgain).toHaveTextContent('全屏模式');
+  });
+
+  it('allows horizontal swipe directly over synthesis slots and ignores vertical scroll releases in shop', () => {
+    vi.useFakeTimers();
+    render(<App />);
+
+    // 1. 切到商店页并等待切页动画落位，随后垂直滑动不应挂载邻页或触发切页/动画
+    fireEvent.click(screen.getByTestId('nav-tab-shop'));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(screen.getByTestId('page-pack')).toHaveAttribute('data-mounted', 'false');
+
+    const shell = screen.getByTestId('main-swipe-shell');
+    const shopView = screen.getByTestId('shop-view');
+    fireEvent.touchStart(shopView, { touches: [{ clientX: 180, clientY: 500 }] });
+    fireEvent.touchMove(shell, { touches: [{ clientX: 184, clientY: 320 }] });
+    fireEvent.touchEnd(shell, { changedTouches: [{ clientX: 184, clientY: 320 }] });
+    expect(useGameStore.getState().activeTab).toBe('shop');
+    expect(screen.getByTestId('page-pack')).toHaveAttribute('data-mounted', 'false');
+    expect(screen.getByTestId('page-pack').className).toContain('tab-inactive');
+
+    // 2. 在合成页顶部槽位区域直接横向右滑，必须顺滑跟手切换回库存页
+    fireEvent.click(screen.getByTestId('nav-tab-synthesis'));
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    const slotsSection = screen.getByTestId('synthesis-slots-section');
+    expect(slotsSection).not.toHaveAttribute('data-no-swipe', 'true');
+    fireEvent.touchStart(slotsSection, { touches: [{ clientX: 40, clientY: 220 }] });
+    fireEvent.touchMove(shell, { touches: [{ clientX: 190, clientY: 228 }] });
+    fireEvent.touchEnd(shell, { changedTouches: [{ clientX: 190, clientY: 228 }] });
+    expect(useGameStore.getState().activeTab).toBe('profile');
+    vi.useRealTimers();
+  });
 });

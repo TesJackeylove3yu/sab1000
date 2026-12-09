@@ -20,8 +20,8 @@ const TAB_INDEX: Readonly<Record<NavTab, number>> = {
 
 const INDEX_TAB: readonly NavTab[] = ['shop', 'pack', 'profile', 'synthesis'];
 
-const SWIPE_THRESHOLD_PX = 56;
-const DIRECTION_SLOP_PX = 8;
+const SWIPE_THRESHOLD_PX = 52;
+const DIRECTION_SLOP_PX = 14;
 
 interface GestureSession {
   startX: number;
@@ -203,12 +203,19 @@ export function MainSwipeShell({
     g.lastTime = now;
 
     if (g.axisLock === 'none') {
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
       if (Math.hypot(dx, dy) < DIRECTION_SLOP_PX) {
         return;
       }
-      g.axisLock = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'x' : 'y';
-      if (g.axisLock === 'x') {
+      if (absDx > absDy * 1.2) {
+        g.axisLock = 'x';
         setIsDragging(true);
+      } else if (absDy > absDx * 1.15) {
+        g.axisLock = 'y';
+        return;
+      } else {
+        return;
       }
     }
 
@@ -232,14 +239,22 @@ export function MainSwipeShell({
   const commitSwipe = (endX: number, endY: number) => {
     const g = gestureRef.current;
     gestureRef.current = null;
-    setIsDragging(false);
     if (blocked || !g) {
+      setIsDragging(false);
       setDragPreviewTab(null);
-      springToIndex(activeIndex);
+      if (isDragging || dragPreviewTab) {
+        springToIndex(activeIndex);
+      }
+      return;
+    }
+
+    // 垂直滚动或原地轻点并未移动横向 trackX，直接退出避免触发春簧动画与全页重绘
+    if (g.axisLock === 'y') {
       return;
     }
 
     if (g.axisLock === 'x') {
+      setIsDragging(false);
       suppressNextClickRef.current = true;
       if (suppressTimerRef.current !== null) {
         window.clearTimeout(suppressTimerRef.current);
@@ -255,14 +270,20 @@ export function MainSwipeShell({
 
     const horizontalIntent =
       g.axisLock === 'x' ||
-      (g.axisLock === 'none' && Math.abs(dx) > Math.abs(dy) * 1.2);
+      (g.axisLock === 'none' && Math.abs(dx) > Math.abs(dy) * 1.2 && Math.abs(dx) >= 24);
 
-    const distanceThreshold = Math.min(108, Math.max(SWIPE_THRESHOLD_PX, g.width * 0.25));
+    if (!horizontalIntent) {
+      setIsDragging(false);
+      setDragPreviewTab(null);
+      return;
+    }
+
+    const distanceThreshold = Math.min(104, Math.max(SWIPE_THRESHOLD_PX, g.width * 0.22));
     const passedDistance = Math.abs(dx) >= distanceThreshold;
-    const passedVelocity = Math.abs(g.velocityX) >= 0.42 && Math.abs(dx) >= 24;
+    const passedVelocity = Math.abs(g.velocityX) >= 0.36 && Math.abs(dx) >= 20;
 
     let nextIndex = activeIndex;
-    if (horizontalIntent && (passedDistance || passedVelocity)) {
+    if (passedDistance || passedVelocity) {
       if (dx > 0 && activeIndex > 0) {
         nextIndex = activeIndex - 1;
       } else if (dx < 0 && activeIndex < INDEX_TAB.length - 1) {
@@ -280,7 +301,9 @@ export function MainSwipeShell({
         return;
       }
     }
-    springToIndex(nextIndex, nextIndex === activeIndex ? dragPreviewTab ? TAB_INDEX[dragPreviewTab] : undefined : undefined);
+    if (g.axisLock === 'x' || dragPreviewTab !== null) {
+      springToIndex(nextIndex, dragPreviewTab ? TAB_INDEX[dragPreviewTab] : undefined);
+    }
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -337,19 +360,27 @@ export function MainSwipeShell({
     if (gestureRef.current?.source !== 'touch') return;
     const touch = e.changedTouches[0];
     if (!touch) {
+      const wasHorizontal = gestureRef.current.axisLock === 'x';
       gestureRef.current = null;
       setIsDragging(false);
-      springToIndex(activeIndex);
+      setDragPreviewTab(null);
+      if (wasHorizontal) {
+        springToIndex(activeIndex);
+      }
       return;
     }
     commitSwipe(touch.clientX, touch.clientY);
   };
 
   const handleCancel = () => {
+    const g = gestureRef.current;
+    const wasHorizontal = g?.axisLock === 'x' || dragPreviewTab !== null;
     gestureRef.current = null;
     setIsDragging(false);
     setDragPreviewTab(null);
-    springToIndex(activeIndex);
+    if (wasHorizontal) {
+      springToIndex(activeIndex);
+    }
   };
 
   useEffect(() => {
@@ -430,7 +461,7 @@ export function MainSwipeShell({
           aria-hidden={activeTab !== 'shop'}
           data-testid="page-shop"
           data-mounted={shopMounted ? 'true' : 'false'}
-          className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'shop' && !isMoving ? 'tab-inactive' : ''
           }`}
         >
@@ -443,7 +474,7 @@ export function MainSwipeShell({
           aria-hidden={activeTab !== 'pack'}
           data-testid="page-pack"
           data-mounted={packMounted ? 'true' : 'false'}
-          className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto ${
+          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto ${
             activeTab !== 'pack' && !isMoving ? 'tab-inactive' : ''
           }`}
         >
@@ -456,7 +487,7 @@ export function MainSwipeShell({
           aria-hidden={activeTab !== 'profile'}
           data-testid="page-profile"
           data-mounted={profileMounted ? 'true' : 'false'}
-          className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'profile' && !isMoving ? 'tab-inactive' : ''
           }`}
         >
@@ -469,7 +500,7 @@ export function MainSwipeShell({
           aria-hidden={activeTab !== 'synthesis'}
           data-testid="page-synthesis"
           data-mounted={synthesisMounted ? 'true' : 'false'}
-          className={`mobile-scroll-smooth h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'synthesis' && !isMoving ? 'tab-inactive' : ''
           }`}
         >

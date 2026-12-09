@@ -1,6 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Maximize2, Minimize2, X } from 'lucide-react';
+import {
+  enterBrowserFullscreen,
+  exitBrowserFullscreen,
+  isBrowserFullscreen,
+  subscribeFullscreenChange,
+} from '../../services/fullscreen';
 import { useGameStore } from '../../store/useGameStore';
 
 interface AuthModalProps {
@@ -40,9 +46,17 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
   const [oldPwd, setOldPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
   const [confirmNewPwd, setConfirmNewPwd] = useState('');
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(() => isBrowserFullscreen());
+
+  useEffect(() => {
+    return subscribeFullscreenChange((active) => {
+      setIsFullscreen(active);
+    });
+  }, []);
 
   useEffect(() => {
     if (!open) return;
+    setIsFullscreen(isBrowserFullscreen());
     setErrorMsg(null);
     setStatusMsg(null);
     setPassword('');
@@ -113,6 +127,31 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       setStatusMsg('密码已成功修改');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleToggleFullscreen = async () => {
+    if (busy) return;
+    setErrorMsg(null);
+    setStatusMsg(null);
+
+    if (isFullscreen) {
+      await exitBrowserFullscreen();
+      const stillActive = isBrowserFullscreen();
+      setIsFullscreen(stillActive);
+      if (!stillActive) {
+        setStatusMsg('已退出全屏模式');
+      }
+      return;
+    }
+
+    const entered = await enterBrowserFullscreen();
+    const active = entered || isBrowserFullscreen();
+    setIsFullscreen(active);
+    if (active) {
+      setStatusMsg('已进入全屏模式，再次点击该按钮可退出');
+    } else {
+      setErrorMsg('当前浏览器暂不支持网页全屏，建议使用 Chrome / Edge 或添加到主屏幕后打开');
     }
   };
 
@@ -271,6 +310,26 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                     修改密码
                   </button>
                 )}
+
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleToggleFullscreen}
+                  data-testid="fullscreen-mode-toggle-btn"
+                  aria-pressed={isFullscreen}
+                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[7px] border py-2.5 text-sm font-medium transition-colors disabled:opacity-50 ${
+                    isFullscreen
+                      ? 'border-amber-300/60 bg-amber-400/20 text-amber-100 hover:bg-amber-400/30'
+                      : 'border-white/18 bg-white/8 text-white hover:bg-white/15'
+                  }`}
+                >
+                  {isFullscreen ? (
+                    <Minimize2 className="h-4 w-4" />
+                  ) : (
+                    <Maximize2 className="h-4 w-4" />
+                  )}
+                  <span>{isFullscreen ? '退出全屏模式' : '全屏模式'}</span>
+                </button>
 
                 <button
                   type="button"

@@ -337,59 +337,41 @@ export function SynthesisView({
     );
   }, []);
 
+  const activeDragCleanupRef = useRef<(() => void) | null>(null);
+  const pendingTouchCleanupRef = useRef<(() => void) | null>(null);
+
+  const detachPendingTouchListeners = useCallback(() => {
+    pendingTouchCleanupRef.current?.();
+    pendingTouchCleanupRef.current = null;
+  }, []);
+
+  const detachActiveDragListeners = useCallback(() => {
+    activeDragCleanupRef.current?.();
+    activeDragCleanupRef.current = null;
+  }, []);
+
   const clearPendingHold = useCallback(() => {
     if (holdTimerRef.current !== null) {
       window.clearTimeout(holdTimerRef.current);
       holdTimerRef.current = null;
     }
     pendingTouchRef.current = null;
-  }, []);
+    detachPendingTouchListeners();
+  }, [detachPendingTouchListeners]);
 
-  const handleTouchDragCandidate = useCallback(
-    (card: HumanCard, clientX: number, clientY: number, width: number) => {
-      clearPendingHold();
-      pendingTouchRef.current = { card, startX: clientX, startY: clientY, width };
-      holdTimerRef.current = window.setTimeout(() => {
-        holdTimerRef.current = null;
-        const pending = pendingTouchRef.current;
-        if (!pending) return;
-        activeDragCardRef.current = pending.card;
-        setDraggingCardState({
-          card: pending.card,
-          x: pending.startX,
-          y: pending.startY,
-          width: pending.width,
-        });
-        setIsOverSlots(isPointInsideSlots(pending.startX, pending.startY));
-      }, 140);
-    },
-    [clearPendingHold, isPointInsideSlots],
-  );
-
-  useEffect(() => {
-    const handleTouchMove = (e: TouchEvent) => {
+  const attachActiveDragListeners = useCallback(() => {
+    detachActiveDragListeners();
+    const onActiveMove = (e: TouchEvent) => {
       const touch = e.touches[0];
-      if (!touch) return;
-      if (activeDragCardRef.current) {
-        e.preventDefault();
-        setDraggingCardState((prev) =>
-          prev ? { ...prev, x: touch.clientX, y: touch.clientY } : null,
-        );
-        setIsOverSlots(isPointInsideSlots(touch.clientX, touch.clientY));
-        return;
-      }
-      const pending = pendingTouchRef.current;
-      if (pending) {
-        const dx = touch.clientX - pending.startX;
-        const dy = touch.clientY - pending.startY;
-        if (Math.hypot(dx, dy) > 10) {
-          clearPendingHold();
-        }
-      }
+      if (!touch || !activeDragCardRef.current) return;
+      e.preventDefault();
+      setDraggingCardState((prev) =>
+        prev ? { ...prev, x: touch.clientX, y: touch.clientY } : null,
+      );
+      setIsOverSlots(isPointInsideSlots(touch.clientX, touch.clientY));
     };
-
-    const finishTouchDrag = (clientX: number | null, clientY: number | null) => {
-      clearPendingHold();
+    const finishDrag = (clientX: number | null, clientY: number | null) => {
+      detachActiveDragListeners();
       const dragged = activeDragCardRef.current;
       if (!dragged) return;
       activeDragCardRef.current = null;
@@ -400,26 +382,77 @@ export function SynthesisView({
       setDraggingCardState(null);
       setIsOverSlots(false);
     };
-
-    const handleTouchEnd = (e: TouchEvent) => {
+    const onActiveEnd = (e: TouchEvent) => {
       const touch = e.changedTouches[0];
-      finishTouchDrag(touch ? touch.clientX : null, touch ? touch.clientY : null);
+      finishDrag(touch ? touch.clientX : null, touch ? touch.clientY : null);
     };
-
-    const handleTouchCancel = () => {
-      finishTouchDrag(null, null);
+    const onActiveCancel = () => {
+      finishDrag(null, null);
     };
+    window.addEventListener('touchmove', onActiveMove, { passive: false });
+    window.addEventListener('touchend', onActiveEnd);
+    window.addEventListener('touchcancel', onActiveCancel);
+    activeDragCleanupRef.current = () => {
+      window.removeEventListener('touchmove', onActiveMove);
+      window.removeEventListener('touchend', onActiveEnd);
+      window.removeEventListener('touchcancel', onActiveCancel);
+    };
+  }, [addCardToSlot, detachActiveDragListeners, isPointInsideSlots]);
 
-    window.addEventListener('touchmove', handleTouchMove, { passive: false });
-    window.addEventListener('touchend', handleTouchEnd);
-    window.addEventListener('touchcancel', handleTouchCancel);
-    return () => {
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
-      window.removeEventListener('touchcancel', handleTouchCancel);
+  const handleTouchDragCandidate = useCallback(
+    (card: HumanCard, clientX: number, clientY: number, width: number) => {
       clearPendingHold();
+      pendingTouchRef.current = { card, startX: clientX, startY: clientY, width };
+
+      // 等待长按期间仅挂 passive: true 监听，绝不阻塞页面原生垂直滚动与左右滑动切页
+      const onPendingMove = (e: TouchEvent) => {
+        const touch = e.touches[0];
+        const pending = pendingTouchRef.current;
+        if (!touch || !pending) return;
+        const dx = touch.clientX - pending.startX;
+        const dy = touch.clientY - pending.startY;
+        if (Math.hypot(dx, dy) > 10) {
+          clearPendingHold();
+        }
+      };
+      const onPendingCancel = () => {
+        clearPendingHold();
+      };
+      window.addEventListener('touchmove', onPendingMove, { passive: true });
+      window.addEventListener('touchend', onPendingCancel, { passive: true });
+      window.addEventListener('touchcancel', onPendingCancel, { passive: true });
+      pendingTouchCleanupRef.current = () => {
+        window.removeEventListener('touchmove', onPendingMove);
+        window.removeEventListener('touchend', onPendingCancel);
+        window.removeEventListener('touchcancel', onPendingCancel);
+      };
+
+      holdTimerRef.current = window.setTimeout(() => {
+        holdTimerRef.current = null;
+        const pending = pendingTouchRef.current;
+        pendingTouchRef.current = null;
+        detachPendingTouchListeners();
+        if (!pending) return;
+        activeDragCardRef.current = pending.card;
+        attachActiveDragListeners();
+        setDraggingCardState({
+          card: pending.card,
+          x: pending.startX,
+          y: pending.startY,
+          width: pending.width,
+        });
+        setIsOverSlots(isPointInsideSlots(pending.startX, pending.startY));
+      }, 140);
+    },
+    [attachActiveDragListeners, clearPendingHold, detachPendingTouchListeners, isPointInsideSlots],
+  );
+
+  useEffect(() => {
+    return () => {
+      clearPendingHold();
+      detachActiveDragListeners();
     };
-  }, [addCardToSlot, clearPendingHold, isPointInsideSlots]);
+  }, [clearPendingHold, detachActiveDragListeners]);
 
   const shouldSuppressClick = useCallback(
     (uid: string) => {
@@ -581,12 +614,11 @@ export function SynthesisView({
         </div>
       )}
 
-      {/* 顶部 4 合成槽位与合成操作区 */}
+      {/* 顶部 4 合成槽位与合成操作区（允许在其上左右滑动切页，仅在拖卡时锁定） */}
       <section
         ref={slotsSectionRef}
         aria-label="合成槽位"
         data-testid="synthesis-slots-section"
-        data-no-swipe="true"
         onDragOver={handleSlotsDragOver}
         onDragLeave={handleSlotsDragLeave}
         onDrop={handleSlotsDrop}
@@ -643,7 +675,6 @@ export function SynthesisView({
                 key={card.uid}
                 role="button"
                 tabIndex={0}
-                data-no-swipe="true"
                 onClick={() => handleRemoveSlot(idx)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {

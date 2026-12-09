@@ -159,7 +159,7 @@ const ShopFloatingActions = memo(function ShopFloatingActions({
   const actions = (
     <div
       data-testid="shop-floating-refresh"
-      className="font-sans-ui fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex items-end gap-2.5 sm:right-8"
+      className="font-sans-ui fixed right-4 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex transform-gpu items-end gap-2.5 sm:right-8"
     >
       <button
         type="button"
