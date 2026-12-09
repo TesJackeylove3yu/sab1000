@@ -83,12 +83,14 @@ describe('PERF Phase 4: specialRegistry, CardThumbnail/CardSpotlight split, and 
     expect(sThumb.getByTestId('celebrity-portrait-svg')).toBeInTheDocument();
     sThumb.unmount();
 
-    // Ordinary thumbnail: 0 SVGs, no 6-row talents list, no radar trigger
+    // Ordinary thumbnail: cached data:image/svg+xml portrait img (0 inline SVGs, no 6-row talents list, no radar trigger)
     const dThumb = render(<CardThumbnail card={dCard} />);
     expect(dThumb.container.querySelectorAll('svg')).toHaveLength(0);
     expect(dThumb.queryByTestId('card-talents-list')).not.toBeInTheDocument();
     expect(dThumb.queryByTestId('radar-chart-trigger')).not.toBeInTheDocument();
-    expect(dThumb.getByTestId('ordinary-thumb-placeholder')).toBeInTheDocument();
+    const dImg = dThumb.getByTestId('ordinary-thumb-portrait');
+    expect(dImg).toHaveAttribute('decoding', 'async');
+    expect(dImg.getAttribute('src')).toContain('data:image/svg+xml');
     dThumb.unmount();
   });
 

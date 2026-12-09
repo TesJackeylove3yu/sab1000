@@ -1,8 +1,9 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useMemo, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { resolveCardPortraitUrl } from '../../services/specialLoader';
 import { HumanCard, RARITY_META } from '../../types/card';
 import { CelebrityPortrait } from './CelebrityPortrait';
+import { getWoodcutPortraitDataUrl, WoodcutPortrait } from './WoodcutPortrait';
 import {
   formatLifespanLine,
   formatQuotedBio,
@@ -45,35 +46,48 @@ function SpecialThumbnailPortrait({ card }: { card: HumanCard }) {
   return <CelebrityPortrait card={card} />;
 }
 
-function OrdinaryThumbnailEmblem({
-  card,
-  isDark,
-}: {
-  card: HumanCard;
-  isDark: boolean;
-}) {
-  const firstChar = Array.from(card.name)[0] ?? '人';
+function OrdinaryThumbnailPortrait({ card }: { card: HumanCard }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const src = useMemo(
+    () =>
+      getWoodcutPortraitDataUrl({
+        seed: card.woodcutSeed ?? 1001,
+        gender: card.gender,
+        era: card.era,
+        civilization: card.civilization,
+        cultureGroup: card.cultureGroup,
+      }),
+    [card.woodcutSeed, card.gender, card.era, card.civilization, card.cultureGroup],
+  );
+
+  if (failedSrc === src) {
+    return (
+      <WoodcutPortrait
+        seed={card.woodcutSeed ?? 1001}
+        gender={card.gender}
+        era={card.era}
+        civilization={card.civilization}
+        cultureGroup={card.cultureGroup}
+      />
+    );
+  }
+
   return (
-    <div
-      data-testid="ordinary-thumb-placeholder"
-      className={`flex h-full w-full flex-col items-center justify-center px-1 text-center select-none ${
-        isDark ? 'bg-[#1b1b22] text-white/80' : 'bg-[#ecebe7] text-[#2d2d2d]/80'
-      }`}
-    >
-      <span className="font-songti-name text-[11cqw] font-bold leading-none opacity-75">
-        {firstChar}
-      </span>
-      <span className="mt-[2cqw] max-w-full truncate text-[2.8cqw] font-medium opacity-55">
-        {card.occupation}
-      </span>
-    </div>
+    <img
+      src={src}
+      alt={card.name}
+      decoding="async"
+      onError={() => setFailedSrc(src)}
+      data-testid="ordinary-thumb-portrait"
+      className="block h-full w-full object-cover"
+    />
   );
 }
 
 /**
  * 列表/图鉴/合成/总览专用极简缩略卡组件：
  * - 特殊卡仅挂载 thumbs/*.webp（不预挂载兜底 SVG，失败时才按需兜底）
- * - 普通卡精简雷达图 SVG、6 格完整天赋 DOM 与程序化 SVG 头像重绘，极大降低长列表滚动节点数
+ * - 普通卡以 LRU 缓存的 SVG 位图 URL 展示真实版画肖像，同时精简雷达图 SVG 与 6 格完整天赋 DOM
  */
 export const CardThumbnail = memo(function CardThumbnail({
   card,
@@ -213,7 +227,7 @@ export const CardThumbnail = memo(function CardThumbnail({
                         {card.isCelebrity ? (
                           <SpecialThumbnailPortrait card={card} />
                         ) : (
-                          <OrdinaryThumbnailEmblem card={card} isDark={isDark} />
+                          <OrdinaryThumbnailPortrait card={card} />
                         )}
                       </div>
 

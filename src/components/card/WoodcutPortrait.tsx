@@ -231,6 +231,475 @@ export function describeWoodcutTraits(params: {
   ).summary;
 }
 
+interface WoodcutPortraitParams {
+  seed: number;
+  gender: string;
+  era: string;
+  civilization?: string;
+  cultureGroup?: CultureGroup;
+  portraitStyle?: KnownCultureGroup;
+  inverted?: boolean;
+}
+
+type SvgNode =
+  | {
+      tag: 'path';
+      d: string;
+      fill?: string;
+      stroke?: string;
+      strokeWidth?: string;
+      strokeLinecap?: 'round' | 'butt' | 'square';
+      strokeLinejoin?: 'round' | 'miter' | 'bevel';
+      fillOpacity?: string;
+    }
+  | {
+      tag: 'circle';
+      cx: string;
+      cy: string;
+      r: string;
+      fill?: string;
+      stroke?: string;
+      strokeWidth?: string;
+    }
+  | {
+      tag: 'line';
+      x1: string;
+      y1: string;
+      x2: string;
+      y2: string;
+      stroke?: string;
+      strokeWidth?: string;
+      strokeLinecap?: 'round' | 'butt' | 'square';
+    }
+  | {
+      tag: 'rect';
+      x: string;
+      y: string;
+      width: string;
+      height: string;
+      fill: string;
+    };
+
+type WoodcutDetails = ReturnType<typeof computeWoodcutDetails>;
+
+function collectHairAndHeadwearNodes(d: WoodcutDetails, ink: string, paper: string): SvgNode[] {
+  if (d.isModern) {
+    if (d.hairStyleRoll === 0) {
+      return [
+        { tag: 'path', d: 'M47 64 C49 44, 101 44, 103 64 C94 53, 56 53, 47 64 Z', fill: ink, stroke: ink, strokeWidth: '1.4' },
+        { tag: 'path', d: 'M35 48 L115 48 M49 48 L54 22 L96 22 L101 48 Z', fill: ink, stroke: paper, strokeWidth: '1.3' },
+      ];
+    }
+    if (d.hairStyleRoll === 1) {
+      return [
+        { tag: 'path', d: 'M47 64 C49 45, 101 45, 103 64 C94 54, 56 54, 47 64 Z', fill: ink, stroke: ink, strokeWidth: '1.4' },
+        { tag: 'path', d: 'M43 47 C46 27, 104 27, 107 47 L114 52 L42 50 Z', fill: ink, stroke: paper, strokeWidth: '1.3' },
+      ];
+    }
+    if (d.hairStyleRoll === 2) {
+      return [
+        {
+          tag: 'path',
+          d: d.isFemale
+            ? 'M45 66 C44 40, 106 40, 105 66 L104 114 L96 114 L95 70 C85 52, 65 52, 55 70 L54 114 L46 114 Z'
+            : 'M48 64 C48 44, 102 44, 102 64 C92 54, 58 54, 48 64 Z',
+          fill: ink,
+          stroke: ink,
+          strokeWidth: '1.4',
+        },
+        { tag: 'path', d: 'M44 46 C42 26, 98 20, 108 38 C100 45, 56 49, 44 46 Z', fill: ink, stroke: paper, strokeWidth: '1.3' },
+      ];
+    }
+    return [
+      d.isFemale
+        ? {
+            tag: 'path',
+            d: 'M44 68 C43 32, 107 32, 106 68 C110 92, 108 118, 98 124 L95 72 C88 53, 62 53, 55 72 L52 124 C42 118, 40 92, 44 68 Z',
+            fill: ink,
+            stroke: ink,
+            strokeWidth: '1.5',
+          }
+        : {
+            tag: 'path',
+            d: 'M47 68 C45 34, 105 32, 103 68 C97 52, 82 47, 75 50 C63 48, 51 54, 47 68 Z',
+            fill: ink,
+            stroke: ink,
+            strokeWidth: '1.5',
+          },
+    ];
+  }
+
+  if (d.cultureGroup === 'east-asia') {
+    if (d.isFemale) {
+      return d.hairStyleRoll % 2 === 0
+        ? [
+            {
+              tag: 'path',
+              d: 'M45 66 C45 34, 105 34, 105 66 C106 88, 102 108, 96 114 L94 68 C85 50, 65 50, 56 68 L54 114 C48 108, 44 88, 45 66 Z',
+              fill: ink,
+              stroke: ink,
+              strokeWidth: '1.4',
+            },
+            { tag: 'circle', cx: '75', cy: '29', r: '10', fill: ink, stroke: paper, strokeWidth: '1.2' },
+            { tag: 'line', x1: '56', y1: '27', x2: '94', y2: '27', stroke: paper, strokeWidth: '1.4' },
+          ]
+        : [
+            { tag: 'path', d: 'M46 66 C46 36, 104 36, 104 66 C94 50, 56 50, 46 66 Z', fill: ink, stroke: ink, strokeWidth: '1.4' },
+            { tag: 'circle', cx: '52', cy: '36', r: '8', fill: ink, stroke: paper, strokeWidth: '1.2' },
+            { tag: 'circle', cx: '98', cy: '36', r: '8', fill: ink, stroke: paper, strokeWidth: '1.2' },
+          ];
+    }
+    return d.hairStyleRoll % 2 === 0
+      ? [
+          { tag: 'path', d: 'M47 64 C47 36, 103 36, 103 64 C96 52, 54 52, 47 64 Z', fill: ink, stroke: ink, strokeWidth: '1.4' },
+          { tag: 'path', d: 'M64 38 L66 20 L84 20 L86 38 Z', fill: ink, stroke: paper, strokeWidth: '1.2' },
+        ]
+      : [
+          { tag: 'path', d: 'M47 64 C47 36, 103 36, 103 64 C96 52, 54 52, 47 64 Z', fill: ink, stroke: ink, strokeWidth: '1.4' },
+          { tag: 'path', d: 'M53 42 L56 23 L94 23 L97 42 Z M44 34 L106 34', fill: ink, stroke: paper, strokeWidth: '1.2' },
+        ];
+  }
+
+  if (d.cultureGroup === 'middle-east') {
+    return d.hairStyleRoll % 2 === 0
+      ? [
+          {
+            tag: 'path',
+            d: 'M40 58 C42 28, 108 28, 110 58 L118 122 L97 122 L99 66 C92 49, 58 49, 51 66 L53 122 L32 122 Z',
+            fill: ink,
+            stroke: paper,
+            strokeWidth: '1.3',
+          },
+          { tag: 'line', x1: '39', y1: '78', x2: '49', y2: '78', stroke: paper, strokeWidth: '1.2' },
+          { tag: 'line', x1: '101', y1: '78', x2: '111', y2: '78', stroke: paper, strokeWidth: '1.2' },
+          { tag: 'line', x1: '36', y1: '96', x2: '50', y2: '96', stroke: paper, strokeWidth: '1.2' },
+          { tag: 'line', x1: '100', y1: '96', x2: '114', y2: '96', stroke: paper, strokeWidth: '1.2' },
+        ]
+      : [
+          { tag: 'path', d: 'M47 64 C48 44, 102 44, 103 64 C93 52, 57 52, 47 64 Z', fill: ink },
+          { tag: 'path', d: 'M44 50 C42 22, 108 22, 106 50 C92 43, 58 43, 44 50 Z', fill: ink, stroke: paper, strokeWidth: '1.3' },
+          { tag: 'path', d: 'M48 39 Q75 45 102 39', fill: 'none', stroke: paper, strokeWidth: '1.3' },
+        ];
+  }
+
+  if (d.cultureGroup === 'south-asia') {
+    return d.isFemale
+      ? [
+          {
+            tag: 'path',
+            d: 'M44 66 C43 32, 107 32, 106 66 L108 118 L97 118 L96 68 C87 50, 63 50, 54 68 L53 118 L42 118 Z',
+            fill: ink,
+            stroke: paper,
+            strokeWidth: '1.2',
+          },
+          { tag: 'circle', cx: '75', cy: '60', r: '2.2', fill: ink },
+        ]
+      : [
+          { tag: 'path', d: 'M48 64 C49 44, 101 44, 102 64 C93 53, 57 53, 48 64 Z', fill: ink },
+          { tag: 'path', d: 'M43 52 C41 21, 109 21, 107 52 C92 45, 58 45, 43 52 Z', fill: ink, stroke: paper, strokeWidth: '1.3' },
+          { tag: 'path', d: 'M51 31 Q75 42 99 31', fill: 'none', stroke: paper, strokeWidth: '1.2' },
+        ];
+  }
+
+  const nodes: SvgNode[] = [
+    {
+      tag: 'path',
+      d: d.isFemale
+        ? 'M43 68 C40 34, 110 34, 107 68 C110 92, 106 116, 97 120 L95 70 C87 51, 63 51, 55 70 L53 120 C44 116, 40 92, 43 68 Z'
+        : 'M46 66 C42 40, 108 40, 104 66 C97 53, 53 53, 46 66 Z',
+      fill: ink,
+      stroke: ink,
+      strokeWidth: '1.4',
+    },
+  ];
+  if (d.hairStyleRoll % 2 === 0) {
+    nodes.push({
+      tag: 'path',
+      d: 'M47 46 Q56 35 66 39 M84 39 Q94 35 103 46',
+      fill: 'none',
+      stroke: paper,
+      strokeWidth: '1.7',
+      strokeLinecap: 'round',
+    });
+  }
+  return nodes;
+}
+
+function getCollarPath(d: WoodcutDetails): string {
+  if (d.isModern) {
+    if (d.attireRoll === 0) {
+      return 'M53 128 L67 162 L75 148 L83 162 L97 128 M75 148 L75 198';
+    }
+    if (d.attireRoll === 1) {
+      return 'M54 128 L75 154 L96 128 M66 139 L84 146 L84 139 L66 146 Z';
+    }
+    return 'M57 126 L57 142 L93 142 L93 126 M75 142 L75 198';
+  }
+  if (d.cultureGroup === 'east-asia') {
+    return 'M52 128 L75 164 L98 128 M57 137 L86 180';
+  }
+  if (d.cultureGroup === 'middle-east') {
+    return 'M46 130 Q75 162 104 130 M50 140 Q75 170 100 140';
+  }
+  if (d.cultureGroup === 'south-asia') {
+    return 'M50 128 L88 186 M56 128 Q75 150 94 128';
+  }
+  return 'M48 130 Q75 154 102 130 M52 134 L44 196 M98 134 L106 196';
+}
+
+function collectMarksAndAccessoriesNodes(d: WoodcutDetails, ink: string): SvgNode[] {
+  const nodes: SvgNode[] = [];
+  if (d.markRoll === 0) {
+    nodes.push(
+      { tag: 'circle', cx: '59', cy: '86', r: '0.9', fill: ink },
+      { tag: 'circle', cx: '63', cy: '88', r: '0.9', fill: ink },
+      { tag: 'circle', cx: '87', cy: '88', r: '0.9', fill: ink },
+      { tag: 'circle', cx: '91', cy: '86', r: '0.9', fill: ink },
+    );
+  } else if (d.markRoll === 1) {
+    nodes.push({
+      tag: 'line',
+      x1: '86',
+      y1: '80',
+      x2: '93',
+      y2: '91',
+      stroke: ink,
+      strokeWidth: '1.2',
+      strokeLinecap: 'round',
+    });
+  } else if (d.markRoll === 2) {
+    nodes.push({ tag: 'circle', cx: '89', cy: '83', r: '1.4', fill: ink });
+  } else if (d.markRoll === 3) {
+    nodes.push({
+      tag: 'circle',
+      cx: '48',
+      cy: '88',
+      r: '2.6',
+      fill: 'none',
+      stroke: ink,
+      strokeWidth: '1.4',
+    });
+  } else if (d.markRoll === 4) {
+    nodes.push({
+      tag: 'path',
+      d: 'M64 59 Q75 57 86 59',
+      fill: 'none',
+      stroke: ink,
+      strokeWidth: '1.1',
+    });
+  } else if (d.markRoll === 5) {
+    nodes.push(
+      { tag: 'circle', cx: '48', cy: '88', r: '2.5', fill: 'none', stroke: ink, strokeWidth: '1.4' },
+      { tag: 'circle', cx: '102', cy: '88', r: '2.5', fill: 'none', stroke: ink, strokeWidth: '1.4' },
+    );
+  }
+  if (d.hasModernGlasses) {
+    nodes.push({
+      tag: 'path',
+      d: d.glassesRound
+        ? 'M64 76 m-8 0 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0 M86 76 m-8 0 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0 M72 76 L78 76'
+        : 'M56 71 H71 V81 H56 Z M79 71 H94 V81 H79 Z M71 76 H79',
+      fill: 'none',
+      stroke: ink,
+      strokeWidth: '1.35',
+    });
+  }
+  return nodes;
+}
+
+function buildWoodcutSvgNodes(
+  d: WoodcutDetails,
+  ink: string,
+  paper: string,
+  mid: string,
+  hatchBgId: string,
+): SvgNode[] {
+  const nodes: SvgNode[] = [
+    { tag: 'rect', x: '0', y: '0', width: '150', height: '200', fill: mid },
+    { tag: 'rect', x: '0', y: '0', width: '150', height: '200', fill: `url(#${hatchBgId})` },
+    { tag: 'path', d: 'M0 0 L88 0 L52 140 L0 165 Z', fill: paper, fillOpacity: '0.1' },
+    {
+      tag: 'path',
+      d: 'M14 200 C18 152, 42 132, 62 128 L88 128 C108 132, 132 152, 136 200 Z',
+      fill: ink,
+      stroke: paper,
+      strokeWidth: '1.5',
+    },
+    {
+      tag: 'path',
+      d: getCollarPath(d),
+      fill: 'none',
+      stroke: paper,
+      strokeWidth: '1.8',
+      strokeLinecap: 'round',
+    },
+    {
+      tag: 'path',
+      d: 'M62 108 L88 108 L89 132 L61 132 Z',
+      fill: paper,
+      stroke: ink,
+      strokeWidth: '1.6',
+    },
+    {
+      tag: 'path',
+      d: d.faceShape.path,
+      fill: paper,
+      stroke: ink,
+      strokeWidth: '2.1',
+    },
+    ...collectHairAndHeadwearNodes(d, ink, paper),
+    {
+      tag: 'path',
+      d: `${d.browPath} ${d.eyePath}`,
+      fill: 'none',
+      stroke: ink,
+      strokeWidth: '1.85',
+      strokeLinecap: 'round',
+    },
+    {
+      tag: 'path',
+      d: d.nosePath,
+      fill: 'none',
+      stroke: ink,
+      strokeWidth: '1.65',
+      strokeLinecap: 'round',
+      strokeLinejoin: 'round',
+    },
+    {
+      tag: 'path',
+      d: d.mouthPath,
+      fill: 'none',
+      stroke: ink,
+      strokeWidth: '1.8',
+      strokeLinecap: 'round',
+    },
+  ];
+
+  if (d.mustachePath) {
+    nodes.push({
+      tag: 'path',
+      d: d.mustachePath,
+      fill: 'none',
+      stroke: ink,
+      strokeWidth: '2.1',
+      strokeLinecap: 'round',
+    });
+  }
+
+  nodes.push(...collectMarksAndAccessoriesNodes(d, ink));
+  return nodes;
+}
+
+function renderSvgNode(node: SvgNode, idx: number) {
+  if (node.tag === 'rect') {
+    return <rect key={idx} x={node.x} y={node.y} width={node.width} height={node.height} fill={node.fill} />;
+  }
+  if (node.tag === 'circle') {
+    return (
+      <circle
+        key={idx}
+        cx={node.cx}
+        cy={node.cy}
+        r={node.r}
+        fill={node.fill}
+        stroke={node.stroke}
+        strokeWidth={node.strokeWidth}
+      />
+    );
+  }
+  if (node.tag === 'line') {
+    return (
+      <line
+        key={idx}
+        x1={node.x1}
+        y1={node.y1}
+        x2={node.x2}
+        y2={node.y2}
+        stroke={node.stroke}
+        strokeWidth={node.strokeWidth}
+        strokeLinecap={node.strokeLinecap}
+      />
+    );
+  }
+  return (
+    <path
+      key={idx}
+      d={node.d}
+      fill={node.fill}
+      stroke={node.stroke}
+      strokeWidth={node.strokeWidth}
+      strokeLinecap={node.strokeLinecap}
+      strokeLinejoin={node.strokeLinejoin}
+      fillOpacity={node.fillOpacity}
+    />
+  );
+}
+
+function serializeSvgAttr(name: string, value?: string): string {
+  return value === undefined ? '' : ` ${name}="${value}"`;
+}
+
+function serializeSvgNode(node: SvgNode): string {
+  if (node.tag === 'rect') {
+    return `<rect x="${node.x}" y="${node.y}" width="${node.width}" height="${node.height}" fill="${node.fill}"/>`;
+  }
+  if (node.tag === 'circle') {
+    return `<circle cx="${node.cx}" cy="${node.cy}" r="${node.r}"${serializeSvgAttr('fill', node.fill)}${serializeSvgAttr('stroke', node.stroke)}${serializeSvgAttr('stroke-width', node.strokeWidth)}/>`;
+  }
+  if (node.tag === 'line') {
+    return `<line x1="${node.x1}" y1="${node.y1}" x2="${node.x2}" y2="${node.y2}"${serializeSvgAttr('stroke', node.stroke)}${serializeSvgAttr('stroke-width', node.strokeWidth)}${serializeSvgAttr('stroke-linecap', node.strokeLinecap)}/>`;
+  }
+  return `<path d="${node.d}"${serializeSvgAttr('fill', node.fill)}${serializeSvgAttr('stroke', node.stroke)}${serializeSvgAttr('stroke-width', node.strokeWidth)}${serializeSvgAttr('stroke-linecap', node.strokeLinecap)}${serializeSvgAttr('stroke-linejoin', node.strokeLinejoin)}${serializeSvgAttr('fill-opacity', node.fillOpacity)}/>`;
+}
+
+const WOODCUT_DATA_URL_CACHE_LIMIT = 400;
+const woodcutDataUrlCache = new Map<string, string>();
+
+/**
+ * 为缩略图生成可缓存的 data:image/svg+xml 位图 URL，避免虚拟网格滚动时高频重建内联 SVG DOM。
+ */
+export function getWoodcutPortraitDataUrl(params: WoodcutPortraitParams): string {
+  const key = `${params.seed}|${params.gender}|${params.era}|${params.civilization ?? ''}|${params.cultureGroup ?? ''}|${params.portraitStyle ?? ''}|${params.inverted ? 1 : 0}`;
+  const cached = woodcutDataUrlCache.get(key);
+  if (cached) {
+    woodcutDataUrlCache.delete(key);
+    woodcutDataUrlCache.set(key, cached);
+    return cached;
+  }
+
+  const d = computeWoodcutDetails(
+    params.seed,
+    params.gender,
+    params.era,
+    params.civilization,
+    params.cultureGroup,
+    params.portraitStyle,
+  );
+  const ink = params.inverted ? '#f4f4f5' : '#18181b';
+  const paper = params.inverted ? '#111116' : '#f7f7f5';
+  const mid = params.inverted ? '#27272a' : '#262629';
+  const hatchBgId = 'wc-bg';
+  const nodes = buildWoodcutSvgNodes(d, ink, paper, mid, hatchBgId);
+
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 200">` +
+    `<defs><pattern id="${hatchBgId}" width="6" height="6" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">` +
+    `<line x1="0" y1="0" x2="0" y2="6" stroke="${ink}" stroke-width="1.1" stroke-opacity="0.32"/>` +
+    `</pattern></defs>` +
+    nodes.map(serializeSvgNode).join('') +
+    `</svg>`;
+
+  const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  if (woodcutDataUrlCache.size >= WOODCUT_DATA_URL_CACHE_LIMIT) {
+    const oldestKey = woodcutDataUrlCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      woodcutDataUrlCache.delete(oldestKey);
+    }
+  }
+  woodcutDataUrlCache.set(key, url);
+  return url;
+}
+
 /**
  * 文化圈增强版极简木刻/铜版画风 SVG 人物头像（严禁按稀有度区分风格/复杂度，保持纯轻量高性能）
  */
@@ -252,223 +721,7 @@ export const WoodcutPortrait = memo(function WoodcutPortrait({
   const ink = inverted ? '#f4f4f5' : '#18181b';
   const paper = inverted ? '#111116' : '#f7f7f5';
   const mid = inverted ? '#27272a' : '#262629';
-
-  const renderHairAndHeadwear = () => {
-    if (d.isModern) {
-      if (d.hairStyleRoll === 0) {
-        return (
-          <g>
-            <path d="M47 64 C49 44, 101 44, 103 64 C94 53, 56 53, 47 64 Z" fill={ink} stroke={ink} strokeWidth="1.4" />
-            <path d="M35 48 L115 48 M49 48 L54 22 L96 22 L101 48 Z" fill={ink} stroke={paper} strokeWidth="1.3" />
-          </g>
-        );
-      }
-      if (d.hairStyleRoll === 1) {
-        return (
-          <g>
-            <path d="M47 64 C49 45, 101 45, 103 64 C94 54, 56 54, 47 64 Z" fill={ink} stroke={ink} strokeWidth="1.4" />
-            <path d="M43 47 C46 27, 104 27, 107 47 L114 52 L42 50 Z" fill={ink} stroke={paper} strokeWidth="1.3" />
-          </g>
-        );
-      }
-      if (d.hairStyleRoll === 2) {
-        return (
-          <g>
-            <path
-              d={
-                d.isFemale
-                  ? 'M45 66 C44 40, 106 40, 105 66 L104 114 L96 114 L95 70 C85 52, 65 52, 55 70 L54 114 L46 114 Z'
-                  : 'M48 64 C48 44, 102 44, 102 64 C92 54, 58 54, 48 64 Z'
-              }
-              fill={ink}
-              stroke={ink}
-              strokeWidth="1.4"
-            />
-            <path d="M44 46 C42 26, 98 20, 108 38 C100 45, 56 49, 44 46 Z" fill={ink} stroke={paper} strokeWidth="1.3" />
-          </g>
-        );
-      }
-      return d.isFemale ? (
-        <path
-          d="M44 68 C43 32, 107 32, 106 68 C110 92, 108 118, 98 124 L95 72 C88 53, 62 53, 55 72 L52 124 C42 118, 40 92, 44 68 Z"
-          fill={ink}
-          stroke={ink}
-          strokeWidth="1.5"
-        />
-      ) : (
-        <path
-          d="M47 68 C45 34, 105 32, 103 68 C97 52, 82 47, 75 50 C63 48, 51 54, 47 68 Z"
-          fill={ink}
-          stroke={ink}
-          strokeWidth="1.5"
-        />
-      );
-    }
-
-    if (d.cultureGroup === 'east-asia') {
-      if (d.isFemale) {
-        return d.hairStyleRoll % 2 === 0 ? (
-          <g>
-            <path
-              d="M45 66 C45 34, 105 34, 105 66 C106 88, 102 108, 96 114 L94 68 C85 50, 65 50, 56 68 L54 114 C48 108, 44 88, 45 66 Z"
-              fill={ink}
-              stroke={ink}
-              strokeWidth="1.4"
-            />
-            <circle cx="75" cy="29" r="10" fill={ink} stroke={paper} strokeWidth="1.2" />
-            <line x1="56" y1="27" x2="94" y2="27" stroke={paper} strokeWidth="1.4" />
-          </g>
-        ) : (
-          <g>
-            <path d="M46 66 C46 36, 104 36, 104 66 C94 50, 56 50, 46 66 Z" fill={ink} stroke={ink} strokeWidth="1.4" />
-            <circle cx="52" cy="36" r="8" fill={ink} stroke={paper} strokeWidth="1.2" />
-            <circle cx="98" cy="36" r="8" fill={ink} stroke={paper} strokeWidth="1.2" />
-          </g>
-        );
-      }
-      return d.hairStyleRoll % 2 === 0 ? (
-        <g>
-          <path d="M47 64 C47 36, 103 36, 103 64 C96 52, 54 52, 47 64 Z" fill={ink} stroke={ink} strokeWidth="1.4" />
-          <path d="M64 38 L66 20 L84 20 L86 38 Z" fill={ink} stroke={paper} strokeWidth="1.2" />
-        </g>
-      ) : (
-        <g>
-          <path d="M47 64 C47 36, 103 36, 103 64 C96 52, 54 52, 47 64 Z" fill={ink} stroke={ink} strokeWidth="1.4" />
-          <path d="M53 42 L56 23 L94 23 L97 42 Z M44 34 L106 34" fill={ink} stroke={paper} strokeWidth="1.2" />
-        </g>
-      );
-    }
-
-    if (d.cultureGroup === 'middle-east') {
-      return d.hairStyleRoll % 2 === 0 ? (
-        <g>
-          <path
-            d="M40 58 C42 28, 108 28, 110 58 L118 122 L97 122 L99 66 C92 49, 58 49, 51 66 L53 122 L32 122 Z"
-            fill={ink}
-            stroke={paper}
-            strokeWidth="1.3"
-          />
-          <line x1="39" y1="78" x2="49" y2="78" stroke={paper} strokeWidth="1.2" />
-          <line x1="101" y1="78" x2="111" y2="78" stroke={paper} strokeWidth="1.2" />
-          <line x1="36" y1="96" x2="50" y2="96" stroke={paper} strokeWidth="1.2" />
-          <line x1="100" y1="96" x2="114" y2="96" stroke={paper} strokeWidth="1.2" />
-        </g>
-      ) : (
-        <g>
-          <path d="M47 64 C48 44, 102 44, 103 64 C93 52, 57 52, 47 64 Z" fill={ink} />
-          <path d="M44 50 C42 22, 108 22, 106 50 C92 43, 58 43, 44 50 Z" fill={ink} stroke={paper} strokeWidth="1.3" />
-          <path d="M48 39 Q75 45 102 39" fill="none" stroke={paper} strokeWidth="1.3" />
-        </g>
-      );
-    }
-
-    if (d.cultureGroup === 'south-asia') {
-      return d.isFemale ? (
-        <g>
-          <path
-            d="M44 66 C43 32, 107 32, 106 66 L108 118 L97 118 L96 68 C87 50, 63 50, 54 68 L53 118 L42 118 Z"
-            fill={ink}
-            stroke={paper}
-            strokeWidth="1.2"
-          />
-          <circle cx="75" cy="60" r="2.2" fill={ink} />
-        </g>
-      ) : (
-        <g>
-          <path d="M48 64 C49 44, 101 44, 102 64 C93 53, 57 53, 48 64 Z" fill={ink} />
-          <path d="M43 52 C41 21, 109 21, 107 52 C92 45, 58 45, 43 52 Z" fill={ink} stroke={paper} strokeWidth="1.3" />
-          <path d="M51 31 Q75 42 99 31" fill="none" stroke={paper} strokeWidth="1.2" />
-        </g>
-      );
-    }
-
-    return (
-      <g>
-        <path
-          d={
-            d.isFemale
-              ? 'M43 68 C40 34, 110 34, 107 68 C110 92, 106 116, 97 120 L95 70 C87 51, 63 51, 55 70 L53 120 C44 116, 40 92, 43 68 Z'
-              : 'M46 66 C42 40, 108 40, 104 66 C97 53, 53 53, 46 66 Z'
-          }
-          fill={ink}
-          stroke={ink}
-          strokeWidth="1.4"
-        />
-        {d.hairStyleRoll % 2 === 0 && (
-          <path
-            d="M47 46 Q56 35 66 39 M84 39 Q94 35 103 46"
-            fill="none"
-            stroke={paper}
-            strokeWidth="1.7"
-            strokeLinecap="round"
-          />
-        )}
-      </g>
-    );
-  };
-
-  const renderCollar = () => {
-    if (d.isModern) {
-      if (d.attireRoll === 0) {
-        return 'M53 128 L67 162 L75 148 L83 162 L97 128 M75 148 L75 198';
-      }
-      if (d.attireRoll === 1) {
-        return 'M54 128 L75 154 L96 128 M66 139 L84 146 L84 139 L66 146 Z';
-      }
-      return 'M57 126 L57 142 L93 142 L93 126 M75 142 L75 198';
-    }
-    if (d.cultureGroup === 'east-asia') {
-      return 'M52 128 L75 164 L98 128 M57 137 L86 180';
-    }
-    if (d.cultureGroup === 'middle-east') {
-      return 'M46 130 Q75 162 104 130 M50 140 Q75 170 100 140';
-    }
-    if (d.cultureGroup === 'south-asia') {
-      return 'M50 128 L88 186 M56 128 Q75 150 94 128';
-    }
-    return 'M48 130 Q75 154 102 130 M52 134 L44 196 M98 134 L106 196';
-  };
-
-  const renderMarksAndAccessories = () => (
-    <g>
-      {d.markRoll === 0 && (
-        <g fill={ink}>
-          <circle cx="59" cy="86" r="0.9" />
-          <circle cx="63" cy="88" r="0.9" />
-          <circle cx="87" cy="88" r="0.9" />
-          <circle cx="91" cy="86" r="0.9" />
-        </g>
-      )}
-      {d.markRoll === 1 && (
-        <line x1="86" y1="80" x2="93" y2="91" stroke={ink} strokeWidth="1.2" strokeLinecap="round" />
-      )}
-      {d.markRoll === 2 && <circle cx="89" cy="83" r="1.4" fill={ink} />}
-      {d.markRoll === 3 && (
-        <circle cx="48" cy="88" r="2.6" fill="none" stroke={ink} strokeWidth="1.4" />
-      )}
-      {d.markRoll === 4 && (
-        <path d="M64 59 Q75 57 86 59" fill="none" stroke={ink} strokeWidth="1.1" />
-      )}
-      {d.markRoll === 5 && (
-        <g fill="none" stroke={ink} strokeWidth="1.4">
-          <circle cx="48" cy="88" r="2.5" />
-          <circle cx="102" cy="88" r="2.5" />
-        </g>
-      )}
-      {d.hasModernGlasses && (
-        <path
-          d={
-            d.glassesRound
-              ? 'M64 76 m-8 0 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0 M86 76 m-8 0 a8 6 0 1 0 16 0 a8 6 0 1 0 -16 0 M72 76 L78 76'
-              : 'M56 71 H71 V81 H56 Z M79 71 H94 V81 H79 Z M71 76 H79'
-          }
-          fill="none"
-          stroke={ink}
-          strokeWidth="1.35"
-        />
-      )}
-    </g>
-  );
+  const nodes = buildWoodcutSvgNodes(d, ink, paper, mid, hatchBgId);
 
   return (
     <svg
@@ -491,58 +744,7 @@ export const WoodcutPortrait = memo(function WoodcutPortrait({
         </pattern>
       </defs>
 
-      <rect x="0" y="0" width="150" height="200" fill={mid} />
-      <rect x="0" y="0" width="150" height="200" fill={`url(#${hatchBgId})`} />
-      <path d="M0 0 L88 0 L52 140 L0 165 Z" fill={paper} fillOpacity="0.1" />
-
-      <path
-        d="M14 200 C18 152, 42 132, 62 128 L88 128 C108 132, 132 152, 136 200 Z"
-        fill={ink}
-        stroke={paper}
-        strokeWidth="1.5"
-      />
-      <path d={renderCollar()} fill="none" stroke={paper} strokeWidth="1.8" strokeLinecap="round" />
-
-      <path d="M62 108 L88 108 L89 132 L61 132 Z" fill={paper} stroke={ink} strokeWidth="1.6" />
-
-      <path d={d.faceShape.path} fill={paper} stroke={ink} strokeWidth="2.1" />
-
-      {renderHairAndHeadwear()}
-
-      <path
-        d={`${d.browPath} ${d.eyePath}`}
-        fill="none"
-        stroke={ink}
-        strokeWidth="1.85"
-        strokeLinecap="round"
-      />
-      <path
-        d={d.nosePath}
-        fill="none"
-        stroke={ink}
-        strokeWidth="1.65"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d={d.mouthPath}
-        fill="none"
-        stroke={ink}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-
-      {d.mustachePath && (
-        <path
-          d={d.mustachePath}
-          fill="none"
-          stroke={ink}
-          strokeWidth="2.1"
-          strokeLinecap="round"
-        />
-      )}
-
-      {renderMarksAndAccessories()}
+      {nodes.map(renderSvgNode)}
     </svg>
   );
 });
