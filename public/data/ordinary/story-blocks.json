@@ -1,6 +1,25 @@
 {
   "openings": [
     {
+      "id": "op-ai-mxhw9yq4-0",
+      "text": "{civilization}的集市刚开张，",
+      "allowedEras": "all",
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": [
+        "D",
+        "C",
+        "B",
+        "A"
+      ],
+      "statMods": {},
+      "talentTags": [
+        "social",
+        "trade"
+      ]
+    },
+    {
       "id": "op-ai-mxdogqbe-0",
       "text": "身为{occupation}的你每日起早贪黑，",
       "allowedEras": [
@@ -796,6 +815,27 @@
     }
   ],
   "events": [
+    {
+      "id": "ev-ai-mxhw9yq4-0",
+      "text": "你替{occupation}挑陶罐，却被酱香带偏，",
+      "allowedEras": "all",
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": [
+        "D",
+        "C",
+        "B",
+        "A"
+      ],
+      "statMods": {
+        "luck": 1
+      },
+      "talentTags": [
+        "foodie",
+        "unlucky"
+      ]
+    },
     {
       "id": "ev-ai-mxdogqbe-0",
       "text": "顾客嫌弃你的手艺不够精湛，",
@@ -2379,6 +2419,25 @@
     }
   ],
   "closings": [
+    {
+      "id": "cl-ai-mxhw9yq4-0",
+      "text": "最后只抱回一坛腌菜和满身酸香。",
+      "allowedEras": "all",
+      "allowedCultures": [
+        "east-asia"
+      ],
+      "allowedRarities": [
+        "D",
+        "C",
+        "B",
+        "A"
+      ],
+      "statMods": {},
+      "talentTags": [
+        "foodie",
+        "survival"
+      ]
+    },
     {
       "id": "cl-ai-mxdogqbe-0",
       "text": "你只好默默多送了一把葱。",

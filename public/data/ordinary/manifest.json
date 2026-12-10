@@ -1,18 +1,18 @@
 {
-  "version": "0e504f63",
-  "gameVersion": "1.4.2",
-  "generatedAt": 1796672681719,
+  "version": "da025dfd",
+  "gameVersion": "1.4.3",
+  "generatedAt": 1796936129285,
   "counts": {
     "eras": 6,
-    "civilizations": 12,
-    "surnames": 156,
-    "maleGiven": 141,
-    "femaleGiven": 140,
-    "occupations": 148,
-    "openings": 49,
-    "events": 89,
-    "closings": 49,
-    "talents": 220
+    "civilizations": 13,
+    "surnames": 187,
+    "maleGiven": 170,
+    "femaleGiven": 166,
+    "occupations": 150,
+    "openings": 50,
+    "events": 90,
+    "closings": 50,
+    "talents": 223
   },
   "files": {
     "eras": {
@@ -21,19 +21,19 @@
     },
     "civilizations": {
       "path": "data/ordinary/civilizations.json",
-      "hash": "73e1f04d"
+      "hash": "bf15ba22"
     },
     "occupations": {
       "path": "data/ordinary/occupations.json",
-      "hash": "2819ebd6"
+      "hash": "5c4175d8"
     },
     "storyBlocks": {
       "path": "data/ordinary/story-blocks.json",
-      "hash": "7060b432"
+      "hash": "e6857845"
     },
     "talents": {
       "path": "data/ordinary/talents.json",
-      "hash": "295c49c9"
+      "hash": "f49c7258"
     }
   }
 }

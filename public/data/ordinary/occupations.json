@@ -1,5 +1,26 @@
 [
   {
+    "id": "occ-mxhxbmn8",
+    "name": "介错人",
+    "allowedEras": [
+      "古典"
+    ],
+    "allowedCultures": "all",
+    "tier": "elite"
+  },
+  {
+    "id": "occ-ai-mxhw9yq4-1",
+    "name": "酱库管事",
+    "allowedEras": [
+      "古代",
+      "近代"
+    ],
+    "allowedCultures": [
+      "east-asia"
+    ],
+    "tier": "common"
+  },
+  {
     "id": "occ-ai-mxdogqbe-0",
     "name": "走方郎中",
     "allowedEras": [

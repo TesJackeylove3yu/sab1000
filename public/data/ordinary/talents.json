@@ -1,5 +1,31 @@
 [
   {
+    "id": "t-mxhxajzi",
+    "name": "原神高手",
+    "grade": "B",
+    "tags": [
+      "wit"
+    ]
+  },
+  {
+    "id": "tal-ai-mxhw9yq4-0",
+    "name": "酱缸守护",
+    "grade": "C",
+    "tags": [
+      "foodie",
+      "endurance"
+    ]
+  },
+  {
+    "id": "tal-ai-mxhw9yq4-1",
+    "name": "韩纸修补",
+    "grade": "D",
+    "tags": [
+      "craft",
+      "focus"
+    ]
+  },
+  {
     "id": "tal-ai-mxdogqbe-0",
     "name": "逢吃必胖",
     "grade": "F",

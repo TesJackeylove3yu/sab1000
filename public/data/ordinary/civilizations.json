@@ -57,7 +57,7 @@
           },
           {
             "cn": "吴",
-            "orig": "New"
+            "orig": "Wu"
           }
         ],
         "maleGiven": [
@@ -180,8 +180,16 @@
             "orig": "Wang"
           },
           {
-            "cn": "屎",
-            "orig": "New"
+            "cn": "史",
+            "orig": "Shi"
+          },
+          {
+            "cn": "姜",
+            "orig": "Jiang"
+          },
+          {
+            "cn": "吴",
+            "orig": "Wu"
           }
         ],
         "maleGiven": [
@@ -222,8 +230,32 @@
             "orig": "Xiangyang"
           },
           {
-            "cn": "潮君",
-            "orig": "New"
+            "cn": "潮军",
+            "orig": "Shaojun"
+          },
+          {
+            "cn": "顺飞",
+            "orig": "Shunfei"
+          },
+          {
+            "cn": "思远",
+            "orig": "Siyuan"
+          },
+          {
+            "cn": "韩一",
+            "orig": "Hanyi"
+          },
+          {
+            "cn": "嘉豪",
+            "orig": "Jiahao"
+          },
+          {
+            "cn": "灏",
+            "orig": "Hao"
+          },
+          {
+            "cn": "海东",
+            "orig": "Haidong"
           }
         ],
         "femaleGiven": [
@@ -262,6 +294,22 @@
           {
             "cn": "若琳",
             "orig": "Ruolin"
+          },
+          {
+            "cn": "莉",
+            "orig": "Li"
+          },
+          {
+            "cn": "子歌",
+            "orig": "Zige"
+          },
+          {
+            "cn": "嘉欣",
+            "orig": "Jiaxin"
+          },
+          {
+            "cn": "安妮",
+            "orig": "Anni"
           }
         ]
       }
@@ -2104,6 +2152,333 @@
           {
             "cn": "玛雅",
             "orig": "Maya"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "id": "korea",
+    "civilization": "韩国",
+    "nameOrder": "family-first",
+    "cultureGroup": "east-asia",
+    "portraitStyle": "east-asia",
+    "allowedEras": [
+      "古代",
+      "近代",
+      "现代",
+      "当代"
+    ],
+    "names": {
+      "ancient": {
+        "surnames": [
+          {
+            "cn": "金",
+            "orig": "Kim"
+          },
+          {
+            "cn": "李",
+            "orig": "Lee"
+          },
+          {
+            "cn": "朴",
+            "orig": "Park"
+          },
+          {
+            "cn": "崔",
+            "orig": "Choi"
+          },
+          {
+            "cn": "郑",
+            "orig": "Jung"
+          },
+          {
+            "cn": "姜",
+            "orig": "Kang"
+          },
+          {
+            "cn": "赵",
+            "orig": "Cho"
+          },
+          {
+            "cn": "尹",
+            "orig": "Yoon"
+          },
+          {
+            "cn": "张",
+            "orig": "Jang"
+          },
+          {
+            "cn": "林",
+            "orig": "Lim"
+          },
+          {
+            "cn": "韩",
+            "orig": "Han"
+          },
+          {
+            "cn": "吴",
+            "orig": "Oh"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "建",
+            "orig": "Geon"
+          },
+          {
+            "cn": "仁",
+            "orig": "In"
+          },
+          {
+            "cn": "武",
+            "orig": "Mu"
+          },
+          {
+            "cn": "哲民",
+            "orig": "Cheol"
+          },
+          {
+            "cn": "成",
+            "orig": "Sung"
+          },
+          {
+            "cn": "贤",
+            "orig": "Hyun"
+          },
+          {
+            "cn": "俊",
+            "orig": "Jun"
+          },
+          {
+            "cn": "勇浩",
+            "orig": "Yong"
+          },
+          {
+            "cn": "",
+            "orig": ""
+          },
+          {
+            "cn": "",
+            "orig": ""
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "玉智",
+            "orig": "Ok"
+          },
+          {
+            "cn": "英",
+            "orig": "Yeong"
+          },
+          {
+            "cn": "花",
+            "orig": "Hwa"
+          },
+          {
+            "cn": "莲",
+            "orig": "Ryeon"
+          },
+          {
+            "cn": "淑",
+            "orig": "Sook"
+          },
+          {
+            "cn": "姬",
+            "orig": "Hee"
+          },
+          {
+            "cn": "月元",
+            "orig": "Wol"
+          },
+          {
+            "cn": "香",
+            "orig": "Hyang"
+          },
+          {
+            "cn": "",
+            "orig": ""
+          },
+          {
+            "cn": "",
+            "orig": ""
+          }
+        ]
+      },
+      "modern": {
+        "surnames": [
+          {
+            "cn": "金",
+            "orig": "Kim"
+          },
+          {
+            "cn": "李",
+            "orig": "Lee"
+          },
+          {
+            "cn": "朴",
+            "orig": "Park"
+          },
+          {
+            "cn": "崔",
+            "orig": "Choi"
+          },
+          {
+            "cn": "郑",
+            "orig": "Jung"
+          },
+          {
+            "cn": "姜",
+            "orig": "Kang"
+          },
+          {
+            "cn": "赵",
+            "orig": "Cho"
+          },
+          {
+            "cn": "尹",
+            "orig": "Yoon"
+          },
+          {
+            "cn": "张",
+            "orig": "Jang"
+          },
+          {
+            "cn": "林",
+            "orig": "Lim"
+          },
+          {
+            "cn": "韩",
+            "orig": "Han"
+          },
+          {
+            "cn": "吴",
+            "orig": "Oh"
+          },
+          {
+            "cn": "文",
+            "orig": "Mun"
+          },
+          {
+            "cn": "孙",
+            "orig": "Son"
+          },
+          {
+            "cn": "柳",
+            "orig": "Ryu"
+          },
+          {
+            "cn": "车",
+            "orig": "Cha"
+          },
+          {
+            "cn": "芮",
+            "orig": "Rui"
+          }
+        ],
+        "maleGiven": [
+          {
+            "cn": "俊浩",
+            "orig": "Jun-ho"
+          },
+          {
+            "cn": "民俊",
+            "orig": "Min-jun"
+          },
+          {
+            "cn": "志勋",
+            "orig": "Ji-hoon"
+          },
+          {
+            "cn": "贤宇",
+            "orig": "Hyun-woo"
+          },
+          {
+            "cn": "东贤",
+            "orig": "Dong-hyun"
+          },
+          {
+            "cn": "成民",
+            "orig": "Sung-min"
+          },
+          {
+            "cn": "在赫",
+            "orig": "Jae-hyuk"
+          },
+          {
+            "cn": "宇彬",
+            "orig": "Woo-bin"
+          },
+          {
+            "cn": "泰明",
+            "orig": "Tae-myung"
+          },
+          {
+            "cn": "承贤",
+            "orig": "Seung-hyun"
+          },
+          {
+            "cn": "在明",
+            "orig": "Jae-myung"
+          },
+          {
+            "cn": "俊汐",
+            "orig": "Jun-seok"
+          },
+          {
+            "cn": "智星",
+            "orig": "Ji-sung"
+          }
+        ],
+        "femaleGiven": [
+          {
+            "cn": "瑞妍",
+            "orig": "Seo-yeon"
+          },
+          {
+            "cn": "智秀",
+            "orig": "Ji-soo"
+          },
+          {
+            "cn": "敏英",
+            "orig": "Min-young"
+          },
+          {
+            "cn": "伊莉斯",
+            "orig": "Iris"
+          },
+          {
+            "cn": "恩彩",
+            "orig": "Eun-chae"
+          },
+          {
+            "cn": "多恩",
+            "orig": "Da-eun"
+          },
+          {
+            "cn": "艺珍",
+            "orig": "Ye-jin"
+          },
+          {
+            "cn": "秀雅",
+            "orig": "Soo-ah"
+          },
+          {
+            "cn": "雅琳",
+            "orig": "Ah-rin"
+          },
+          {
+            "cn": "海仁",
+            "orig": "Hae-in"
+          },
+          {
+            "cn": "彩英",
+            "orig": "Chae-young"
+          },
+          {
+            "cn": "元英",
+            "orig": "Won-young"
           }
         ]
       }
