@@ -3,13 +3,20 @@ import { specialCardToHumanCard } from '../services/specialLoader';
 import { CelebrityTemplate, HumanCard } from '../types/card';
 import { SpecialCardRuntime } from '../types/specialCard';
 import { generateOrdinaryCard } from './ordinaryGenerator';
-import { isCardSellable } from './pricing';
 import { createCardUid, generateUniqueSerialNumber, pickRandom } from './randomUtils';
 
 export const SYNTHESIS_MIN_CARDS = 2;
 export const SYNTHESIS_MAX_CARDS = 4;
 export const SYNTHESIS_MAX_RATE = 0.8;
-export const SYNTHESIS_FAIL_REFUND_RATIO = 0.7;
+export const SYNTHESIS_MAX_COST = 1500;
+
+const SYNTHESIS_COST_PROFILE: Readonly<
+  Record<2 | 3 | 4, { base: number; swing: number }>
+> = {
+  2: { base: 250, swing: 150 },
+  3: { base: 500, swing: 175 },
+  4: { base: 1000, swing: 200 },
+};
 
 export type SynthesisRarity = 'S' | 'F';
 
@@ -34,6 +41,7 @@ export interface SynthesisValidationResult {
 
 export interface ExecuteSynthesisInput {
   selectedCards: readonly HumanCard[];
+  playerGold?: number;
   specialCards?: readonly SpecialCardRuntime[];
   celebrities?: readonly CelebrityTemplate[];
   discoveredSpecialIds?: ReadonlySet<string> | readonly string[];
@@ -52,6 +60,7 @@ export type ExecuteSynthesisResult =
       succeeded: true;
       rarity: SynthesisRarity;
       consumedUids: string[];
+      costGold: number;
       resultCard: HumanCard;
       rewardedType: 'new-special' | 'completed-fallback-d';
     }
@@ -60,7 +69,7 @@ export type ExecuteSynthesisResult =
       succeeded: false;
       rarity: SynthesisRarity;
       consumedUids: string[];
-      refundGold: number;
+      costGold: number;
     };
 
 export function validateSynthesisSelection(
@@ -124,14 +133,28 @@ export function computeSynthesisSuccessRate(
   return Math.min(SYNTHESIS_MAX_RATE, baseRate + scoreBonus);
 }
 
-export function computeSynthesisFailRefund(
-  cards: readonly Pick<HumanCard, 'rarity' | 'goldValue'>[],
+/**
+ * 合成手续费计算：
+ * - 2 张基准 250G（±150G）、3 张基准 500G（±175G）、4 张基准 1000G（±200G）；
+ * - 投入卡牌总评分越高，对应档位内的花费越高，严格上限 1500G。
+ */
+export function computeSynthesisCost(
+  cards: readonly Pick<HumanCard, 'rarity' | 'totalScore'>[],
 ): number {
-  const totalSellGold = cards.reduce(
-    (sum, c) => sum + (isCardSellable(c) ? Math.max(0, c.goldValue) : 0),
-    0,
-  );
-  return Math.round(totalSellGold * SYNTHESIS_FAIL_REFUND_RATIO);
+  const count = cards.length;
+  if (count !== 2 && count !== 3 && count !== 4) {
+    return 0;
+  }
+  const firstRarity: SynthesisRarity = cards[0]?.rarity === 'F' ? 'F' : 'S';
+  const profile = SYNTHESIS_COST_PROFILE[count];
+  const avgScore =
+    cards.reduce((sum, c) => sum + (Number.isFinite(c.totalScore) ? c.totalScore : 0), 0) /
+    count;
+  const band = SYNTHESIS_SCORE_BANDS[firstRarity];
+  const span = Math.max(1, band.max - band.min);
+  const normalized = Math.max(0, Math.min(1, (avgScore - band.min) / span));
+  const rawCost = profile.base + (normalized - 0.5) * 2 * profile.swing;
+  return Math.max(0, Math.min(SYNTHESIS_MAX_COST, Math.round(rawCost)));
 }
 
 export function executeSynthesis(input: ExecuteSynthesisInput): ExecuteSynthesisResult {
@@ -146,6 +169,15 @@ export function executeSynthesis(input: ExecuteSynthesisInput): ExecuteSynthesis
   }
 
   const rarity = validation.rarity;
+  const costGold = computeSynthesisCost(input.selectedCards);
+  if (typeof input.playerGold === 'number' && input.playerGold < costGold) {
+    const shortfall = costGold - Math.max(0, input.playerGold);
+    return {
+      ok: false,
+      error: `金币不足，还差 ${shortfall} G`,
+    };
+  }
+
   const consumedUids = input.selectedCards.map((c) => c.uid);
   const successRate = computeSynthesisSuccessRate(input.selectedCards);
 
@@ -155,7 +187,7 @@ export function executeSynthesis(input: ExecuteSynthesisInput): ExecuteSynthesis
       succeeded: false,
       rarity,
       consumedUids,
-      refundGold: computeSynthesisFailRefund(input.selectedCards),
+      costGold,
     };
   }
 
@@ -185,6 +217,7 @@ export function executeSynthesis(input: ExecuteSynthesisInput): ExecuteSynthesis
         succeeded: true,
         rarity,
         consumedUids,
+        costGold,
         resultCard: card,
         rewardedType: 'new-special',
       };
@@ -201,6 +234,7 @@ export function executeSynthesis(input: ExecuteSynthesisInput): ExecuteSynthesis
       succeeded: true,
       rarity,
       consumedUids,
+      costGold,
       resultCard: fallbackD,
       rewardedType: 'completed-fallback-d',
     };
@@ -225,6 +259,7 @@ export function executeSynthesis(input: ExecuteSynthesisInput): ExecuteSynthesis
       succeeded: true,
       rarity,
       consumedUids,
+      costGold,
       resultCard: card,
       rewardedType: 'new-special',
     };
@@ -240,6 +275,7 @@ export function executeSynthesis(input: ExecuteSynthesisInput): ExecuteSynthesis
     succeeded: true,
     rarity,
     consumedUids,
+    costGold,
     resultCard: fallbackD,
     rewardedType: 'completed-fallback-d',
   };

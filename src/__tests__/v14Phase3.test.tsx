@@ -163,21 +163,66 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     expect(synthesisEngine.validateSynthesisSelection([sLow, sHigh]).valid).toBe(true);
   });
 
-  it('produces undiscovered special card on success, falls back to D card when pool completed, and refunds 70% G on failure', () => {
+  it('produces undiscovered special card on success, falls back to D card when pool completed, charges floating cost <= 1500G with 0 refund on failure', () => {
     const specials = makeSpecials();
-    const sLow = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000001', uid: 'sl1' }); // 47G
-    const sHigh = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000002', uid: 'sh1' }); // 94G
-    const fLow = specialCardToHumanCard(specials[3]!, { serialNumber: '000000000003', uid: 'fl1' }); // 0G
+    const sLow = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000001', uid: 'sl1' }); // totalScore 67
+    const sHigh = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000002', uid: 'sh1' }); // totalScore 100
+    const fLow = specialCardToHumanCard(specials[3]!, { serialNumber: '000000000003', uid: 'fl1' }); // totalScore 0
+    const fHigh = specialCardToHumanCard(specials[4]!, { serialNumber: '000000000004', uid: 'fh1' }); // totalScore 102
 
-    // Success -> undiscovered S card (`s-target-new`)
+    // Cost scales monotonically with card count (2/3/4 -> ~250/500/1000) and totalScore, capped <= 1500
+    expect(synthesisEngine.computeSynthesisCost([sLow])).toBe(0);
+    const sCost2Low = synthesisEngine.computeSynthesisCost([sLow, sLow]);
+    const sCost2Mid = synthesisEngine.computeSynthesisCost([sLow, sHigh]);
+    const sCost2High = synthesisEngine.computeSynthesisCost([sHigh, sHigh]);
+    expect(sCost2Low).toBe(100);
+    expect(sCost2Mid).toBe(250);
+    expect(sCost2High).toBe(400);
+    expect(sCost2Low).toBeLessThan(sCost2Mid);
+    expect(sCost2Mid).toBeLessThan(sCost2High);
+
+    const sCost3Mid = synthesisEngine.computeSynthesisCost([sLow, sHigh, { ...sLow, totalScore: 83.5 }]);
+    expect(sCost3Mid).toBeGreaterThanOrEqual(490);
+    expect(sCost3Mid).toBeLessThanOrEqual(510);
+
+    const sCost4High = synthesisEngine.computeSynthesisCost([sHigh, sHigh, sHigh, sHigh]);
+    expect(sCost4High).toBe(1200);
+    expect(sCost4High).toBeLessThanOrEqual(1500);
+
+    const fCost4Low = synthesisEngine.computeSynthesisCost([fLow, fLow, fLow, fLow]);
+    const fCost4High = synthesisEngine.computeSynthesisCost([fHigh, fHigh, fHigh, fHigh]);
+    expect(fCost4Low).toBe(800);
+    expect(fCost4High).toBe(1200);
+    const cappedHighCost = synthesisEngine.computeSynthesisCost([
+      { ...sHigh, totalScore: 999 },
+      { ...sHigh, totalScore: 999 },
+      { ...sHigh, totalScore: 999 },
+      { ...sHigh, totalScore: 999 },
+    ]);
+    expect(cappedHighCost).toBe(1200);
+    expect(cappedHighCost).toBeLessThanOrEqual(synthesisEngine.SYNTHESIS_MAX_COST);
+
+    // Insufficient player gold blocks synthesis cleanly
+    const poorRes = synthesisEngine.executeSynthesis({
+      selectedCards: [sLow, sHigh],
+      playerGold: 249,
+      specialCards: specials,
+      discoveredSpecialIds: ['s-low', 's-high'],
+      rng: () => 0.05,
+    });
+    expect(poorRes).toEqual({ ok: false, error: '金币不足，还差 1 G' });
+
+    // Success -> undiscovered S card (`s-target-new`) and charges costGold
     const successRes = synthesisEngine.executeSynthesis({
       selectedCards: [sLow, sHigh],
+      playerGold: 500,
       specialCards: specials,
       discoveredSpecialIds: ['s-low', 's-high'],
       rng: () => 0.05,
     });
     expect(successRes.ok).toBe(true);
     if (successRes.ok && successRes.succeeded) {
+      expect(successRes.costGold).toBe(250);
       expect(successRes.rewardedType).toBe('new-special');
       expect(successRes.resultCard.templateId).toBe('s-target-new');
       expect(successRes.resultCard.isNew).toBe(true);
@@ -197,39 +242,53 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
       expect(fallbackRes.resultCard.isCelebrity).toBe(false);
     }
 
-    // Failure with S cards: Math.round((47 + 94) * 0.7) = 99 G
+    // Failure with S cards: charges 250G with NO gold refund
     const failSRes = synthesisEngine.executeSynthesis({
       selectedCards: [sLow, sHigh],
+      playerGold: 500,
       specialCards: specials,
       discoveredSpecialIds: ['s-low', 's-high'],
       rng: () => 0.99,
     });
     expect(failSRes.ok).toBe(true);
     if (failSRes.ok && !failSRes.succeeded) {
-      expect(failSRes.refundGold).toBe(99);
+      expect(failSRes.costGold).toBe(250);
+      expect('refundGold' in failSRes).toBe(false);
     }
 
-    // Failure with F cards (0 G): 0 G
+    // Failure with F cards: charges 100G with NO gold refund
     const fLow2 = { ...fLow, uid: 'fl2' };
     const failFRes = synthesisEngine.executeSynthesis({
       selectedCards: [fLow, fLow2],
+      playerGold: 500,
       specialCards: specials,
       discoveredSpecialIds: ['f-low'],
       rng: () => 0.99,
     });
     expect(failFRes.ok).toBe(true);
     if (failFRes.ok && !failFRes.succeeded) {
-      expect(failFRes.refundGold).toBe(0);
+      expect(failFRes.costGold).toBe(100);
     }
   });
 
-  it('renders 4th tab 合成 cleanly without exposing percentages, enforces slot locking, shows claim overlay & failure dialog', async () => {
+  it('renders 4th tab 合成 cleanly with live fee, duplicate score grouping, claim overlay & failure dialog', async () => {
     const specials = makeSpecials();
-    const s1 = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000011', uid: 'u-s1' });
-    const s2 = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000012', uid: 'u-s2' });
+    const s1 = {
+      ...specialCardToHumanCard(specials[0]!, { serialNumber: '000000000011', uid: 'u-s1' }),
+      obtainedAt: 1000,
+    };
+    const sHighDupA = {
+      ...specialCardToHumanCard(specials[1]!, { serialNumber: '000000000015', uid: 'u-sh-1' }),
+      obtainedAt: 500,
+    };
+    const sHighDupB = {
+      ...specialCardToHumanCard(specials[1]!, { serialNumber: '000000000016', uid: 'u-sh-2' }),
+      obtainedAt: 3000,
+    };
     const sLocked = {
       ...specialCardToHumanCard(specials[0]!, { serialNumber: '000000000013', uid: 'u-s-locked' }),
       isLocked: true,
+      obtainedAt: 2000,
     };
     const f1 = specialCardToHumanCard(specials[3]!, { serialNumber: '000000000014', uid: 'u-f1' });
 
@@ -237,8 +296,8 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     useGameStore.getState().setSpecialLibrary(libIndex);
     useGameStore.setState({
       hydrated: true,
-      gold: 100,
-      collection: [s1, s2, sLocked, f1],
+      gold: 1000,
+      collection: [s1, sHighDupA, sLocked, f1, sHighDupB],
       discoveredSpecialIds: ['s-low', 's-high', 'f-low'],
     });
 
@@ -247,9 +306,19 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     const synthesisView = screen.getByTestId('synthesis-view');
     expect(synthesisView).toBeInTheDocument();
 
+    // 标题改为「合成」且神/区数量紧贴其右侧，不含解释性小字
+    const heading = within(synthesisView).getByRole('heading', { level: 1 });
+    expect(heading).toHaveTextContent('合成');
+    expect(heading.textContent?.trim()).toBe('合成');
+    expect(synthesisView.textContent).not.toContain('人物合成');
+    expect(synthesisView.textContent).not.toContain('投入 2~4 张同档');
+    expect(heading.parentElement?.textContent).toContain('神 4');
+    expect(heading.parentElement?.textContent).toContain('区 1');
+
     // 严禁在合成页展示任何概率/百分比字符
     expect(synthesisView.textContent).not.toMatch(/%|概率|保底|出率/);
     expect(screen.getByTestId('synthesis-submit-btn')).toBeDisabled();
+    expect(screen.getByTestId('synthesis-submit-btn')).toHaveTextContent('开始合成');
 
     // 已锁定卡牌覆有遮罩，点击不能放入槽位
     expect(screen.getByTestId('synthesis-locked-mask-u-s-locked')).toBeInTheDocument();
@@ -261,14 +330,20 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     expect(navButtons.map((b) => b.textContent?.trim())).toEqual(['商店', '开包', '库存', '合成']);
     expect(document.querySelector('.s-holo-sweep, .s-holo-sheen, .s-holo-sweep-grid')).toBeNull();
 
-    // 重复筛选仅显示库存中至少 2 张的 S/F 卡
+    // 重复筛选：按同卡聚合且从高分到低分排列（s-high 100分两组相连在前，s-low 67分含锁定组相连在后，非重复 f1 过滤）
     fireEvent.click(screen.getByTestId('synthesis-filter-dup'));
-    expect(screen.queryByTestId('synthesis-picker-card-u-s1')).toBeInTheDocument();
-    expect(screen.queryByTestId('synthesis-picker-card-u-s-locked')).toBeInTheDocument();
-    expect(screen.queryByTestId('synthesis-picker-card-u-s2')).not.toBeInTheDocument();
+    const dupOrder = Array.from(
+      screen.getByTestId('synthesis-card-grid').querySelectorAll('[data-testid^="synthesis-picker-card-"]'),
+    ).map((el) => el.getAttribute('data-testid'));
+    expect(dupOrder).toEqual([
+      'synthesis-picker-card-u-sh-2',
+      'synthesis-picker-card-u-sh-1',
+      'synthesis-picker-card-u-s1',
+      'synthesis-picker-card-u-s-locked',
+    ]);
     expect(screen.queryByTestId('synthesis-picker-card-u-f1')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('synthesis-filter-all'));
-    expect(screen.queryByTestId('synthesis-picker-card-u-s2')).toBeInTheDocument();
+    expect(screen.queryByTestId('synthesis-picker-card-u-f1')).toBeInTheDocument();
 
     // 放入第 1 张 S 卡并验证右上角小 X 按钮可可靠撤回
     fireEvent.click(within(screen.getByTestId('synthesis-picker-card-u-s1')).getByTestId('human-card-S'));
@@ -301,7 +376,7 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     fireEvent.click(within(screen.getByTestId('synthesis-picker-card-u-f1')).getByTestId('human-card-F'));
     expect(screen.getByTestId('synthesis-submit-btn')).toBeDisabled();
 
-    // 放入第 2 张 S 卡（验证移动端长按拖拽进槽位区） -> 开始合成按钮可用
+    // 放入第 2 张高分 S 卡（验证移动端长按拖拽进槽位区） -> 按钮实时显示「开始合成 250G」
     slotsSection.getBoundingClientRect = () =>
       ({
         left: 0,
@@ -314,7 +389,7 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
         y: 0,
         toJSON: () => ({}),
       }) as DOMRect;
-    const s2CardEl = screen.getByTestId('synthesis-picker-card-u-s2');
+    const s2CardEl = screen.getByTestId('synthesis-picker-card-u-sh-1');
     fireEvent.touchStart(s2CardEl, { touches: [{ clientX: 120, clientY: 500 }] });
     await act(async () => {
       await new Promise((r) => setTimeout(r, 175));
@@ -324,8 +399,21 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     fireEvent.touchEnd(window, { changedTouches: [{ clientX: 150, clientY: 120 }] });
     expect(screen.getByTestId('synthesis-slot-remove-1')).toBeInTheDocument();
     expect(screen.getByTestId('synthesis-submit-btn')).not.toBeDisabled();
+    expect(screen.getByTestId('synthesis-submit-btn')).toHaveTextContent('开始合成 250G');
 
-    // 先验证成功分支：出现专属领取页，含「新」标，点击「收下」退出
+    // 金币不足时拦截提示，不消耗卡牌与金币
+    act(() => {
+      useGameStore.setState({ gold: 100 });
+    });
+    fireEvent.click(screen.getByTestId('synthesis-submit-btn'));
+    expect(screen.getByTestId('synthesis-notice')).toHaveTextContent('金币不足，还差 150 G');
+    expect(useGameStore.getState().gold).toBe(100);
+    expect(useGameStore.getState().collection.some((c) => c.uid === 'u-s1')).toBe(true);
+
+    // 补足金币后验证成功分支：扣除 250G，出现专属领取页并含「新」标
+    act(() => {
+      useGameStore.setState({ gold: 1000 });
+    });
     const synthSpy = vi.spyOn(synthesisEngine, 'executeSynthesis');
     const newSCard = {
       ...specialCardToHumanCard(specials[2]!, { serialNumber: '000000000099', uid: 'u-synth-new' }),
@@ -335,7 +423,8 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
       ok: true,
       succeeded: true,
       rarity: 'S',
-      consumedUids: ['u-s1', 'u-s2'],
+      consumedUids: ['u-s1', 'u-sh-1'],
+      costGold: 250,
       resultCard: newSCard,
       rewardedType: 'new-special',
     });
@@ -343,6 +432,7 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     fireEvent.click(screen.getByTestId('synthesis-submit-btn'));
     expect(screen.getByTestId('synthesis-claim-overlay')).toBeInTheDocument();
     expect(screen.getByTestId('synthesis-new-badge')).toHaveTextContent('新');
+    expect(useGameStore.getState().gold).toBe(750);
     // 状态在点收下之前已经安全写入库存与图鉴
     expect(useGameStore.getState().collection.some((c) => c.uid === 'u-synth-new')).toBe(true);
     expect(useGameStore.getState().collection.some((c) => c.uid === 'u-s1')).toBe(false);
@@ -351,7 +441,7 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     fireEvent.click(screen.getByTestId('synthesis-claim-btn'));
     expect(screen.queryByTestId('synthesis-claim-overlay')).not.toBeInTheDocument();
 
-    // 再注入两张 S 卡测试失败返还 70% G 弹窗
+    // 再注入两张 S 卡测试失败分支：扣除手续费且不返还 G，弹窗显示「对不起，合成失败了喵」
     const s3 = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000021', uid: 'u-s3' });
     const s4 = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000022', uid: 'u-s4' });
     act(() => {
@@ -362,7 +452,7 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
       succeeded: false,
       rarity: 'S',
       consumedUids: ['u-s3', 'u-s4'],
-      refundGold: 99,
+      costGold: 250,
     });
 
     fireEvent.click(within(screen.getByTestId('synthesis-picker-card-u-s3')).getByTestId('human-card-S'));
@@ -370,8 +460,8 @@ describe('V1.4 Phase 3: synthesis engine, calibration #4 normalized rate, store 
     fireEvent.click(screen.getByTestId('synthesis-submit-btn'));
 
     const failDialog = screen.getByTestId('synthesis-fail-dialog');
-    expect(failDialog).toHaveTextContent('合成失败，已转化为 99 G');
-    expect(useGameStore.getState().gold).toBe(199);
+    expect(failDialog).toHaveTextContent('对不起，合成失败了喵');
+    expect(useGameStore.getState().gold).toBe(500);
     fireEvent.click(screen.getByTestId('synthesis-fail-confirm-btn'));
     expect(screen.queryByTestId('synthesis-fail-dialog')).not.toBeInTheDocument();
   });

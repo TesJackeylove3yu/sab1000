@@ -104,13 +104,14 @@ export type SynthesizeActionResult =
   | {
       ok: true;
       succeeded: true;
+      costGold: number;
       resultCard: HumanCard;
       rewardedType: 'new-special' | 'completed-fallback-d';
     }
   | {
       ok: true;
       succeeded: false;
-      refundGold: number;
+      costGold: number;
     };
 
 const FALLBACK_DEMO_S: CelebrityTemplate = {
@@ -1538,6 +1539,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     const res = executeSynthesis({
       selectedCards,
+      playerGold: state.gold,
       specialCards: state.specialCards,
       celebrities: state.celebrities,
       discoveredSpecialIds: state.discoveredSpecialIds,
@@ -1548,6 +1550,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       return { ok: false, error: res.error };
     }
 
+    const nextGold = Math.max(0, state.gold - res.costGold);
     const consumedSet = new Set(res.consumedUids);
     const removedRes = removeUidsWithIndex(
       state.collection,
@@ -1580,6 +1583,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       registerCollectionIndex(addedRes.collection, addedRes.collectionIndex);
       markDirtyAddedUids([storedCard.uid]);
       set({
+        gold: nextGold,
         collection: addedRes.collection,
         collectionIndex: addedRes.collectionIndex,
         discoveredSpecialIds: discoveredChanged
@@ -1592,19 +1596,16 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       return {
         ok: true,
         succeeded: true,
+        costGold: res.costGold,
         resultCard: res.resultCard,
         rewardedType: res.rewardedType,
       };
     }
 
-    if (res.refundGold > 0) {
-      playSellCoin();
-    } else {
-      playPackSelect();
-    }
+    playPackSelect();
     registerCollectionIndex(removedRes.collection, removedRes.collectionIndex);
     set({
-      gold: state.gold + res.refundGold,
+      gold: nextGold,
       collection: removedRes.collection,
       collectionIndex: removedRes.collectionIndex,
     });
@@ -1613,7 +1614,7 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     return {
       ok: true,
       succeeded: false,
-      refundGold: res.refundGold,
+      costGold: res.costGold,
     };
   },
 

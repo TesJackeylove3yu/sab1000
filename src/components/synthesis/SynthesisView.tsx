@@ -2,7 +2,12 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock, Plus, Sparkles, X } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import { SYNTHESIS_MAX_CARDS, SYNTHESIS_MIN_CARDS, SynthesisRarity } from '../../engine/synthesis';
+import {
+  computeSynthesisCost,
+  SYNTHESIS_MAX_CARDS,
+  SYNTHESIS_MIN_CARDS,
+  SynthesisRarity,
+} from '../../engine/synthesis';
 import { playPackSelect } from '../../services/sfx';
 import { useGameStore } from '../../store/useGameStore';
 import { HumanCard, RARITY_META } from '../../types/card';
@@ -177,7 +182,7 @@ export const SynthesisView = memo(function SynthesisView({
     card: HumanCard;
     rewardedType: 'new-special' | 'completed-fallback-d';
   } | null>(null);
-  const [failRefundGold, setFailRefundGold] = useState<number | null>(null);
+  const [failDialogOpen, setFailDialogOpen] = useState(false);
   const [draggingCardState, setDraggingCardState] = useState<{
     card: HumanCard;
     x: number;
@@ -198,7 +203,7 @@ export const SynthesisView = memo(function SynthesisView({
   const activeDragCardRef = useRef<HumanCard | null>(null);
   const suppressClickRef = useRef<{ uid: string; until: number } | null>(null);
 
-  const isBlocking = claimState !== null || failRefundGold !== null || draggingCardState !== null;
+  const isBlocking = claimState !== null || failDialogOpen || draggingCardState !== null;
   useEffect(() => {
     onBlockingModalChange?.(isBlocking);
     return () => {
@@ -243,25 +248,51 @@ export const SynthesisView = memo(function SynthesisView({
   const lockedRarity: SynthesisRarity | null =
     slotCards.length > 0 ? (slotCards[0]!.rarity === 'F' ? 'F' : 'S') : null;
 
-  const sfGroupCounts = useMemo(() => {
+  const getGroupKey = (card: HumanCard) => `${card.rarity}:${card.templateId ?? card.name}`;
+
+  const sfGroupStats = useMemo(() => {
     const counts = new Map<string, number>();
+    const maxScores = new Map<string, number>();
     for (const card of sfCards) {
-      const key = card.templateId ?? card.name;
+      const key = getGroupKey(card);
       counts.set(key, (counts.get(key) ?? 0) + 1);
+      const prevMax = maxScores.get(key) ?? -Infinity;
+      if (card.totalScore > prevMax) {
+        maxScores.set(key, card.totalScore);
+      }
     }
-    return counts;
+    return { counts, maxScores };
   }, [sfCards]);
 
   const filteredSfCards = useMemo(() => {
-    return sfCards.filter((card) => {
+    const base = sfCards.filter((card) => {
       if (rarityFilter !== 'all' && card.rarity !== rarityFilter) return false;
       if (dupOnly) {
-        const key = card.templateId ?? card.name;
-        if ((sfGroupCounts.get(key) ?? 0) < 2) return false;
+        if ((sfGroupStats.counts.get(getGroupKey(card)) ?? 0) < 2) return false;
       }
       return true;
     });
-  }, [sfCards, rarityFilter, dupOnly, sfGroupCounts]);
+
+    if (!dupOnly) return base;
+
+    // 重复模式下不按获得时间打散，将相同卡集中在一起并按评分从高到低排列
+    return base.slice().sort((a, b) => {
+      const aKey = getGroupKey(a);
+      const bKey = getGroupKey(b);
+      if (aKey !== bKey) {
+        const scoreDiff =
+          (sfGroupStats.maxScores.get(bKey) ?? 0) - (sfGroupStats.maxScores.get(aKey) ?? 0);
+        if (scoreDiff !== 0) return scoreDiff;
+        if (a.rarity !== b.rarity) return a.rarity === 'S' ? -1 : 1;
+        return aKey.localeCompare(bKey);
+      }
+      const lockDiff = Number(Boolean(a.isLocked)) - Number(Boolean(b.isLocked));
+      if (lockDiff !== 0) return lockDiff;
+      const scoreDiff = b.totalScore - a.totalScore;
+      if (scoreDiff !== 0) return scoreDiff;
+      return b.obtainedAt - a.obtainedAt;
+    });
+  }, [sfCards, rarityFilter, dupOnly, sfGroupStats]);
 
   const slotUidSet = useMemo(() => new Set(slotUids), [slotUids]);
 
@@ -507,7 +538,7 @@ export const SynthesisView = memo(function SynthesisView({
         rewardedType: res.rewardedType,
       });
     } else {
-      setFailRefundGold(res.refundGold);
+      setFailDialogOpen(true);
     }
   };
 
@@ -517,58 +548,56 @@ export const SynthesisView = memo(function SynthesisView({
   };
 
   const handleFailConfirm = () => {
-    setFailRefundGold(null);
+    setFailDialogOpen(false);
     setSlotUids([]);
   };
 
   const canStart = slotCards.length >= SYNTHESIS_MIN_CARDS && slotCards.length <= SYNTHESIS_MAX_CARDS;
+  const synthesisCost = useMemo(
+    () => (canStart ? computeSynthesisCost(slotCards) : 0),
+    [canStart, slotCards],
+  );
   const sCount = sfCards.filter((c) => c.rarity === 'S').length;
   const fCount = sfCards.filter((c) => c.rarity === 'F').length;
 
-  const failDialog =
-    failRefundGold !== null
-      ? (() => {
-          const dialog = (
+  const failDialog = failDialogOpen
+    ? (() => {
+        const dialog = (
+          <div
+            data-testid="synthesis-fail-dialog"
+            role="alertdialog"
+            aria-modal="true"
+            className="font-sans-ui fixed inset-0 z-50 flex items-center justify-center bg-black/78 p-4 text-white"
+            onClick={handleFailConfirm}
+          >
             <div
-              data-testid="synthesis-fail-dialog"
-              role="alertdialog"
-              aria-modal="true"
-              className="font-sans-ui fixed inset-0 z-50 flex items-center justify-center bg-black/78 p-4 text-white"
-              onClick={handleFailConfirm}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-sm"
             >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-xs rounded-[7px] border border-white/25 bg-[#1a1a1a] p-5 text-center shadow-sm"
+              <h4 className="text-sm font-bold text-white">合成失败</h4>
+              <p className="mt-2 text-xs leading-relaxed text-neutral-300">
+                对不起，合成失败了喵
+              </p>
+              <button
+                type="button"
+                onClick={handleFailConfirm}
+                data-testid="synthesis-fail-confirm-btn"
+                className="mt-4 w-full cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-white/90"
               >
-                <h4 className="text-sm font-bold text-white">合成失败</h4>
-                <p className="mt-2 text-xs leading-relaxed text-neutral-300">
-                  {`合成失败，已转化为 ${failRefundGold} G`}
-                </p>
-                <button
-                  type="button"
-                  onClick={handleFailConfirm}
-                  data-testid="synthesis-fail-confirm-btn"
-                  className="mt-4 w-full cursor-pointer rounded-[7px] bg-white py-2 text-sm font-semibold text-[#1a1a1a] hover:bg-white/90"
-                >
-                  确认
-                </button>
-              </div>
+                确认
+              </button>
             </div>
-          );
-          return typeof document !== 'undefined' ? createPortal(dialog, document.body) : dialog;
-        })()
-      : null;
+          </div>
+        );
+        return typeof document !== 'undefined' ? createPortal(dialog, document.body) : dialog;
+      })()
+    : null;
 
   return (
     <div className="font-sans-ui space-y-5 pb-24 text-white" data-testid="synthesis-view">
-      {/* 标题与玩法提示（严禁出现任何概率百分比数字） */}
-      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-white sm:text-xl">人物合成</h1>
-          <p className="mt-1 text-xs text-neutral-400">
-            投入 2~4 张同档「神」或「区」级未锁定卡进行融合，优先凝聚未解锁新图鉴
-          </p>
-        </div>
+      {/* 标题与神/区数量（严禁出现任何概率百分比数字） */}
+      <div className="flex items-center gap-3">
+        <h1 className="text-lg font-bold text-white sm:text-xl">合成</h1>
 
         <div className="flex items-center gap-2 text-xs text-neutral-300 tabular-nums">
           <span className="rounded-[7px] border border-white/12 bg-white/[0.04] px-2.5 py-1">
@@ -707,7 +736,9 @@ export const SynthesisView = memo(function SynthesisView({
           className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[7px] bg-white py-2.5 text-sm font-semibold text-[#1a1a1a] shadow hover:bg-white/90 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-white/25 disabled:text-white/55"
         >
           <Sparkles className="h-4 w-4" />
-          <span>开始合成</span>
+          <span className="tabular-nums">
+            {canStart ? `开始合成 ${synthesisCost}G` : '开始合成'}
+          </span>
         </button>
       </section>
 
