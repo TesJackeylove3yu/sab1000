@@ -58,6 +58,10 @@
           {
             "cn": "吴",
             "orig": "Wu"
+          },
+          {
+            "cn": "习",
+            "orig": "Xi"
           }
         ],
         "maleGiven": [
@@ -190,6 +194,30 @@
           {
             "cn": "吴",
             "orig": "Wu"
+          },
+          {
+            "cn": "习",
+            "orig": "Xi"
+          },
+          {
+            "cn": "刘",
+            "orig": "Liu"
+          },
+          {
+            "cn": "牛",
+            "orig": "Niu"
+          },
+          {
+            "cn": "马",
+            "orig": "Ma5"
+          },
+          {
+            "cn": "薄",
+            "orig": "Bo"
+          },
+          {
+            "cn": "上官",
+            "orig": "Shangguan"
           }
         ],
         "maleGiven": [
@@ -256,6 +284,18 @@
           {
             "cn": "海东",
             "orig": "Haidong"
+          },
+          {
+            "cn": "永康",
+            "orig": "Yongkang"
+          },
+          {
+            "cn": "近平",
+            "orig": "Jinping"
+          },
+          {
+            "cn": "熙来",
+            "orig": "Xilai"
           }
         ],
         "femaleGiven": [
@@ -310,6 +350,18 @@
           {
             "cn": "安妮",
             "orig": "Anni"
+          },
+          {
+            "cn": "心瑜",
+            "orig": "Xinyu"
+          },
+          {
+            "cn": "丽媛",
+            "orig": "Liyuan"
+          },
+          {
+            "cn": "青",
+            "orig": "Qing"
           }
         ]
       }
@@ -1234,7 +1286,7 @@
         ],
         "femaleGiven": [
           {
-            "cn": "欧普拉кси娅",
+            "cn": "欧普拉可西娅",
             "orig": "Eupraxia"
           },
           {

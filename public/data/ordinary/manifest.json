@@ -1,13 +1,13 @@
 {
-  "version": "da025dfd",
-  "gameVersion": "1.4.3",
-  "generatedAt": 1796936129285,
+  "version": "871b3a47",
+  "gameVersion": "1.4.5",
+  "generatedAt": 1796999576584,
   "counts": {
     "eras": 6,
     "civilizations": 13,
-    "surnames": 187,
-    "maleGiven": 170,
-    "femaleGiven": 166,
+    "surnames": 194,
+    "maleGiven": 173,
+    "femaleGiven": 169,
     "occupations": 150,
     "openings": 50,
     "events": 90,
@@ -21,7 +21,7 @@
     },
     "civilizations": {
       "path": "data/ordinary/civilizations.json",
-      "hash": "bf15ba22"
+      "hash": "6b0b385a"
     },
     "occupations": {
       "path": "data/ordinary/occupations.json",
