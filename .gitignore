@@ -6,3 +6,4 @@ dist/
 .env.local
 editor-secrets.local.json
 .DS_Store
+raw-assets/

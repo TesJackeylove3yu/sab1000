@@ -1,11 +1,11 @@
-import { memo, useMemo, type CSSProperties } from 'react';
+import { memo, useCallback, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { PACK_CONFIGS } from '../../data/packs';
 import { playPackSelect } from '../../services/sfx';
 import { useGameStore } from '../../store/useGameStore';
 import { HumanCard, PackTier } from '../../types/card';
 import { LegendaryRevealOverlay } from './LegendaryRevealOverlay';
-import { TearablePack } from './TearablePack';
+import { TearablePack, TearPreviewMeta } from './TearablePack';
 import { TenPullResults } from './TenPullResults';
 
 interface OpenPackViewProps {
@@ -50,6 +50,11 @@ const STRIP_VISUAL_MAP: Readonly<Record<PackTier, StripVisualConfig>> = {
   },
 };
 
+interface TearingSessionState {
+  tier: PackTier;
+  stockSnapshot: number;
+}
+
 export const OpenPackView = memo(function OpenPackView({
   onZoomRadar,
   onInspectCard,
@@ -84,6 +89,9 @@ export const OpenPackView = memo(function OpenPackView({
     })),
   );
 
+  const [tearingSession, setTearingSession] = useState<TearingSessionState | null>(null);
+  const openingLockRef = useRef(false);
+
   const stockedConfigs = useMemo(
     () => PACK_CONFIGS.filter((cfg) => packInventory[cfg.tier] > 0),
     [packInventory],
@@ -94,26 +102,58 @@ export const OpenPackView = memo(function OpenPackView({
       : (stockedConfigs[0]?.tier ?? selectedTier);
 
   const handleSelectTier = (tier: PackTier) => {
+    if (tearingSession || activePull) return;
     setSelectedTier(tier);
     playPackSelect();
   };
 
+  const handleOpenStart = useCallback((): TearPreviewMeta | null => {
+    if (openingLockRef.current || tearingSession) {
+      return null;
+    }
+    const currentStock = packInventory[effectiveTier];
+    if (currentStock < 1 || activePull !== null) {
+      return null;
+    }
+    openingLockRef.current = true;
+    const ok = openPack(effectiveTier);
+    if (!ok) {
+      openingLockRef.current = false;
+      return null;
+    }
+    const opened = useGameStore.getState().activePull;
+    const hasS = opened?.cards.some((c) => c.rarity === 'S') ?? false;
+    const hasF = opened?.cards.some((c) => c.rarity === 'F') ?? false;
+    setTearingSession({ tier: effectiveTier, stockSnapshot: currentStock });
+    return { hasS, hasF };
+  }, [tearingSession, packInventory, effectiveTier, activePull, openPack]);
+
+  const handleTearComplete = useCallback(() => {
+    openingLockRef.current = false;
+    setTearingSession(null);
+  }, []);
+
+  const showPackStage = tearingSession !== null || !activePull;
+  const displayTier = tearingSession?.tier ?? effectiveTier;
+  const displayStock = tearingSession?.stockSnapshot ?? packInventory[effectiveTier];
+
   return (
     <div
-      className="font-sans-ui relative flex min-h-full w-full flex-col text-white"
+      className="font-sans-ui relative flex min-h-full w-full flex-col overflow-x-hidden text-white"
       data-testid="open-pack-view"
     >
-      {/* 主舞台：待撕开卡包 OR 十连逐张/总览结果 */}
+      {/* 主舞台：待撕开/撕开中卡包（严防最后1包提前卸载及动画期剧透） OR 十连逐张/总览结果 */}
       <main
         className={`mx-auto flex w-full max-w-[1200px] flex-1 flex-col px-5 pt-6 sm:px-8 ${
-          !activePull ? 'items-center justify-center pb-14' : 'pb-6'
+          showPackStage ? 'items-center justify-center pb-14' : 'pb-6'
         }`}
       >
-        {!activePull ? (
+        {showPackStage ? (
           <TearablePack
-            tier={effectiveTier}
-            stock={packInventory[effectiveTier]}
-            onTearOpen={() => openPack(effectiveTier)}
+            tier={displayTier}
+            stock={displayStock}
+            onOpenStart={handleOpenStart}
+            onTearOpen={handleTearComplete}
           />
         ) : (
           <TenPullResults
@@ -130,8 +170,8 @@ export const OpenPackView = memo(function OpenPackView({
         )}
       </main>
 
-      {/* 底部导航栏正上方横向渐变卡包条带（从左到右稀有度递增，向上淡出，纯数字居中） */}
-      {!activePull && stockedConfigs.length > 0 && (
+      {/* 底部导航栏正上方横向渐变卡包条带（撕包与揭晓期间隐藏） */}
+      {showPackStage && tearingSession === null && stockedConfigs.length > 0 && (
         <aside
           aria-label="库存卡包切换条带"
           data-testid="pack-bottom-stock-strips"
@@ -170,12 +210,14 @@ export const OpenPackView = memo(function OpenPackView({
         </aside>
       )}
 
-      {/* 神 / 区 专属大招揭晓过场层 */}
-      <LegendaryRevealOverlay
-        item={activeLegendary}
-        onComplete={shiftLegendaryQueue}
-        onZoomRadar={onZoomRadar}
-      />
+      {/* 神 / 区 专属大招揭晓过场层（严格待 1.00s 撕包动画完全结束后再登场） */}
+      {tearingSession === null && (
+        <LegendaryRevealOverlay
+          item={activeLegendary}
+          onComplete={shiftLegendaryQueue}
+          onZoomRadar={onZoomRadar}
+        />
+      )}
     </div>
   );
 });

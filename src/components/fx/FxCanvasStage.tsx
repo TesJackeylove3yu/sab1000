@@ -22,7 +22,36 @@ interface ParticleSlot {
   gravity: number;
   drag: number;
   color: string;
+  strokeColor: string;
   shape: FxParticleShape;
+  hasGlow: boolean;
+}
+
+function drawStarPolygon(
+  ctx: CanvasRenderingContext2D,
+  points: number,
+  outerRadius: number,
+  innerRadius: number,
+): void {
+  if (typeof ctx.moveTo !== 'function' || typeof ctx.lineTo !== 'function') {
+    ctx.beginPath();
+    ctx.arc(0, 0, outerRadius * 0.65, 0, Math.PI * 2);
+    return;
+  }
+  const step = Math.PI / points;
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i += 1) {
+    const r = i % 2 === 0 ? outerRadius : innerRadius;
+    const angle = i * step - Math.PI * 0.5;
+    const px = Math.cos(angle) * r;
+    const py = Math.sin(angle) * r;
+    if (i === 0) {
+      ctx.moveTo(px, py);
+    } else {
+      ctx.lineTo(px, py);
+    }
+  }
+  ctx.closePath?.();
 }
 
 interface RingSlot {
@@ -53,7 +82,9 @@ function createParticlePool(): ParticleSlot[] {
       gravity: 120,
       drag: 0.94,
       color: '#ffffff',
+      strokeColor: '',
       shape: 'rect',
+      hasGlow: false,
     };
   }
   return pool;
@@ -104,6 +135,7 @@ export function FxCanvasStage() {
     let heightCss = window.innerHeight || 844;
     let currentDpr = 1;
     let hasDrawn = false;
+    let activeAllowTearInLite = false;
 
     const getCtx = (): CanvasRenderingContext2D | null => {
       try {
@@ -193,7 +225,7 @@ export function FxCanvasStage() {
       }
 
       const cfg = getQualityConfig(qualityRef.current);
-      if (!cfg.enableParticles) {
+      if (!cfg.enableParticles && !activeAllowTearInLite) {
         clearAllActive();
         return;
       }
@@ -262,16 +294,60 @@ export function FxCanvasStage() {
         const alpha = progress < 0.15 ? progress / 0.15 : Math.max(0, 1 - (progress - 0.15) / 0.85);
 
         ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = p.color;
         ctx.translate(p.x, p.y);
-        if (p.shape === 'rect') {
+        if (p.shape === 'star4' || p.shape === 'star8') {
+          const points = p.shape === 'star8' ? 8 : 4;
+          const outerR = p.size * 0.5;
+          const innerR = outerR * (points === 8 ? 0.36 : 0.3);
+          ctx.rotate(p.rotation);
+
+          if (p.hasGlow) {
+            ctx.globalAlpha = alpha * 0.28;
+            ctx.fillStyle = p.color;
+            drawStarPolygon(ctx, points, outerR * 1.42, innerR * 1.42);
+            ctx.fill();
+          }
+
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          drawStarPolygon(ctx, points, outerR, innerR);
+          ctx.fill();
+          if (p.strokeColor) {
+            ctx.strokeStyle = p.strokeColor;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = alpha * 0.72;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(1.1, outerR * 0.16), 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.shape === 'rect') {
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
           ctx.rotate(p.rotation);
           ctx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
         } else if (p.shape === 'diamond') {
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
           ctx.rotate(p.rotation + Math.PI / 4);
           ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
+          if (p.strokeColor) {
+            ctx.strokeStyle = p.strokeColor;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
+          }
         } else {
+          if (p.hasGlow) {
+            ctx.globalAlpha = alpha * 0.3;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
           ctx.beginPath();
           ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
           ctx.fill();
@@ -284,6 +360,7 @@ export function FxCanvasStage() {
       if (aliveCount > 0 && typeof window.requestAnimationFrame === 'function') {
         rafId = window.requestAnimationFrame(renderFrame);
       } else {
+        activeAllowTearInLite = false;
         stopLoop();
         clearCanvas();
       }
@@ -303,7 +380,8 @@ export function FxCanvasStage() {
       }
       const quality = qualityRef.current;
       const cfg = getQualityConfig(quality);
-      if (!cfg.enableParticles) {
+      const isTearBurst = payload.kind === 'tear';
+      if (!cfg.enableParticles && !isTearBurst) {
         return;
       }
       const spec = FX_PRESETS[payload.preset];
@@ -319,26 +397,105 @@ export function FxCanvasStage() {
         ? payload.originY
         : heightCss * 0.5;
 
-      const count = getScaledParticleCount(spec, quality);
+      const count = isTearBurst
+        ? quality === 'lite'
+          ? 16
+          : getScaledParticleCount(spec, quality)
+        : getScaledParticleCount(spec, quality);
+
+      if (isTearBurst && quality === 'lite') {
+        activeAllowTearInLite = true;
+      }
+
       if (count > 0 && spec.palette.length > 0) {
+        const useThreeTierStarBurst = isTearBurst || payload.kind === 'legendary-reveal';
+        const largeCount = useThreeTierStarBurst ? Math.max(2, Math.round(count * 0.25)) : 0;
+        const midCount = useThreeTierStarBurst ? Math.max(4, Math.round(count * 0.4)) : 0;
+        const smallCount = useThreeTierStarBurst ? Math.max(1, count - largeCount - midCount) : 0;
+        const largeCutoff = largeCount;
+        const midCutoff = largeCount + midCount;
+
         for (let i = 0; i < count; i += 1) {
           const slot = allocParticle();
-          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-          const speed = spec.speedMin + Math.random() * (spec.speedMax - spec.speedMin);
+          const baseColor = spec.palette[i % spec.palette.length]!;
+          const isDarkObsidianChip = spec.id === 'dark-void-burst' && baseColor === '#18181b';
+
           slot.active = true;
-          slot.x = ox + (Math.random() - 0.5) * 14;
-          slot.y = oy + (Math.random() - 0.5) * 14;
-          slot.vx = Math.cos(angle) * speed;
-          slot.vy = Math.sin(angle) * speed - (payload.kind === 'tear' ? 40 : 0);
-          slot.size = spec.sizeMin + Math.random() * (spec.sizeMax - spec.sizeMin);
-          slot.rotation = Math.random() * Math.PI * 2;
-          slot.vr = (Math.random() - 0.5) * 9;
           slot.ageMs = 0;
-          slot.lifeMs = spec.particleDurationMs * (0.8 + Math.random() * 0.35);
-          slot.gravity = spec.gravity;
-          slot.drag = spec.drag;
-          slot.color = spec.palette[i % spec.palette.length]!;
-          slot.shape = spec.shape;
+          slot.color = baseColor;
+          slot.strokeColor = isDarkObsidianChip ? '#fbbf24' : '';
+
+          if (useThreeTierStarBurst) {
+            // 按大星芒(14~24px) / 中碎屑(6~12px) / 小星尘(3~5px) 分层，每层独立均匀扇形展开覆盖全撕口
+            const isLarge = i < largeCutoff;
+            const isMid = !isLarge && i < midCutoff;
+            const localIdx = isLarge ? i : isMid ? i - largeCutoff : i - midCutoff;
+            const tierTotal = isLarge ? largeCount : isMid ? midCount : smallCount;
+            const tierT = tierTotal > 1 ? localIdx / (tierTotal - 1) : 0.5;
+            const seamSpread = isTearBurst
+              ? (tierT - 0.5) * 165 + (Math.random() - 0.5) * 20
+              : (Math.random() - 0.5) * 24;
+            const fanAngle =
+              -Math.PI * 0.88 + tierT * Math.PI * 0.76 + (Math.random() - 0.5) * 0.22;
+            slot.x = ox + seamSpread;
+            slot.y = oy + (Math.random() - 0.5) * 14;
+
+            if (isLarge) {
+              // 大星芒：14px ~ 24px 四芒/八芒星，缓慢自转 + 柔光辉
+              const speed = spec.speedMin * 0.9 + Math.random() * ((spec.speedMax - spec.speedMin) * 0.7);
+              slot.vx = Math.cos(fanAngle) * speed;
+              slot.vy = Math.sin(fanAngle) * speed - (isTearBurst ? 85 : 24);
+              slot.size = 14 + Math.random() * 10;
+              slot.rotation = Math.random() * Math.PI * 2;
+              slot.vr = (Math.random() - 0.5) * 2.8;
+              slot.lifeMs = (spec.particleDurationMs + 120) * (0.88 + Math.random() * 0.25);
+              slot.gravity = spec.gravity * 0.72;
+              slot.drag = spec.drag;
+              slot.shape = localIdx % 3 === 0 ? 'star8' : 'star4';
+              slot.hasGlow = quality !== 'lite';
+            } else if (isMid) {
+              // 中碎屑：6px ~ 12px 金属箔菱形/圆形光点，抛物线飞散
+              const speed = spec.speedMin + Math.random() * (spec.speedMax - spec.speedMin);
+              slot.vx = Math.cos(fanAngle) * speed;
+              slot.vy = Math.sin(fanAngle) * speed - (isTearBurst ? 65 : 18);
+              slot.size = 6 + Math.random() * 6;
+              slot.rotation = Math.random() * Math.PI * 2;
+              slot.vr = (Math.random() - 0.5) * 8;
+              slot.lifeMs = spec.particleDurationMs * (0.82 + Math.random() * 0.3);
+              slot.gravity = spec.gravity * 1.12;
+              slot.drag = spec.drag;
+              slot.shape = localIdx % 3 === 0 ? 'spark' : 'diamond';
+              slot.hasGlow = false;
+            } else {
+              // 小星尘：3px ~ 5px 细密余晖
+              const speed = spec.speedMin * 0.55 + Math.random() * ((spec.speedMax - spec.speedMin) * 0.65);
+              slot.vx = Math.cos(fanAngle) * speed;
+              slot.vy = Math.sin(fanAngle) * speed - (isTearBurst ? 35 : 12);
+              slot.size = 3 + Math.random() * 2;
+              slot.rotation = 0;
+              slot.vr = 0;
+              slot.lifeMs = (spec.particleDurationMs + 160) * (0.75 + Math.random() * 0.35);
+              slot.gravity = spec.gravity * 0.45;
+              slot.drag = 0.95;
+              slot.shape = 'spark';
+              slot.hasGlow = quality === 'ultra';
+            }
+          } else {
+            const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+            const speed = spec.speedMin + Math.random() * (spec.speedMax - spec.speedMin);
+            slot.x = ox + (Math.random() - 0.5) * 14;
+            slot.y = oy + (Math.random() - 0.5) * 14;
+            slot.vx = Math.cos(angle) * speed;
+            slot.vy = Math.sin(angle) * speed;
+            slot.size = spec.sizeMin + Math.random() * (spec.sizeMax - spec.sizeMin);
+            slot.rotation = Math.random() * Math.PI * 2;
+            slot.vr = (Math.random() - 0.5) * 9;
+            slot.lifeMs = spec.particleDurationMs * (0.8 + Math.random() * 0.35);
+            slot.gravity = spec.gravity;
+            slot.drag = spec.drag;
+            slot.shape = spec.shape;
+            slot.hasGlow = false;
+          }
         }
       }
 
@@ -352,6 +509,19 @@ export function FxCanvasStage() {
         ring.maxRadius = Math.min(widthCss, heightCss) * spec.ringMaxRadiusFactor;
         ring.strokeWidth = spec.ringStrokeWidth;
         ring.color = spec.ringColor;
+
+        if (isTearBurst && quality !== 'lite' && (spec.id === 'prism-burst' || spec.id === 'dark-void-burst')) {
+          const innerRing = allocRing();
+          innerRing.active = true;
+          innerRing.x = ox;
+          innerRing.y = oy;
+          innerRing.ageMs = 0;
+          innerRing.lifeMs = Math.round(spec.ringDurationMs * 0.78);
+          innerRing.maxRadius = Math.min(widthCss, heightCss) * (spec.ringMaxRadiusFactor * 0.72);
+          innerRing.strokeWidth = spec.ringStrokeWidth + 0.5;
+          innerRing.color =
+            spec.id === 'prism-burst' ? 'rgba(254, 240, 138, 0.92)' : 'rgba(255, 255, 255, 0.85)';
+        }
       }
 
       if (count > 0 || spec.enableShockwave) {

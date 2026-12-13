@@ -64,14 +64,84 @@ export interface ApplyXpResult {
   milestoneCards: HumanCard[];
 }
 
+export const XP_CURVE_VERSION = 2;
+export const POST_100_FIXED_XP = 30_000;
+const NEW_CURVE_BASE_XP = 30;
+const NEW_CURVE_EXPONENT = 1.65;
+
 /**
- * 计算当前等级升至下一级所需经验：
- * XP_need(L) = round(10 * 10000^((L - 1) / 98))
- * Lv 1 -> Lv 2 = 10 XP；Lv 99 -> Lv 100 = 100,000 XP；100 级后继续沿指数公式递增。
+ * 旧版（V1.0~V1.4）升级所需经验公式：
+ * XP_old(L) = round(10 * 10000^((L - 1) / 98))
+ */
+export function getLegacyXpForNextLevel(level: number): number {
+  const safeLevel = Math.max(1, Math.floor(level));
+  return Math.round(10 * Math.pow(10000, (safeLevel - 1) / 98));
+}
+
+function buildCalibratedXpTable(): { table: readonly number[]; total1To100: number; k: number } {
+  let totalOld = 0;
+  let sumPow = 0;
+  for (let lv = 1; lv <= 99; lv += 1) {
+    totalOld += getLegacyXpForNextLevel(lv);
+    sumPow += Math.pow(lv - 1, NEW_CURVE_EXPONENT);
+  }
+  const k = (totalOld - 99 * NEW_CURVE_BASE_XP) / sumPow;
+  const table: number[] = [];
+  let sumNew = 0;
+  for (let lv = 1; lv <= 99; lv += 1) {
+    const val = Math.round(NEW_CURVE_BASE_XP + k * Math.pow(lv - 1, NEW_CURVE_EXPONENT));
+    table.push(val);
+    sumNew += val;
+  }
+  table[98] = (table[98] ?? 0) + (totalOld - sumNew);
+  return { table, total1To100: totalOld, k };
+}
+
+const CALIBRATED_XP = buildCalibratedXpTable();
+export const TOTAL_XP_1_TO_100 = CALIBRATED_XP.total1To100;
+export const XP_CURVE_SCALE_K = CALIBRATED_XP.k;
+const NEW_XP_TABLE_1_TO_99 = CALIBRATED_XP.table;
+
+/**
+ * 计算旧版存档从 Lv 1 到 (level, currentXp) 的历史累计总经验，供一次性无损迁移使用。
+ */
+export function getLegacyCumulativeXp(level: number, currentXp: number): number {
+  const safeLevel = Math.max(1, Math.floor(level));
+  const safeCurrent = Number.isFinite(currentXp) && currentXp > 0 ? Math.floor(currentXp) : 0;
+  let total = safeCurrent;
+  for (let lv = 1; lv < safeLevel; lv += 1) {
+    total += getLegacyXpForNextLevel(lv);
+  }
+  return total;
+}
+
+/**
+ * V1.5.0 平滑升级曲线：
+ * - Lv 1 ~ 99：严格单调递增幂曲线 round(30 + K * (L - 1)^1.65)，1->100 累计总经验严格等于旧版 TOTAL_XP_1_TO_100；
+ * - Lv 100+：固定 30,000 XP，与 Lv 99->100（~29,689 XP）无缝衔接。
  */
 export function getXpForNextLevel(level: number): number {
   const safeLevel = Math.max(1, Math.floor(level));
-  return Math.round(10 * Math.pow(10000, (safeLevel - 1) / 98));
+  if (safeLevel >= 100) {
+    return POST_100_FIXED_XP;
+  }
+  return NEW_XP_TABLE_1_TO_99[safeLevel - 1] ?? POST_100_FIXED_XP;
+}
+
+/**
+ * 将旧版 (level, currentXp) 按旧曲线累计总经验一次性平滑重映射至新版等级与当前经验。
+ */
+export function migrateLegacyLevelProgress(oldLevel: number, oldCurrentXp: number): LevelProgressState {
+  let remaining = getLegacyCumulativeXp(oldLevel, oldCurrentXp);
+  let level = 1;
+  while (remaining >= getXpForNextLevel(level)) {
+    remaining -= getXpForNextLevel(level);
+    level += 1;
+  }
+  return {
+    level,
+    currentXp: remaining,
+  };
 }
 
 /**

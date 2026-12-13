@@ -75,7 +75,7 @@ describe('PERF Phase 1: quality system, rAF interactions, and hidden-tab isolati
     expect(document.documentElement.dataset.quality).toBe('ultra');
   });
 
-  it('updates TearablePack clipPath via DOM/rAF on drag, resets below 72%, and hides foil in lite quality', () => {
+  it('renders GPU pearl sheen & breathing float on TearablePack and hides them in lite quality', () => {
     useGameStore.getState().setQualityMode('ultra');
     const onTearOpen = vi.fn();
 
@@ -83,40 +83,26 @@ describe('PERF Phase 1: quality system, rAF interactions, and hidden-tab isolati
       <TearablePack tier="prismatic" stock={2} onTearOpen={onTearOpen} />,
     );
 
-    // Ultra & active pack tab -> foil sheen mounted
-    expect(container.querySelector('.pack-foil-sheen')).not.toBeNull();
-    expect(container.querySelector('.pack-prismatic-foil')).not.toBeNull();
+    expect(container.querySelector('.pack-pearl-sweep')).not.toBeNull();
+    expect(container.querySelector('.pack-prism-aura')).not.toBeNull();
+    expect(container.querySelector('.pack-breath-float')).not.toBeNull();
 
-    const tearZone = screen.getByTestId('pack-tear-zone');
-    const intactLayer = screen.getByTestId('pack-tear-intact-layer');
-
-    act(() => {
-      tearZone.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 0 }));
-      tearZone.dispatchEvent(new MouseEvent('pointermove', { bubbles: true, clientX: 80 }));
-    });
-    // Synchronous fallback / rAF flush check
-    act(() => {
-      tearZone.dispatchEvent(new MouseEvent('pointerup', { bubbles: true, clientX: 80 }));
-    });
-    expect(onTearOpen).not.toHaveBeenCalled();
-    expect(tearZone.getAttribute('data-tear-progress')).toBe('0');
-    expect(intactLayer.style.clipPath).toBe('inset(0 0 0 0%)');
-
-    // Switching to lite disables foil sheen DOM animation layers
+    // Switching to lite disables foil sheen & breathing animation layers
     act(() => {
       useGameStore.getState().setQualityMode('lite');
     });
     rerender(<TearablePack tier="prismatic" stock={2} onTearOpen={onTearOpen} />);
-    expect(container.querySelector('.pack-foil-sheen')).toBeNull();
-    expect(container.querySelector('.pack-prismatic-foil')).toBeNull();
+    expect(container.querySelector('.pack-pearl-sweep')).toBeNull();
+    expect(container.querySelector('.pack-prism-aura')).toBeNull();
+    expect(container.querySelector('.pack-breath-float')).toBeNull();
   });
 
-  it('disables InteractiveCardTilt 3D wrapper when effectiveQuality is lite', () => {
-    useGameStore.getState().setQualityMode('lite');
+  it('disables InteractiveCardTilt 3D wrapper when disabled prop is true', () => {
     render(
       <InteractiveCardTilt
         testId="tilt-card-lite"
         rarity="A"
+        disabled={true}
         renderContent={() => <div>card-body</div>}
       />,
     );

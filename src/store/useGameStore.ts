@@ -10,7 +10,17 @@ import {
 } from '../engine/collectionIndex';
 import { openPackTenPull } from '../engine/gacha';
 import { encodeGiftCard, decodeGiftCard, GiftCodeError } from '../engine/giftCodec';
-import { applyXpGain, getXpForNextLevel } from '../engine/leveling';
+import {
+  ClaimAchievementRewardResult,
+  createDefaultAchievementMeta,
+  getTotalPackCount,
+  isGeniusOrdinaryCard,
+  isZeroAgeSpecialCard,
+  resolveClaimAchievementReward,
+  sanitizeAchievementMeta,
+  syncAchievementStatsSnapshot,
+} from '../engine/achievements';
+import { applyXpGain, getXpForNextLevel, XP_CURVE_VERSION } from '../engine/leveling';
 import { isCardSellable } from '../engine/pricing';
 import { createCardUid, generateUniqueSerialNumber, pickRandom } from '../engine/randomUtils';
 import { executeSynthesis } from '../engine/synthesis';
@@ -54,6 +64,7 @@ import {
   stepDowngradeQuality,
 } from '../services/qualityManager';
 import { QualityMode, QualityTier } from '../types/quality';
+import { AchievementMetaState } from '../types/achievement';
 import {
   ActivePullSession,
   AuthResult,
@@ -225,6 +236,8 @@ export interface GameStoreState {
   collection: HumanCard[];
   collectionIndex: CollectionIndex;
   discoveredSpecialIds: string[];
+  xpCurveVersion: number;
+  achievementMeta: AchievementMetaState;
   shop: ShopState;
   sfxMuted: boolean;
   activePull: ActivePullSession | null;
@@ -281,6 +294,9 @@ export interface GameStoreState {
   // 合成 Action
   synthesizeCardsAction: (uids: readonly string[]) => SynthesizeActionResult;
 
+  // 成就 Action
+  claimAchievementAction: (achievementId: string) => ClaimAchievementRewardResult;
+
   // 持久化与账号 Actions
   hydrateFromStorage: () => Promise<void>;
   registerAccount: (username: string, password: string) => Promise<AuthResult>;
@@ -312,6 +328,8 @@ function createInitialStoreValues() {
     collection: [] as HumanCard[],
     collectionIndex: createEmptyCollectionIndex(),
     discoveredSpecialIds: [] as string[],
+    xpCurveVersion: XP_CURVE_VERSION,
+    achievementMeta: createDefaultAchievementMeta(),
     shop: createInitialShopState(1),
     sfxMuted: false,
     activePull: null as ActivePullSession | null,
@@ -368,6 +386,8 @@ function extractPlayerMeta(state: GameStoreState): PlayerMetaSaveState {
     activePull: state.activePull,
     legendaryQueue: state.legendaryQueue,
     discoveredSpecialIds: state.discoveredSpecialIds,
+    xpCurveVersion: state.xpCurveVersion,
+    achievementMeta: state.achievementMeta,
     updatedAt: Date.now(),
   };
 }
@@ -394,6 +414,8 @@ function extractPlayerSave(state: GameStoreState): PlayerSaveState {
     collection: state.collection,
     storedCollection,
     discoveredSpecialIds: state.discoveredSpecialIds,
+    xpCurveVersion: state.xpCurveVersion,
+    achievementMeta: state.achievementMeta,
     shop: state.shop,
     activePull: state.activePull,
     legendaryQueue: state.legendaryQueue,
@@ -499,6 +521,14 @@ function applySaveStatePatch(
   const resolvedPity = save.pityNewSCounter ?? save.pityCounter ?? 0;
   const resolvedStreak = save.specialDupStreak ?? 0;
   const nextIndex = registerCollectionIndex(hydratedCollection);
+  const rawAchMeta = sanitizeAchievementMeta(save.achievementMeta);
+  const syncedAchMeta = syncAchievementStatsSnapshot(rawAchMeta, {
+    gold: save.gold,
+    packInventory: save.packInventory,
+    collection: hydratedCollection,
+    paidRefreshCount: syncedShop.paidRefreshCount,
+  });
+  const achChanged = syncedAchMeta !== rawAchMeta;
 
   return {
     patch: {
@@ -513,6 +543,8 @@ function applySaveStatePatch(
       collection: hydratedCollection,
       collectionIndex: nextIndex,
       discoveredSpecialIds: discoveredSync.ids,
+      xpCurveVersion: XP_CURVE_VERSION,
+      achievementMeta: syncedAchMeta,
       shop: syncedShop,
       activePull: nextActivePull,
       legendaryQueue: nextQueue,
@@ -521,7 +553,8 @@ function applySaveStatePatch(
       activePullChanged ||
       queueChanged ||
       discoveredSync.changed ||
-      !hadDiscoveredField,
+      !hadDiscoveredField ||
+      achChanged,
     syncedCollection: collectionIdMigrated,
   };
 }
@@ -607,17 +640,35 @@ function finalizePullToSummary(
   registerCollectionIndex(nextCollection, nextIndex);
   markDirtyAddedUids(addedCards.map((c) => c.uid));
 
+  const nextGold = state.gold + goldBonus;
+  const milestoneZeroAge = levelResult.milestoneCards.some((c) => isZeroAgeSpecialCard(c));
+  const totalPacksAfter = getTotalPackCount(nextInventory);
+  const prevAch = state.achievementMeta;
+  const nextAchStats = {
+    ...prevAch.stats,
+    maxGoldHeld: Math.max(prevAch.stats.maxGoldHeld, nextGold),
+    maxPacksHeld: Math.max(prevAch.stats.maxPacksHeld, totalPacksAfter),
+    hadZeroAgeSpecial: prevAch.stats.hadZeroAgeSpecial || milestoneZeroAge,
+  };
+  const nextAchievementMeta =
+    nextAchStats.maxGoldHeld !== prevAch.stats.maxGoldHeld ||
+    nextAchStats.maxPacksHeld !== prevAch.stats.maxPacksHeld ||
+    nextAchStats.hadZeroAgeSpecial !== prevAch.stats.hadZeroAgeSpecial
+      ? { ...prevAch, stats: nextAchStats }
+      : prevAch;
+
   return {
     level: levelResult.level,
     currentXp: levelResult.currentXp,
     xpToNextLevel: levelResult.xpToNextLevel,
-    gold: state.gold + goldBonus,
+    gold: nextGold,
     packInventory: nextInventory,
     collection: nextCollection,
     collectionIndex: nextIndex,
     discoveredSpecialIds: discoveredChanged
       ? Array.from(discoveredSet)
       : state.discoveredSpecialIds,
+    achievementMeta: nextAchievementMeta,
     shop: nextShop,
     legendaryQueue: nextQueue,
     activePull: {
@@ -918,12 +969,23 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
   grantPracticePacks: (tier, count = 5) => {
     const safeCount = Math.max(1, Math.floor(count));
-    set((state) => ({
-      packInventory: {
+    set((state) => {
+      const nextInventory = {
         ...state.packInventory,
         [tier]: state.packInventory[tier] + safeCount,
-      },
-    }));
+      };
+      const totalPacks = getTotalPackCount(nextInventory);
+      return {
+        packInventory: nextInventory,
+        achievementMeta:
+          totalPacks > state.achievementMeta.stats.maxPacksHeld
+            ? {
+                ...state.achievementMeta,
+                stats: { ...state.achievementMeta.stats, maxPacksHeld: totalPacks },
+              }
+            : state.achievementMeta,
+      };
+    });
   },
 
   openPack: (tier) => {
@@ -977,18 +1039,44 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     const nextPityNewS = pull.nextPityNewSCounter ?? pull.nextPityCounter;
     const nextSpecialDupStreak = pull.nextSpecialDupStreak ?? state.specialDupStreak;
+    const nextInventory = {
+      ...state.packInventory,
+      [tier]: state.packInventory[tier] - 1,
+    };
+    const totalPacksAfter = getTotalPackCount(nextInventory);
+    let sInPack = 0;
+    let fInPack = 0;
+    let zeroAgeInPack = false;
+    let geniusInPack = false;
+    for (const c of taggedCards) {
+      if (c.rarity === 'S') sInPack += 1;
+      else if (c.rarity === 'F') fInPack += 1;
+      if (isZeroAgeSpecialCard(c)) zeroAgeInPack = true;
+      if (isGeniusOrdinaryCard(c)) geniusInPack = true;
+    }
+    const prevAch = state.achievementMeta;
 
     set({
-      packInventory: {
-        ...state.packInventory,
-        [tier]: state.packInventory[tier] - 1,
-      },
+      packInventory: nextInventory,
       pityCounter: nextPityNewS,
       pityNewSCounter: nextPityNewS,
       specialDupStreak: nextSpecialDupStreak,
       discoveredSpecialIds: discoveredChanged
         ? Array.from(discoveredSet)
         : state.discoveredSpecialIds,
+      achievementMeta: {
+        ...prevAch,
+        stats: {
+          ...prevAch.stats,
+          packsOpenedTotal: prevAch.stats.packsOpenedTotal + 1,
+          emptiedPacksAfterOpen: prevAch.stats.emptiedPacksAfterOpen || totalPacksAfter === 0,
+          hadZeroAgeSpecial: prevAch.stats.hadZeroAgeSpecial || zeroAgeInPack,
+          hadGeniusOrdinary: prevAch.stats.hadGeniusOrdinary || geniusInPack,
+          hadSFInOnePack: prevAch.stats.hadSFInOnePack || (sInPack >= 1 && fInPack >= 1),
+          hadTwoSInOnePack: prevAch.stats.hadTwoSInOnePack || sInPack >= 2,
+          hadTwoFInOnePack: prevAch.stats.hadTwoFInOnePack || fInPack >= 2,
+        },
+      },
       legendaryQueue: nextQueue,
       activePull: {
         tier,
@@ -1069,7 +1157,15 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     playSellCoin();
 
     if (session.activeIndex >= session.cards.length - 1) {
-      set(finalizePullToSummary(state, session, nextSoldUids, goldEarned));
+      const summaryPatch = finalizePullToSummary(state, session, nextSoldUids, goldEarned);
+      if (currentCard.rarity === 'S') {
+        const ach = summaryPatch.achievementMeta ?? state.achievementMeta;
+        summaryPatch.achievementMeta = {
+          ...ach,
+          stats: { ...ach.stats, soldSCount: ach.stats.soldSCount + 1 },
+        };
+      }
+      set(summaryPatch);
       return { sold: true, blockedByS: false, goldEarned };
     }
 
@@ -1087,8 +1183,19 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       playCardFlip(nextCard.rarity);
     }
 
+    const nextGold = state.gold + goldEarned;
+    const isSoldS = currentCard.rarity === 'S';
+    const prevAch = state.achievementMeta;
     set({
-      gold: state.gold + goldEarned,
+      gold: nextGold,
+      achievementMeta: {
+        ...prevAch,
+        stats: {
+          ...prevAch.stats,
+          maxGoldHeld: Math.max(prevAch.stats.maxGoldHeld, nextGold),
+          soldSCount: prevAch.stats.soldSCount + (isSoldS ? 1 : 0),
+        },
+      },
       legendaryQueue: nextQueue,
       activePull: {
         ...session,
@@ -1133,8 +1240,19 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     registerCollectionIndex(nextCollection, nextIndex);
     markDirtyRemovedUids(Array.from(newlySoldSet));
 
+    const soldSAdded = sellable.filter((c) => c.rarity === 'S').length;
+    const nextGold = state.gold + goldEarned;
+    const prevAch = state.achievementMeta;
     set({
-      gold: state.gold + goldEarned,
+      gold: nextGold,
+      achievementMeta: {
+        ...prevAch,
+        stats: {
+          ...prevAch.stats,
+          maxGoldHeld: Math.max(prevAch.stats.maxGoldHeld, nextGold),
+          soldSCount: prevAch.stats.soldSCount + soldSAdded,
+        },
+      },
       collection: nextCollection,
       collectionIndex: nextIndex,
       activePull: {
@@ -1206,14 +1324,23 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     playSellCoin();
+    const nextInventory = {
+      ...state.packInventory,
+      [res.purchasedTier]: state.packInventory[res.purchasedTier] + 1,
+    };
+    const totalPacks = getTotalPackCount(nextInventory);
 
     set({
       shop: res.shop,
       gold: res.gold,
-      packInventory: {
-        ...state.packInventory,
-        [res.purchasedTier]: state.packInventory[res.purchasedTier] + 1,
-      },
+      packInventory: nextInventory,
+      achievementMeta:
+        totalPacks > state.achievementMeta.stats.maxPacksHeld
+          ? {
+              ...state.achievementMeta,
+              stats: { ...state.achievementMeta.stats, maxPacksHeld: totalPacks },
+            }
+          : state.achievementMeta,
     });
 
     return res;
@@ -1232,10 +1359,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     playSellCoin();
+    const totalPacks = getTotalPackCount(nextInventory);
     set({
       shop: res.shop,
       gold: res.gold,
       packInventory: nextInventory,
+      achievementMeta:
+        totalPacks > state.achievementMeta.stats.maxPacksHeld
+          ? {
+              ...state.achievementMeta,
+              stats: { ...state.achievementMeta.stats, maxPacksHeld: totalPacks },
+            }
+          : state.achievementMeta,
     });
 
     return res;
@@ -1253,9 +1388,17 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     const res = refreshShop(state.shop, state.level, state.gold, now);
     if (res.success) {
       playPackSelect();
+      const prevAch = state.achievementMeta;
+      const nextPaidCost = !res.usedFreeRefresh
+        ? Math.max(prevAch.stats.maxPaidRefreshCost, res.goldSpent)
+        : prevAch.stats.maxPaidRefreshCost;
       set({
         shop: res.shop,
         gold: res.gold,
+        achievementMeta:
+          nextPaidCost !== prevAch.stats.maxPaidRefreshCost
+            ? { ...prevAch, stats: { ...prevAch.stats, maxPaidRefreshCost: nextPaidCost } }
+            : prevAch,
       });
     } else if (res.shop !== state.shop) {
       set({ shop: res.shop });
@@ -1309,10 +1452,15 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
           }
         : state.activePull;
 
+    const prevAch = state.achievementMeta;
     set({
       collection: nextCollection,
       collectionIndex: nextIndex,
       activePull: nextActivePull,
+      achievementMeta:
+        nextLocked && !prevAch.stats.lockedCardOnce
+          ? { ...prevAch, stats: { ...prevAch.stats, lockedCardOnce: true } }
+          : prevAch,
     });
     return nextLocked;
   },
@@ -1359,10 +1507,14 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     }
 
     playPackSelect();
+    const prevAch = state.achievementMeta;
     set({
       collection: changedCount > 0 ? lockedRes.collection : state.collection,
       collectionIndex: changedCount > 0 ? lockedRes.collectionIndex : state.collectionIndex,
       activePull: activePullChanged ? nextActivePull : state.activePull,
+      achievementMeta: !prevAch.stats.lockedCardOnce
+        ? { ...prevAch, stats: { ...prevAch.stats, lockedCardOnce: true } }
+        : prevAch,
     });
     return Math.max(changedCount, activePullChanged ? uidSet.size : 0);
   },
@@ -1385,8 +1537,18 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     );
     registerCollectionIndex(nextCollection, nextIndex);
     markDirtyRemovedUids([uid]);
+    const nextGold = state.gold + goldEarned;
+    const prevAch = state.achievementMeta;
     set({
-      gold: state.gold + goldEarned,
+      gold: nextGold,
+      achievementMeta: {
+        ...prevAch,
+        stats: {
+          ...prevAch.stats,
+          maxGoldHeld: Math.max(prevAch.stats.maxGoldHeld, nextGold),
+          soldSCount: prevAch.stats.soldSCount + (target.rarity === 'S' ? 1 : 0),
+        },
+      },
       collection: nextCollection,
       collectionIndex: nextIndex,
     });
@@ -1424,8 +1586,19 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     registerCollectionIndex(nextCollection, nextIndex);
     markDirtyRemovedUids(Array.from(soldSet));
 
+    const soldSAdded = sellable.filter((c) => c.rarity === 'S').length;
+    const nextGold = state.gold + goldEarned;
+    const prevAch = state.achievementMeta;
     set({
-      gold: state.gold + goldEarned,
+      gold: nextGold,
+      achievementMeta: {
+        ...prevAch,
+        stats: {
+          ...prevAch.stats,
+          maxGoldHeld: Math.max(prevAch.stats.maxGoldHeld, nextGold),
+          soldSCount: prevAch.stats.soldSCount + soldSAdded,
+        },
+      },
       collection: nextCollection,
       collectionIndex: nextIndex,
     });
@@ -1464,8 +1637,19 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
     registerCollectionIndex(nextCollection, nextIndex);
     markDirtyRemovedUids(Array.from(newlySoldSet));
 
+    const soldSAdded = sellable.filter((c) => c.rarity === 'S').length;
+    const nextGold = state.gold + goldEarned;
+    const prevAch = state.achievementMeta;
     set({
-      gold: state.gold + goldEarned,
+      gold: nextGold,
+      achievementMeta: {
+        ...prevAch,
+        stats: {
+          ...prevAch.stats,
+          maxGoldHeld: Math.max(prevAch.stats.maxGoldHeld, nextGold),
+          soldSCount: prevAch.stats.soldSCount + soldSAdded,
+        },
+      },
       collection: nextCollection,
       collectionIndex: nextIndex,
       activePull: {
@@ -1582,6 +1766,9 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       );
       registerCollectionIndex(addedRes.collection, addedRes.collectionIndex);
       markDirtyAddedUids([storedCard.uid]);
+
+      const prevAch = state.achievementMeta;
+      const nextWinStreak = prevAch.stats.synthCurrentWinStreak + 1;
       set({
         gold: nextGold,
         collection: addedRes.collection,
@@ -1589,6 +1776,20 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
         discoveredSpecialIds: discoveredChanged
           ? Array.from(discoveredSet)
           : state.discoveredSpecialIds,
+        achievementMeta: {
+          ...prevAch,
+          stats: {
+            ...prevAch.stats,
+            synthSuccessCount: prevAch.stats.synthSuccessCount + 1,
+            synthCurrentWinStreak: nextWinStreak,
+            synthCurrentLoseStreak: 0,
+            synthMaxWinStreak: Math.max(prevAch.stats.synthMaxWinStreak, nextWinStreak),
+            hadZeroAgeSpecial:
+              prevAch.stats.hadZeroAgeSpecial || isZeroAgeSpecialCard(storedCard),
+            hadGeniusOrdinary:
+              prevAch.stats.hadGeniusOrdinary || isGeniusOrdinaryCard(storedCard),
+          },
+        },
       });
       // 合成结果立即强制落盘，防止玩家未点「收下」刷新导致丢卡
       void get().flushPendingSave();
@@ -1604,10 +1805,22 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
 
     playPackSelect();
     registerCollectionIndex(removedRes.collection, removedRes.collectionIndex);
+    const prevAch = state.achievementMeta;
+    const nextLoseStreak = prevAch.stats.synthCurrentLoseStreak + 1;
     set({
       gold: nextGold,
       collection: removedRes.collection,
       collectionIndex: removedRes.collectionIndex,
+      achievementMeta: {
+        ...prevAch,
+        stats: {
+          ...prevAch.stats,
+          synthFailCount: prevAch.stats.synthFailCount + 1,
+          synthCurrentLoseStreak: nextLoseStreak,
+          synthCurrentWinStreak: 0,
+          synthMaxLoseStreak: Math.max(prevAch.stats.synthMaxLoseStreak, nextLoseStreak),
+        },
+      },
     });
     void get().flushPendingSave();
 
@@ -1616,6 +1829,86 @@ export const useGameStore = create<GameStoreState>((set, get) => ({
       succeeded: false,
       costGold: res.costGold,
     };
+  },
+
+  claimAchievementAction: (achievementId) => {
+    const state = get();
+    const res = resolveClaimAchievementReward({
+      achievementId,
+      meta: state.achievementMeta,
+      level: state.level,
+      discoveredSpecialIds: state.discoveredSpecialIds,
+      specialCards: state.specialCards,
+      celebrities: state.celebrities,
+      usedSerials: state.collectionIndex.usedSerials,
+    });
+    if (!res.ok) {
+      return res;
+    }
+
+    const prevAch = state.achievementMeta;
+    let nextGold = state.gold + res.grantedGold;
+    const nextInventory = { ...state.packInventory };
+    if (res.grantedPack) {
+      nextInventory[res.grantedPack.tier] += res.grantedPack.count;
+    }
+
+    let nextCollection = state.collection;
+    let nextIndex = state.collectionIndex;
+    let nextDiscovered = state.discoveredSpecialIds;
+    let nextZeroAge = prevAch.stats.hadZeroAgeSpecial;
+    let nextGenius = prevAch.stats.hadGeniusOrdinary;
+
+    if (res.grantedCard) {
+      playCardFlip(res.grantedCard.rarity);
+      const storedCard = stripTransientNew(res.grantedCard);
+      const addedRes = prependCardsWithIndex(
+        state.collection,
+        state.collectionIndex,
+        [storedCard],
+      );
+      nextCollection = addedRes.collection;
+      nextIndex = addedRes.collectionIndex;
+      registerCollectionIndex(nextCollection, nextIndex);
+      markDirtyAddedUids([storedCard.uid]);
+
+      if (res.canonicalSpecialId) {
+        const canonicalId =
+          state.specialIndex.cards.length > 0
+            ? resolveCanonicalSpecialId(res.canonicalSpecialId, state.specialIndex)
+            : resolveCanonicalCelebrityId(res.canonicalSpecialId, state.celebrities);
+        if (!nextDiscovered.includes(canonicalId)) {
+          nextDiscovered = [...nextDiscovered, canonicalId];
+        }
+      }
+      if (isZeroAgeSpecialCard(storedCard)) nextZeroAge = true;
+      if (isGeniusOrdinaryCard(storedCard)) nextGenius = true;
+    } else if (res.grantedGold > 0) {
+      playSellCoin();
+    } else {
+      playPackSelect();
+    }
+
+    const totalPacksAfter = getTotalPackCount(nextInventory);
+    set({
+      gold: nextGold,
+      packInventory: nextInventory,
+      collection: nextCollection,
+      collectionIndex: nextIndex,
+      discoveredSpecialIds: nextDiscovered,
+      achievementMeta: {
+        claimedIds: res.nextClaimedIds,
+        stats: {
+          ...prevAch.stats,
+          maxGoldHeld: Math.max(prevAch.stats.maxGoldHeld, nextGold),
+          maxPacksHeld: Math.max(prevAch.stats.maxPacksHeld, totalPacksAfter),
+          hadZeroAgeSpecial: nextZeroAge,
+          hadGeniusOrdinary: nextGenius,
+        },
+      },
+    });
+    void get().flushPendingSave();
+    return res;
   },
 
   hydrateFromStorage: async () => {
@@ -1861,6 +2154,7 @@ useGameStore.subscribe((state, prevState) => {
     state.specialDupStreak !== prevState.specialDupStreak ||
     state.packInventory !== prevState.packInventory ||
     state.discoveredSpecialIds !== prevState.discoveredSpecialIds ||
+    state.achievementMeta !== prevState.achievementMeta ||
     state.shop !== prevState.shop ||
     state.activePull !== prevState.activePull ||
     state.legendaryQueue !== prevState.legendaryQueue;

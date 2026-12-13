@@ -96,8 +96,8 @@ describe('Web Audio sfx synthesizer fallback & mute state', () => {
   });
 });
 
-describe('TearablePack gesture isolation & tear interaction', () => {
-  it('stops pointer/touch propagation on the tear seal zone and opens on horizontal drag', () => {
+describe('TearablePack V1.5.0 click-anywhere 1.00s tear animation & non-blocking swipe', () => {
+  it('renders bright Latin motto overlay, does not block swipe propagation, ignores second click, and completes 3-stage 1000ms tear with star cascade', () => {
     vi.useFakeTimers();
     const parentPointerDown = vi.fn();
     const onTearOpen = vi.fn();
@@ -109,25 +109,44 @@ describe('TearablePack gesture isolation & tear interaction', () => {
     );
 
     const tearZone = screen.getByTestId('pack-tear-zone');
+    const mottoEl = screen.getByTestId('pack-latin-motto');
+    expect(mottoEl).toHaveTextContent('Terra et Vita');
+    expect(Number.parseFloat(mottoEl.style.opacity)).toBeGreaterThanOrEqual(0.3);
+    expect(tearZone).toHaveAttribute('data-tear-stage', 'idle');
 
-    // 触碰前周期小箭头存在且高度 <= 1/5 (<=8px)，撕开栏无文字无剪刀图标
-    expect(tearZone.textContent).toBe('');
-    expect(screen.getByTestId('pack-tear-guide-arrow')).toBeInTheDocument();
-
+    // Does NOT stop pointerdown propagation so horizontal swipe over pack works smoothly
     const downEvt = new MouseEvent('pointerdown', { bubbles: true, cancelable: true, clientX: 10 });
     act(() => {
       tearZone.dispatchEvent(downEvt);
     });
-    expect(parentPointerDown).not.toHaveBeenCalled();
-    expect(screen.queryByTestId('pack-tear-guide-arrow')).not.toBeInTheDocument();
-    expect(tearZone.style.transform).toBe('');
+    expect(parentPointerDown).toHaveBeenCalled();
 
-    const moveEvt = new MouseEvent('pointermove', { bubbles: true, cancelable: true, clientX: 280 });
+    // Clicking pack body triggers 1.00s 3-stage animation without skip on double click
+    fireEvent.click(tearZone);
+    expect(tearZone).toHaveAttribute('data-tear-stage', 'pinch');
+    expect(screen.getByTestId('pack-notch-sparks')).toBeInTheDocument();
+    expect(screen.getByTestId('pack-guide-cut-line')).toBeInTheDocument();
+
+    fireEvent.click(tearZone); // double click cannot skip
+    expect(onTearOpen).not.toHaveBeenCalled();
+
     act(() => {
-      tearZone.dispatchEvent(moveEvt);
+      vi.advanceTimersByTime(180);
     });
+    expect(tearZone).toHaveAttribute('data-tear-stage', 'rip');
+    expect(screen.getByTestId('pack-tear-seam-flash')).toBeInTheDocument();
+    expect(screen.getByTestId('pack-seam-waterfall')).toBeInTheDocument();
+    expect(screen.getByTestId('pack-stage-bloom')).toBeInTheDocument();
+    expect(onTearOpen).not.toHaveBeenCalled();
+
     act(() => {
-      vi.advanceTimersByTime(250);
+      vi.advanceTimersByTime(420);
+    });
+    expect(tearZone).toHaveAttribute('data-tear-stage', 'exit');
+    expect(onTearOpen).not.toHaveBeenCalled();
+
+    act(() => {
+      vi.advanceTimersByTime(400);
     });
     expect(onTearOpen).toHaveBeenCalledTimes(1);
   });
@@ -147,10 +166,11 @@ describe('Phase 2 dimmed draw flow, quick-sell, minimal progress bar, and S-card
     expect(screen.getByTestId('pack-remaining-stock')).toHaveTextContent('剩余 1');
     fireEvent.click(screen.getByTestId('pack-tier-btn-white'));
 
-    // Tear open starter white pack -> immediately enters Card #1 darkened stage
+    // Tear open starter white pack -> stays in 1000ms animation before revealing Card #1
     fireEvent.click(screen.getByTestId('pack-tear-zone'));
+    expect(screen.queryByTestId('tenpull-sequential-stage')).not.toBeInTheDocument();
     act(() => {
-      vi.advanceTimersByTime(250);
+      vi.advanceTimersByTime(1020);
     });
 
     // Skip if Card #1 happened to be S/F

@@ -216,13 +216,26 @@ export function computeSpecialCardGoldValue(
   card: Pick<SpecialCardRuntime, 'rarity' | 'totalScore' | 'customGold'>,
 ): number {
   if (card.rarity === 'S') {
-    // 严格按 67 G 基准映射 47~94 G，忽略旧版遗留高额 customGold
+    // 严格按 114 G 基准映射 80~160 G 整数，忽略旧版遗留高额 customGold
     return calculateCardGoldValue('S', card.totalScore);
   }
   if (card.rarity === 'F') {
     return card.customGold ?? 0;
   }
   return card.customGold ?? calculateCardGoldValue(card.rarity, card.totalScore);
+}
+
+export function computeSpecialCardXpValue(
+  card: Pick<SpecialCardRuntime, 'rarity' | 'customXp'>,
+): number {
+  const meta = RARITY_META[card.rarity];
+  if (card.customXp === undefined) {
+    return meta.defaultXp;
+  }
+  if ((card.rarity === 'S' || card.rarity === 'F') && card.customXp > 10) {
+    return Math.round(card.customXp * 2.1);
+  }
+  return Math.max(meta.defaultXp, card.customXp);
 }
 
 export function specialCardToHumanCard(
@@ -236,7 +249,6 @@ export function specialCardToHumanCard(
     obtainedAt?: number;
   },
 ): HumanCard {
-  const meta = RARITY_META[template.rarity];
   const agePreview = rollRandomSpecialAge(template.birthYear, template.deathYear, {
     rng: options.rng,
     currentYear: options.currentYear,
@@ -266,7 +278,7 @@ export function specialCardToHumanCard(
     snapshotAge: agePreview.age,
     stats: { ...template.stats },
     talents: template.talents.map((t) => ({ ...t })),
-    xpValue: template.customXp ?? meta.defaultXp,
+    xpValue: computeSpecialCardXpValue(template),
     goldValue: computeSpecialCardGoldValue(template),
     portraitPath: buildSpecialPortraitAssetPath(
       template.rarity,
@@ -445,7 +457,6 @@ export function hydrateStoredItemWithSpecialIndex(
     return { card: item, migratedId: false };
   }
 
-  const meta = RARITY_META[matched.rarity];
   const baseFallback = isStoredSpecialCardRef(item) ? item.legacyFallback : item;
   const birthDate = item.birthDate || baseFallback?.birthDate || '未知';
   const deathDate = item.deathDate !== undefined ? item.deathDate : (baseFallback?.deathDate ?? null);
@@ -477,7 +488,7 @@ export function hydrateStoredItemWithSpecialIndex(
     ...(typeof snapshotAge === 'number' ? { snapshotAge } : {}),
     stats: { ...matched.stats },
     talents: matched.talents.map((t) => ({ ...t })),
-    xpValue: matched.customXp ?? meta.defaultXp,
+    xpValue: computeSpecialCardXpValue(matched),
     goldValue: computeSpecialCardGoldValue(matched),
     portraitPath: buildSpecialPortraitAssetPath(
       matched.rarity,

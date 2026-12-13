@@ -1,72 +1,43 @@
 import { describe, expect, it } from 'vitest';
-import { PACK_CONFIGS } from '../data/packs';
-import { openPackTenPull } from '../engine/gacha';
+import { PACK_CONFIG_MAP, PACK_CONFIGS } from '../data/packs';
 import { calculateCardGoldValue, isCardSellable } from '../engine/pricing';
-import { rollShopPackPrice } from '../engine/shop';
 
-function createSeededRng(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+describe('V1.5.0 integer card pricing & 7-tier pack pricing', () => {
+  it('sets exact integer pack prices: 10 / 15 / 25 / 40 / 60 / 80 / 100 G', () => {
+    expect(PACK_CONFIG_MAP.white.priceGold).toBe(10);
+    expect(PACK_CONFIG_MAP.green.priceGold).toBe(15);
+    expect(PACK_CONFIG_MAP.blue.priceGold).toBe(25);
+    expect(PACK_CONFIG_MAP.purple.priceGold).toBe(40);
+    expect(PACK_CONFIG_MAP.gold.priceGold).toBe(60);
+    expect(PACK_CONFIG_MAP.orange.priceGold).toBe(80);
+    expect(PACK_CONFIG_MAP.prismatic.priceGold).toBe(100);
+    expect(PACK_CONFIGS.map((c) => c.priceGold)).toEqual([10, 15, 25, 40, 60, 80, 100]);
+  });
 
-describe('card pricing & ~60% pack cost recovery economy', () => {
-  it('sets F default value to 0, prices S in 47~94G (67G base), and scales D/C/B/A strictly by rarity & score', () => {
+  it('produces strictly integer G values across all 6 rarities (F=0, D=1, C=1~3, B=7~14, A=17~34, S=80~160)', () => {
     expect(calculateCardGoldValue('F', 99)).toBe(0);
-    expect(calculateCardGoldValue('S', 67)).toBe(47);
-    expect(calculateCardGoldValue('S', 100)).toBe(94);
+    expect(calculateCardGoldValue('D', 25)).toBe(1);
+    expect(calculateCardGoldValue('D', 54)).toBe(1);
+    expect(calculateCardGoldValue('C', 55)).toBe(1);
+    expect(calculateCardGoldValue('C', 62)).toBe(2);
+    expect(calculateCardGoldValue('C', 69)).toBe(3);
+    expect(calculateCardGoldValue('B', 70)).toBe(7);
+    expect(calculateCardGoldValue('B', 84)).toBe(14);
+    expect(calculateCardGoldValue('A', 85)).toBe(17);
+    expect(calculateCardGoldValue('A', 95)).toBe(34);
+    expect(calculateCardGoldValue('S', 67)).toBe(80);
+    expect(calculateCardGoldValue('S', 100)).toBe(160);
+
     expect(isCardSellable({ rarity: 'S' })).toBe(true);
     expect(isCardSellable({ rarity: 'F' })).toBe(true);
     expect(isCardSellable({ rarity: 'D' })).toBe(true);
 
-    const dLow = calculateCardGoldValue('D', 25);
-    const dHigh = calculateCardGoldValue('D', 54);
-    const cLow = calculateCardGoldValue('C', 55);
-    const cHigh = calculateCardGoldValue('C', 69);
-    const bLow = calculateCardGoldValue('B', 70);
-    const bHigh = calculateCardGoldValue('B', 84);
-    const aLow = calculateCardGoldValue('A', 85);
-    const aHigh = calculateCardGoldValue('A', 95);
-
-    expect(dLow).toBeGreaterThanOrEqual(1);
-    expect(dLow).toBeLessThanOrEqual(dHigh);
-    expect(dHigh).toBeLessThan(cLow);
-    expect(cLow).toBeLessThanOrEqual(cHigh);
-    expect(cHigh).toBeLessThan(bLow);
-    expect(bLow).toBeLessThanOrEqual(bHigh);
-    expect(bHigh).toBeLessThan(aLow);
-    expect(aLow).toBeLessThanOrEqual(aHigh);
-  });
-
-  it('maintains ~60% pack-cost recovery rate across all 7 pack tiers under floating shop prices', () => {
-    const rng = createSeededRng(20261204);
-    const trialsPerTier = 4000;
-
-    for (const cfg of PACK_CONFIGS) {
-      let recovered = 0;
-      let pity = 0;
-
-      for (let i = 0; i < trialsPerTier; i += 1) {
-        const packCost = rollShopPackPrice(cfg.tier, rng);
-        const pull = openPackTenPull({
-          packTier: cfg.tier,
-          level: cfg.unlockLevel,
-          pityCounter: pity,
-          rng,
-        });
-        pity = pull.nextPityCounter;
-        if (pull.totalGold >= packCost) {
-          recovered += 1;
-        }
+    for (const rarity of ['F', 'D', 'C', 'B', 'A', 'S'] as const) {
+      for (let score = 0; score <= 100; score += 1) {
+        const val = calculateCardGoldValue(rarity, score);
+        expect(Number.isInteger(val)).toBe(true);
+        expect(val).toBeGreaterThanOrEqual(rarity === 'F' ? 0 : 1);
       }
-
-      const recoveryRate = recovered / trialsPerTier;
-      expect(recoveryRate).toBeGreaterThanOrEqual(0.54);
-      expect(recoveryRate).toBeLessThanOrEqual(0.66);
     }
-  }, 15_000);
+  });
 });

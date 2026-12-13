@@ -125,16 +125,16 @@ afterEach(() => {
 });
 
 describe('V1.4 Phase 2: A~D secondary special roll, dual hidden pity/anti-dup, S selling & SF confirmation', () => {
-  it('prices S cards strictly by 67G base (47~94G) ignoring legacy customGold, and unlocks selling without shrinking discovery', () => {
+  it('prices S cards strictly by 114G base (80~160G) ignoring legacy customGold, and unlocks selling without shrinking discovery', () => {
     const specials = createSampleSpecials();
     const sLow = specialCardToHumanCard(specials[0]!, { serialNumber: '000000000001' });
     const sHigh = specialCardToHumanCard(specials[1]!, { serialNumber: '000000000002' });
 
     expect(isCardSellable(sLow)).toBe(true);
-    expect(calculateCardGoldValue('S', 67)).toBe(47);
-    expect(calculateCardGoldValue('S', 100)).toBe(94);
-    expect(sLow.goldValue).toBe(47);
-    expect(sHigh.goldValue).toBe(94);
+    expect(calculateCardGoldValue('S', 67)).toBe(80);
+    expect(calculateCardGoldValue('S', 100)).toBe(160);
+    expect(sLow.goldValue).toBe(80);
+    expect(sHigh.goldValue).toBe(160);
 
     useGameStore.setState({
       hydrated: true,
@@ -144,8 +144,8 @@ describe('V1.4 Phase 2: A~D secondary special roll, dual hidden pity/anti-dup, S
     });
     const res = useGameStore.getState().sellCollectionCard(sLow.uid);
     expect(res.sold).toBe(true);
-    expect(res.goldEarned).toBe(47);
-    expect(useGameStore.getState().gold).toBe(147);
+    expect(res.goldEarned).toBe(80);
+    expect(useGameStore.getState().gold).toBe(180);
     expect(useGameStore.getState().collection).toHaveLength(0);
     expect(useGameStore.getState().discoveredSpecialIds).toEqual([sLow.templateId!]);
   });
@@ -404,10 +404,10 @@ describe('V1.4 Phase 2: A~D secondary special roll, dual hidden pity/anti-dup, S
     render(<App />);
     fireEvent.click(screen.getByTestId('sell-all-btn'));
     const confirmDialog = screen.getByTestId('sell-all-special-confirm-dialog');
-    expect(confirmDialog).toHaveTextContent('本次出售包含 1 张神卡 / 1 张区卡，共可获得 47G，确认出售吗？');
+    expect(confirmDialog).toHaveTextContent('本次出售包含 1 张神卡 / 1 张区卡，共可获得 80G，确认出售吗？');
 
     fireEvent.click(screen.getByTestId('sell-all-special-confirm-btn'));
-    expect(useGameStore.getState().gold).toBe(57);
+    expect(useGameStore.getState().gold).toBe(90);
     expect(useGameStore.getState().collection).toHaveLength(0);
     // Selling S & F never reduces permanent discovery record
     expect(useGameStore.getState().discoveredSpecialIds).toEqual([specials[0]!.id, specials[2]!.id]);

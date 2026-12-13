@@ -1,4 +1,21 @@
-# Project Rules
-- 核心产品设计与数值规范以根目录的 `PROJECT BLUEPRINT.md` 为唯一准绳。
-- 技术栈固定为 Vite + React 19 + TypeScript (Strict) + Tailwind CSS + Framer Motion + Zustand + Vitest（Phase 3 需安装 `idb-keyval`）。
-- 严格按 Phase 0 -> Phase 4 分阶段交付；每个 Phase 完成后运行 `npm.cmd run test` 和 `npm.cmd run build`（Windows PowerShell 需用 `npm.cmd`）并启动本地 dev server 做桌面/移动端截图自检。
+# Project Rules & Architecture Guide (YuanQu v1.5.0)
+
+- **唯一设计与数值准绳**：产品机制、数值公式、视觉规范与交互规则以根目录的 `PROJECT BLUEPRINT.md` 为唯一准绳；性能预算与 60FPS 约束以根目录的 `PERF_AUDIT.md` 为准绳。
+- **固定技术栈**：Vite 6 + React 19 + TypeScript (`strict`) + Tailwind CSS + Framer Motion + Zustand + Vitest + `idb-keyval`（V3 分块异步存档）+ `@fontsource/pinyon-script`（本地打包花体字体，禁止外部 CDN）。
+- **验证与构建命令（Windows PowerShell 必须使用 `npm.cmd`）**：
+  - `npm.cmd run validate:special`：校验 `public/data/special/`（169 张特殊卡、0 errors）。
+  - `npm.cmd run check:assets`：校验全尺寸与缩略图双端资源完整性（169/169，0 missingThumbs）。
+  - `npm.cmd run typecheck`：严格 TypeScript 检查。
+  - `npm.cmd run test`：运行全量 Vitest 测试套件。
+  - `npm.cmd run build`：生成生产包 `dist/`（不得包含 `raw-assets/` 临时素材）。
+- **双仓协同红线（`YuanQu` + `YuanQu_editor`）**：
+  - `src/components/card/InteractiveCardTilt.tsx` 等文件由主游戏与 `D:\gmn\YuanQu_editor` 共用。
+  - **严禁**在 `InteractiveCardTilt.tsx` 内直接 `import` 主游戏独有的 `qualityManager`、Zustand Store 或游戏服务；所有画质降级、触控拖拽、陀螺仪开关必须全部通过可选 Props 由父组件注入。
+  - 每次修改共享组件或样式后，必须在 `D:\gmn\YuanQu_editor` 执行 `npm.cmd run sync-game -- --check` 与 `npm.cmd run typecheck` 验证编辑器零报错。
+- **产品与表现硬约束（不可回退）**：
+  - 全局深邃黑曜石基底 `#1a1a1a` + 静态网格与 GPU 对角光束扫光；严禁恢复高开销逐帧星空画布。
+  - 游戏内 UI 与成就文案**严禁**暴露抽卡概率百分比或保底计数；卡面**仅华人卡姓名**使用宋体，其余文本禁止使用宋体。
+  - 移除浏览器原生全屏模式，不得在个人弹窗或按钮栏重新引入浏览器全屏切换。
+  - 成就入口仅对**已登录账号**显示于登录弹窗个人资料卡正下方；游客仅静默累积进度；成就领取坚持单条手动领取，不设“一键全领”。
+  - 开包点击后强制施加防连点锁并完整演完 `1.00s` 三段式撕包动画：即使剩余最后 1 包也不得提前卸载 `<TearablePack>`，且动画结束前严禁弹出揭晓层或结果汇总剧透（内部状态需即时安全持久化）。
+  - 高频图鉴网格（`VirtualizedCardGrid` / `CardThumbnail` / `HumanCardView`）严禁挂载 3D 倾斜、陀螺仪监听或高开销动态阴影；3D 倾斜与陀螺仪仅允许用于聚光灯聚焦特写。

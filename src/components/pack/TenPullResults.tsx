@@ -637,7 +637,12 @@ export function TenPullResults({
                 新
               </span>
             )}
-            <CardSpotlight card={currentCard} enableTilt={false} />
+            <CardSpotlight
+              card={currentCard}
+              enableTilt={true}
+              enableTouchDrag={false}
+              enableGyro={true}
+            />
           </div>
         </div>
 

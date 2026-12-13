@@ -1,83 +1,50 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
-import { ChevronRight, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { PACK_CONFIG_MAP } from '../../data/packs';
+import {
+  PACK_ASPECT_RATIO,
+  PACK_LATIN_MOTTOS,
+  PACK_TEAR_LINE_PERCENT,
+  PACK_TEAR_LINE_RATIO,
+  PACK_VISUAL_THEMES,
+  resolvePackImageUrl,
+} from '../../data/packVisuals';
 import { resolveFxPresetForPackTier } from '../../engine/fxPresets';
 import { emitFx } from '../../services/fxBus';
-import { playTearProgress, playTearRip } from '../../services/sfx';
+import { playFoilPinch, playTearRip } from '../../services/sfx';
 import { useGameStore } from '../../store/useGameStore';
 import { PackTier } from '../../types/card';
+import { InteractiveCardTilt } from '../card/InteractiveCardTilt';
+
+export type TearStage = 'idle' | 'pinch' | 'rip' | 'exit';
+
+export interface TearPreviewMeta {
+  hasS?: boolean;
+  hasF?: boolean;
+}
 
 interface TearablePackProps {
   tier: PackTier;
   stock: number;
+  onOpenStart?: () => TearPreviewMeta | null | void;
   onTearOpen: () => void;
   disabled?: boolean;
 }
 
-interface PackThemeStyle {
-  shellGradient: string;
-  sealGradient: string;
-  borderColor: string;
-  accentRingClass: string;
-  isLightBody: boolean;
-}
+export const PACK_TEAR_STAGE_1_MS = 180;
+export const PACK_TEAR_STAGE_2_MS = 600;
+export const PACK_TEAR_TOTAL_MS = 1000;
 
-const PACK_THEME_STYLES: Readonly<Record<PackTier, PackThemeStyle>> = {
-  white: {
-    shellGradient: 'from-slate-100 via-white to-slate-200',
-    sealGradient: 'from-slate-300 via-slate-100 to-slate-300 text-slate-800',
-    borderColor: 'border-slate-300',
-    accentRingClass: 'ring-1 ring-slate-200/40',
-    isLightBody: true,
-  },
-  green: {
-    shellGradient: 'from-emerald-900 via-emerald-700 to-teal-900',
-    sealGradient: 'from-emerald-300 via-emerald-100 to-emerald-400 text-emerald-950',
-    borderColor: 'border-emerald-400/70',
-    accentRingClass: 'ring-1 ring-emerald-300/35',
-    isLightBody: false,
-  },
-  blue: {
-    shellGradient: 'from-blue-950 via-blue-800 to-indigo-950',
-    sealGradient: 'from-sky-300 via-blue-100 to-blue-400 text-blue-950',
-    borderColor: 'border-blue-400/75',
-    accentRingClass: 'ring-1 ring-sky-300/35',
-    isLightBody: false,
-  },
-  purple: {
-    shellGradient: 'from-purple-950 via-violet-800 to-fuchsia-950',
-    sealGradient: 'from-fuchsia-300 via-purple-100 to-violet-400 text-purple-950',
-    borderColor: 'border-purple-400/75',
-    accentRingClass: 'ring-1 ring-fuchsia-300/35',
-    isLightBody: false,
-  },
-  gold: {
-    shellGradient: 'from-amber-950 via-yellow-700 to-amber-900',
-    sealGradient: 'from-amber-200 via-yellow-100 to-amber-400 text-amber-950',
-    borderColor: 'border-amber-300/85',
-    accentRingClass: 'ring-1 ring-amber-200/45',
-    isLightBody: false,
-  },
-  orange: {
-    shellGradient: 'from-orange-950 via-orange-700 to-red-950',
-    sealGradient: 'from-orange-200 via-amber-100 to-orange-400 text-orange-950',
-    borderColor: 'border-orange-400/85',
-    accentRingClass: 'ring-1 ring-orange-300/45',
-    isLightBody: false,
-  },
-  prismatic: {
-    shellGradient: 'from-slate-950 via-indigo-950 to-slate-900',
-    sealGradient: 'from-pink-200 via-sky-100 to-amber-200 text-slate-950',
-    borderColor: 'border-sky-300/90',
-    accentRingClass: 'ring-1 ring-sky-300/55',
-    isLightBody: false,
-  },
-};
-
-export function TearablePack({ tier, stock, onTearOpen, disabled = false }: TearablePackProps) {
+export function TearablePack({
+  tier,
+  stock,
+  onOpenStart,
+  onTearOpen,
+  disabled = false,
+}: TearablePackProps) {
   const cfg = PACK_CONFIG_MAP[tier];
-  const theme = PACK_THEME_STYLES[tier];
+  const theme = PACK_VISUAL_THEMES[tier];
+  const motto = PACK_LATIN_MOTTOS[tier];
   const canOpen = stock > 0 && !disabled;
 
   const { isPackActive, isLiteQuality } = useGameStore(
@@ -87,290 +54,293 @@ export function TearablePack({ tier, stock, onTearOpen, disabled = false }: Tear
     })),
   );
 
-  const [isTearingOut, setIsTearingOut] = useState(false);
-  const [isTouchingSeal, setIsTouchingSeal] = useState(false);
+  const [tearStage, setTearStage] = useState<TearStage>('idle');
+  const [previewMeta, setPreviewMeta] = useState<TearPreviewMeta>({});
+  const tearLockRef = useRef(false);
+  const packRef = useRef<HTMLDivElement | null>(null);
+  const timersRef = useRef<number[]>([]);
 
-  const sealRef = useRef<HTMLDivElement | null>(null);
-  const intactLayerRef = useRef<HTMLDivElement | null>(null);
-  const dragOriginX = useRef<number | null>(null);
-  const isDraggingRef = useRef(false);
-  const movedSignificantly = useRef(false);
-  const completedRef = useRef(false);
-  const progressRef = useRef(0);
-  const rafIdRef = useRef<number | null>(null);
-  const completeTimerRef = useRef<number | null>(null);
-
-  const applyTearDom = (progress: number) => {
-    const pct = Math.round(progress * 100);
-    if (sealRef.current) {
-      sealRef.current.dataset.tearProgress = String(pct);
+  const clearTimers = () => {
+    for (const id of timersRef.current) {
+      window.clearTimeout(id);
     }
-    const layer = intactLayerRef.current;
-    if (layer) {
-      const clipValue = `inset(0 0 0 ${pct}%)`;
-      layer.style.clipPath = clipValue;
-      (layer.style as CSSStyleDeclaration & { webkitClipPath?: string }).webkitClipPath = clipValue;
-    }
-  };
-
-  const cancelPendingRaf = () => {
-    if (rafIdRef.current !== null && typeof window !== 'undefined') {
-      window.cancelAnimationFrame(rafIdRef.current);
-      rafIdRef.current = null;
-    }
-  };
-
-  const scheduleTearDomUpdate = () => {
-    if (
-      rafIdRef.current !== null ||
-      typeof window === 'undefined' ||
-      typeof window.requestAnimationFrame !== 'function'
-    ) {
-      if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
-        applyTearDom(progressRef.current);
-      }
-      return;
-    }
-    rafIdRef.current = window.requestAnimationFrame(() => {
-      rafIdRef.current = null;
-      applyTearDom(progressRef.current);
-    });
+    timersRef.current = [];
   };
 
   useEffect(() => {
     return () => {
-      cancelPendingRaf();
-      if (completeTimerRef.current !== null && typeof window !== 'undefined') {
-        window.clearTimeout(completeTimerRef.current);
-        completeTimerRef.current = null;
-      }
+      clearTimers();
     };
   }, []);
 
-  const triggerComplete = () => {
-    if (completedRef.current || !canOpen) return;
-    completedRef.current = true;
-    isDraggingRef.current = false;
-    cancelPendingRaf();
-    progressRef.current = 1;
-    applyTearDom(1);
-    setIsTearingOut(true);
-    playTearRip();
+  const handleOpenPack = () => {
+    if (!canOpen || tearLockRef.current || tearStage !== 'idle') {
+      return;
+    }
 
-    const rect = sealRef.current?.getBoundingClientRect();
-    const originX = rect && rect.width > 0 ? rect.left + rect.width * 0.5 : undefined;
-    const originY = rect && rect.height > 0 ? rect.top + rect.height * 0.5 : undefined;
-    emitFx({
-      preset: resolveFxPresetForPackTier(tier),
-      originX,
-      originY,
-      kind: 'tear',
-    });
+    tearLockRef.current = true;
+    const preview = onOpenStart?.() ?? {};
+    setPreviewMeta(preview ?? {});
 
-    completeTimerRef.current = window.setTimeout(() => {
-      completeTimerRef.current = null;
+    // 阶段 1（0 ~ 0.18s）：微震蓄力 + 锐利引导切线 + V 型豁口星芒 + 铝箔轻捏音效
+    setTearStage('pinch');
+    playFoilPinch();
+
+    const tRip = window.setTimeout(() => {
+      // 阶段 2（0.18s ~ 0.60s）：大幅掀飞顶部撕条 + 清脆撕箔音效 + 星辰光瀑与三层粒子
+      setTearStage('rip');
+      playTearRip();
+
+      const rect = packRef.current?.getBoundingClientRect();
+      const originX = rect && rect.width > 0 ? rect.left + rect.width * 0.5 : undefined;
+      const originY =
+        rect && rect.height > 0 ? rect.top + rect.height * PACK_TEAR_LINE_RATIO : undefined;
+
+      emitFx({
+        preset: preview?.hasS
+          ? 'prism-burst'
+          : preview?.hasF
+            ? 'dark-void-burst'
+            : resolveFxPresetForPackTier(tier),
+        originX,
+        originY,
+        kind: 'tear',
+      });
+    }, PACK_TEAR_STAGE_1_MS);
+
+    const tExit = window.setTimeout(() => {
+      // 阶段 3（0.60s ~ 1.00s）：撕开的袋身平滑下沉淡出
+      setTearStage('exit');
+    }, PACK_TEAR_STAGE_2_MS);
+
+    const tDone = window.setTimeout(() => {
+      clearTimers();
       onTearOpen();
-      completedRef.current = false;
-      setIsTearingOut(false);
-      progressRef.current = 0;
-      applyTearDom(0);
-    }, 210);
+      setTearStage('idle');
+      setPreviewMeta({});
+      tearLockRef.current = false;
+    }, PACK_TEAR_TOTAL_MS);
+
+    timersRef.current.push(tRip, tExit, tDone);
   };
 
-  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    if (!canOpen || isTearingOut) return;
+  const isTearing = tearStage !== 'idle';
+  const allowIdleEffects = isPackActive && !isLiteQuality && !isTearing;
+  const packImgSrc = resolvePackImageUrl(tier, 'full');
+  const bottomClipPercent = `${(100 - PACK_TEAR_LINE_RATIO * 100).toFixed(2)}%`;
 
-    const clientX = Number.isFinite(e.clientX) ? e.clientX : 0;
-    dragOriginX.current = clientX;
-    isDraggingRef.current = true;
-    movedSignificantly.current = false;
-    setIsTouchingSeal(true);
+  const hasLegendaryS = Boolean(previewMeta.hasS);
+  const hasLegendaryF = !hasLegendaryS && Boolean(previewMeta.hasF);
 
-    if (typeof e.currentTarget.setPointerCapture === 'function') {
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // jsdom 或部分触控设备不支持时忽略
-      }
-    }
-  };
+  const pouchBodyContent = (
+    <div
+      ref={packRef}
+      role="button"
+      tabIndex={canOpen ? 0 : -1}
+      aria-label={`点击开启 ${cfg.label}`}
+      aria-disabled={!canOpen || isTearing}
+      data-testid="pack-tear-zone"
+      data-tear-stage={tearStage}
+      data-tear-line-ratio={PACK_TEAR_LINE_RATIO}
+      onClick={handleOpenPack}
+      onKeyDown={(e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && canOpen && !isTearing) {
+          e.preventDefault();
+          handleOpenPack();
+        }
+      }}
+      style={{ aspectRatio: PACK_ASPECT_RATIO }}
+      className={`relative w-full select-none ${
+        canOpen && !isTearing ? 'cursor-pointer' : isTearing ? 'pointer-events-none' : 'cursor-not-allowed opacity-70'
+      } ${tearStage === 'pinch' ? 'pack-tear-pinch' : ''} ${
+        allowIdleEffects ? 'pack-breath-float' : ''
+      }`}
+    >
+      {/* 顶部撕条切片（严格按 TEAR_LINE_RATIO 裁剪 0 ~ 9.63%，撕开时从左向右掀起斜飞淡出） */}
+      <div
+        aria-hidden="true"
+        data-testid="pack-tear-top-strip"
+        style={{
+          clipPath: `inset(0 0 ${bottomClipPercent} 0)`,
+          WebkitClipPath: `inset(0 0 ${bottomClipPercent} 0)`,
+        }}
+        className={`pointer-events-none absolute inset-0 z-20 ${
+          tearStage === 'rip' || tearStage === 'exit' ? 'pack-tear-strip-fly' : ''
+        }`}
+      >
+        <img
+          src={packImgSrc}
+          alt=""
+          decoding="async"
+          draggable={false}
+          className="block h-full w-full object-contain"
+        />
+        {allowIdleEffects && (
+          <div className="pack-pearl-sweep pointer-events-none absolute inset-0 overflow-hidden" />
+        )}
+      </div>
 
-  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    if (!isDraggingRef.current || dragOriginX.current === null || !canOpen || isTearingOut) return;
+      {/* 卡包袋身切片（严格按 TEAR_LINE_RATIO 裁剪 9.63% ~ 100%，袋身中下方叠加斜置手写体拉丁文） */}
+      <div
+        data-testid="pack-pouch-body"
+        style={{
+          clipPath: `inset(${PACK_TEAR_LINE_PERCENT} 0 0 0)`,
+          WebkitClipPath: `inset(${PACK_TEAR_LINE_PERCENT} 0 0 0)`,
+        }}
+        className={`relative h-full w-full overflow-hidden ${
+          tearStage === 'exit' ? 'pack-tear-body-exit' : ''
+        }`}
+      >
+        <img
+          src={packImgSrc}
+          alt={cfg.label}
+          decoding="async"
+          draggable={false}
+          className="block h-full w-full object-contain"
+        />
 
-    const clientX = Number.isFinite(e.clientX) ? e.clientX : dragOriginX.current;
-    const width = sealRef.current?.getBoundingClientRect().width ?? 220;
-    const effectiveWidth = Math.max(120, width * 0.78);
-    const deltaX = Math.max(0, clientX - dragOriginX.current);
+        {/* 炫彩卡包专属流动虹光层 */}
+        {tier === 'prismatic' && allowIdleEffects && (
+          <div
+            aria-hidden="true"
+            className="pack-prism-aura pointer-events-none absolute inset-[4%] mix-blend-screen"
+          />
+        )}
 
-    if (deltaX > 8) {
-      movedSignificantly.current = true;
-    }
+        {/* 低频斜向珠光扫过铝箔表面 */}
+        {allowIdleEffects && (
+          <div
+            aria-hidden="true"
+            className="pack-pearl-sweep pointer-events-none absolute inset-0 overflow-hidden"
+          />
+        )}
 
-    const nextProgress = Math.min(1, deltaX / effectiveWidth);
-    progressRef.current = nextProgress;
-    playTearProgress(nextProgress);
+        {/* 袋身中下方留白区：-11deg 斜置本地手写体拉丁文叠层 */}
+        <div
+          aria-hidden="true"
+          data-testid="pack-latin-motto"
+          style={{
+            color: theme.mottoColor,
+            opacity: theme.mottoOpacity,
+            transform: 'rotate(-11deg)',
+          }}
+          className="font-latin-script pointer-events-none absolute inset-x-[10%] bottom-[20%] z-10 text-center text-[clamp(20px,5.8vw,28px)] leading-none tracking-wide select-none"
+        >
+          {motto}
+        </div>
+      </div>
 
-    if (nextProgress >= 0.72) {
-      triggerComplete();
-      return;
-    }
-    scheduleTearDomUpdate();
-  };
+      {/* 阶段 1：蓄力微震 + 虚线引导星光切线 + 左右 V 型豁口亮星芒 */}
+      {tearStage === 'pinch' && (
+        <div
+          aria-hidden="true"
+          data-testid="pack-notch-sparks"
+          style={{ top: PACK_TEAR_LINE_PERCENT }}
+          className="pointer-events-none absolute inset-x-0 z-30 -translate-y-1/2"
+        >
+          <div
+            data-testid="pack-guide-cut-line"
+            style={{
+              background: hasLegendaryS
+                ? 'linear-gradient(90deg, transparent, #38bdf8, #fef08a, #f472b6, transparent)'
+                : hasLegendaryF
+                  ? 'linear-gradient(90deg, transparent, #fbbf24, #ffffff, #fbbf24, transparent)'
+                  : `linear-gradient(90deg, transparent, ${theme.seamGlow}, #ffffff, ${theme.seamGlow}, transparent)`,
+            }}
+            className="pack-guide-cut-line absolute inset-x-[2%] top-0 h-[2px] -translate-y-1/2 rounded-full"
+          />
+          <span
+            style={{ background: theme.seamGlow }}
+            className="pack-notch-spark absolute left-0 h-3.5 w-3.5 -translate-x-1/3 -translate-y-1/2 rounded-full"
+          />
+          <span
+            style={{ background: theme.seamGlow }}
+            className="pack-notch-spark absolute right-0 h-3.5 w-3.5 translate-x-1/3 -translate-y-1/2 rounded-full"
+          />
+        </div>
+      )}
 
-  const handlePointerEnd = (e: PointerEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    setIsTouchingSeal(false);
-    if (!isDraggingRef.current) return;
-    isDraggingRef.current = false;
-    dragOriginX.current = null;
+      {/* 阶段 2~3：撕口星辰光瀑扇面 + 耀斑光缝（S 炫彩棱镜光瀑+金白闪耀 / F 墨黑金边日蚀光晕） */}
+      {(tearStage === 'rip' || tearStage === 'exit') && (
+        <>
+          <div
+            aria-hidden="true"
+            data-testid="pack-seam-waterfall"
+            style={{
+              top: `calc(${PACK_TEAR_LINE_PERCENT} - 120px)`,
+              background: hasLegendaryS
+                ? 'radial-gradient(ellipse closest-side at 50% 92%, rgba(255,255,255,0.98) 0%, rgba(254,240,138,0.72) 28%, rgba(56,189,248,0.48) 54%, rgba(244,114,182,0.26) 76%, transparent 100%)'
+                : hasLegendaryF
+                  ? 'radial-gradient(ellipse closest-side at 50% 92%, rgba(12,12,15,0.96) 0%, rgba(24,24,27,0.85) 26%, rgba(251,191,36,0.76) 52%, rgba(254,240,138,0.3) 76%, transparent 100%)'
+                  : theme.waterfallBg,
+            }}
+            className="pack-seam-waterfall pointer-events-none absolute -inset-x-10 z-25 h-[148px]"
+          />
 
-    if (!completedRef.current && progressRef.current < 0.72) {
-      cancelPendingRaf();
-      progressRef.current = 0;
-      applyTearDom(0);
-    }
-  };
-
-  const handleSealClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.stopPropagation();
-    if (!canOpen || isTearingOut) return;
-    if (movedSignificantly.current) {
-      movedSignificantly.current = false;
-      return;
-    }
-    triggerComplete();
-  };
-
-  const isPrismatic = tier === 'prismatic';
-  const showIdleArrow = canOpen && !isTouchingSeal && !isTearingOut && isPackActive;
-  const allowFoilAnim = isPackActive && !isLiteQuality;
-
-  const initialClipStyle: CSSProperties = {
-    clipPath: 'inset(0 0 0 0%)',
-    WebkitClipPath: 'inset(0 0 0 0%)',
-  };
+          <div
+            aria-hidden="true"
+            data-testid="pack-tear-seam-flash"
+            data-legendary-preview={hasLegendaryS ? 'S' : hasLegendaryF ? 'F' : 'normal'}
+            style={{
+              top: PACK_TEAR_LINE_PERCENT,
+              background: hasLegendaryS
+                ? 'linear-gradient(90deg, #ff2a85, #fef08a, #ffffff, #38bdf8, #a855f7)'
+                : hasLegendaryF
+                  ? 'linear-gradient(90deg, #09090b 0%, #fbbf24 28%, #18181b 50%, #fbbf24 72%, #09090b 100%)'
+                  : theme.seamGlow,
+              boxShadow: hasLegendaryS
+                ? '0 0 28px 6px rgba(254, 240, 138, 0.92), 0 0 42px 8px rgba(56, 189, 248, 0.72)'
+                : hasLegendaryF
+                  ? '0 0 24px 5px rgba(251, 191, 36, 0.92)'
+                  : `0 0 20px 4px ${theme.seamGlow}`,
+            }}
+            className="pack-seam-slit pointer-events-none absolute -inset-x-1 z-30 h-[6px] -translate-y-1/2 rounded-full"
+          />
+        </>
+      )}
+    </div>
+  );
 
   return (
     <div className="flex flex-col items-center">
       <div
-        className={`relative w-[min(66vw,286px)] select-none transition-[transform,opacity] duration-200 ease-out ${
-          isTearingOut ? 'scale-[1.04] -translate-y-3 opacity-15' : 'scale-100 translate-y-0 opacity-100'
-        } ${canOpen ? '' : 'opacity-70'}`}
         data-testid="tearable-pack"
         data-tier={tier}
+        className="relative w-[min(64vw,272px)] select-none"
       >
-        {/* 顶部可撕开封口条（保持绝对水平，无文字无图标，rAF 直写 clipPath 擦除） */}
+        {/* 对应色系浅底氛围晕（closest-side 彻底消除边缘截断） */}
         <div
-          ref={sealRef}
-          role="button"
-          tabIndex={canOpen ? 0 : -1}
-          aria-label={`向右拖拽或点击撕开 ${cfg.label}`}
-          data-testid="pack-tear-zone"
-          data-tear-progress={0}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerEnd}
-          onPointerCancel={handlePointerEnd}
-          onTouchStart={(e) => {
-            e.stopPropagation();
-            if (canOpen) setIsTouchingSeal(true);
-          }}
-          onTouchMove={(e) => e.stopPropagation()}
-          onTouchEnd={(e) => {
-            e.stopPropagation();
-            setIsTouchingSeal(false);
-          }}
-          onClick={handleSealClick}
-          onKeyDown={(e) => {
-            if ((e.key === 'Enter' || e.key === ' ') && canOpen) {
-              e.preventDefault();
-              triggerComplete();
-            }
-          }}
-          className={`relative z-20 flex h-11 w-full touch-none items-center justify-center overflow-hidden rounded-t-[7px] rounded-b-none border-2 border-b-0 bg-[#121216] ${theme.borderColor} ${
-            canOpen ? 'cursor-grab active:cursor-grabbing' : 'cursor-not-allowed'
-          }`}
-        >
-          {/* 左侧已撕过区域的深暗渐隐底衬 */}
+          aria-hidden="true"
+          style={{ background: theme.haloBg }}
+          className="pointer-events-none absolute -inset-12 z-0 rounded-full opacity-85"
+        />
+
+        {/* 开启瞬间覆盖开包台中心的柔光晕呼吸闪烁（正圆等比扩展，纯 GPU opacity + scale，约 0.45s） */}
+        {(tearStage === 'rip' || tearStage === 'exit') && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-black/35"
+            data-testid="pack-stage-bloom"
+            style={{
+              background: hasLegendaryS
+                ? 'radial-gradient(closest-side, rgba(255,255,255,0.6) 0%, rgba(254,240,138,0.34) 34%, rgba(56,189,248,0.22) 60%, rgba(244,114,182,0.12) 82%, transparent 100%)'
+                : hasLegendaryF
+                  ? 'radial-gradient(closest-side, rgba(12,12,15,0.68) 0%, rgba(251,191,36,0.4) 44%, rgba(245,158,11,0.16) 72%, transparent 100%)'
+                  : theme.stageBloomBg,
+            }}
+            className="pack-stage-center-bloom pointer-events-none absolute left-1/2 top-1/2 z-0 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full"
           />
+        )}
 
-          {/* 水平擦除层：随着撕开进度从左向右裁切消失，始终绝对水平 */}
-          <div
-            ref={intactLayerRef}
-            aria-hidden="true"
-            data-testid="pack-tear-intact-layer"
-            style={initialClipStyle}
-            className={`pointer-events-none absolute inset-0 bg-gradient-to-r transition-[clip-path] ${
-              isTearingOut ? 'duration-180 ease-out' : 'duration-75 ease-linear'
-            } ${theme.sealGradient} ${isPrismatic && allowFoilAnim ? 'pack-prismatic-foil' : ''}`}
-          >
-            {/* 锯齿撕线纹理 */}
-            <div
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] border-b-2 border-dashed border-current/45"
-            />
-          </div>
-
-          {/* 周期性低不透明度小箭头提示（高度 <= 撕开栏 1/5 = 8px，触碰即隐） */}
-          {showIdleArrow && (
-            <span
-              aria-hidden="true"
-              data-testid="pack-tear-guide-arrow"
-              className="pack-guide-arrow pointer-events-none relative z-10 flex items-center justify-center"
-            >
-              <ChevronRight className="h-[7px] w-[7px] stroke-[2.5]" />
-            </span>
-          )}
-        </div>
-
-        {/* 卡包主体（2:3 金属箔封袋，移除重型投影，保留轻边框与硬件合成箔光） */}
-        <div
-          className={`relative aspect-[2/2.82] w-full overflow-hidden rounded-t-none rounded-b-[7px] border-2 bg-gradient-to-br p-5 ${theme.borderColor} ${theme.shellGradient} ${theme.accentRingClass}`}
-        >
-          {/* 卡包全息反光斜纹（伪元素 translate3d 硬件合成；lite 或后台自动关闭） */}
-          {allowFoilAnim && (
-            <div
-              aria-hidden="true"
-              className={`pointer-events-none absolute inset-0 ${
-                isPrismatic ? 'pack-foil-sheen opacity-90' : 'pack-foil-sheen opacity-65'
-              }`}
-            />
-          )}
-
-          {/* 边缘压痕线 */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-2.5 rounded-[5px] border ${
-              theme.isLightBody ? 'border-slate-400/45' : 'border-white/22'
-            }`}
+        <div className="relative z-10">
+          <InteractiveCardTilt
+            testId={`pack-tilt-${tier}`}
+            rarity="S"
+            disabled={isLiteQuality || !isPackActive || isTearing}
+            enablePointerHover={true}
+            enableTouchDrag={false}
+            enableGyro={true}
+            renderContent={() => pouchBodyContent}
           />
-
-          <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
-            <div className="flex flex-col items-center gap-3">
-              <div
-                className={`flex h-20 w-20 items-center justify-center rounded-[7px] border ${
-                  theme.isLightBody
-                    ? 'border-slate-400/50 bg-slate-900/5 text-slate-700'
-                    : 'border-white/25 bg-white/10 text-white'
-                }`}
-              >
-                <Sparkles className="h-9 w-9" />
-              </div>
-
-              <h3
-                className={`text-2xl font-bold tracking-wider ${
-                  theme.isLightBody ? 'text-slate-900' : 'text-white'
-                }`}
-              >
-                {cfg.label}
-              </h3>
-            </div>
-          </div>
         </div>
       </div>
 

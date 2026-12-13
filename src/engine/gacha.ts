@@ -103,23 +103,28 @@ export interface TenPullResult {
 }
 
 /**
- * 计算单抽六档概率分布：
- * - 以 Lv 1 绿色包作为 C=20% / B=5% / A=1% / S=0.15% / F=0.15% 基准；
- * - 随卡包档位与玩家等级平滑乘算提升 C/B/A 与 S/F；
- * - S 与 F 各自严格施加 Math.min(rate, 0.01) 钳制，永不超过 1%；
- * - 剩余全部归入 D，保证六档之和严格等于 1。
+ * V1.5.0 严格「一级一算」单抽六档概率分布：
+ * - 保留 7 档卡包大体爆率分布锚点，取消 20 级跳变，全部等级 L >= 1 逐级连续平滑微升；
+ * - S 与 F 各自严格施加 Math.min(rate, 0.01) 硬上限，绝不超过 1.00%；
+ * - 随等级每升 1 级，轻微从 D 权重平滑转移至 C/B/A，总概率恒为 1。
  */
 export function computePullProbabilities(packTier: PackTier, level: number): RarityProbabilities {
   const cfg = PACK_CONFIG_MAP[packTier];
   const safeLevel = Math.max(1, Math.floor(level));
-  const levelProgress = (safeLevel - 1) / 99;
+  const lvOffset = safeLevel - 1;
 
-  // S/F 乘数最高趋近 1.24x，既可让橘包在 Lv100+ 保持 < 1% 以区分炫彩包，又对低档包提供可感知成长
-  const sfMultiplier = 1 + 0.22 * Math.min(1, levelProgress) + 0.02 * (1 - Math.exp(-Math.max(0, safeLevel - 100) / 50));
+  // 逐级连续平滑递增，即使在 80~150 级区间内也无平台停滞，并严格封顶 1.00%
+  const sfMultiplier =
+    1 +
+    0.22 * (1 - Math.exp(-lvOffset / 85)) +
+    0.04 * (1 - Math.exp(-lvOffset / 220));
   const sRate = Math.min(SF_PROBABILITY_CAP, cfg.baseSRate * sfMultiplier);
   const fRate = Math.min(SF_PROBABILITY_CAP, cfg.baseFRate * sfMultiplier);
 
-  const cbaMultiplier = 1 + 0.25 * (1 - Math.exp(-1.8 * levelProgress));
+  const cbaMultiplier =
+    1 +
+    0.25 * (1 - Math.exp(-lvOffset / 65)) +
+    0.03 * (1 - Math.exp(-lvOffset / 220));
   let aRate = cfg.baseARate * cbaMultiplier;
   let bRate = cfg.baseBRate * cbaMultiplier;
   let cRate = cfg.baseCRate * cbaMultiplier;

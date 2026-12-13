@@ -60,12 +60,24 @@ describe('gacha probability bounds, 100k simulations, and 1000-pull hard pity', 
       }
     }
 
-    // Check tier progression preserves strict S/F gradient below cap
+    // Check tier & per-level progression preserves strict S/F gradient and <= 1% cap
+    const orange80 = computePullProbabilities('orange', 80);
+    const orange99 = computePullProbabilities('orange', 99);
     const orange100 = computePullProbabilities('orange', 100);
     const prismatic100 = computePullProbabilities('prismatic', 100);
+    const prismatic120 = computePullProbabilities('prismatic', 120);
+    expect(orange80.S).toBeLessThan(orange99.S);
     expect(orange100.S).toBeLessThan(prismatic100.S);
-    expect(prismatic100.S).toBe(0.01);
-    expect(prismatic100.F).toBe(0.01);
+    expect(prismatic100.S).toBeLessThan(prismatic120.S);
+    expect(prismatic120.S).toBeLessThanOrEqual(SF_PROBABILITY_CAP);
+    expect(prismatic120.F).toBeLessThanOrEqual(SF_PROBABILITY_CAP);
+
+    for (let lv = 1; lv < 150; lv += 1) {
+      const pCur = computePullProbabilities('orange', lv);
+      const pNext = computePullProbabilities('orange', lv + 1);
+      expect(pNext.S).toBeGreaterThan(pCur.S);
+      expect(pNext.S).toBeLessThanOrEqual(SF_PROBABILITY_CAP);
+    }
   });
 
   it('validates 100,000 pulls at Lv 1 green pack: C≈20%, B≈5%, A≈1%, S/F 100% celebrities, D/C/B/A 100% ordinary', () => {

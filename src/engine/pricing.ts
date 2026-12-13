@@ -8,18 +8,20 @@ export function isCardSellable(_card: Pick<HumanCard, 'rarity'>): boolean {
 }
 
 /**
- * 卡牌定价双系数引擎（稀有度基准 × 综合评分系数）：
- * - F (区)：默认价值严格为 0 G（除非 special customGold 指定）
- * - S (神)：基准 67 G，按 totalScore [67, 100] 线性映射 0.7x~1.4x（47~94 G）
- * - D (25~54分)：1 ~ 2 G
- * - C (55~69分)：3 ~ 6 G
- * - B (70~84分)：11 ~ 20 G
- * - A (85~95分)：34 ~ 56 G
- * 配合 7 档浮动卡包价格，各档卡包十连售出回本概率均稳定在 ~60%。
+ * V1.5.0 六档卡牌全整数售价引擎（严禁小数 G）：
+ * - F (区)：默认严格为 0 G（除非 special customGold 指定）
+ * - D (NPC)：固定 1 G（绝不出现 0 G 或小数，杜绝白包死档）
+ * - C (人上人)：基准 2 G，按 totalScore [55, 69] 整数浮动 1 ~ 3 G
+ * - B (顶级)：基准 10 G，按 totalScore [70, 84] 整数浮动 7 ~ 14 G
+ * - A (超人)：基准 24 G，按 totalScore [85, 95] 整数浮动 17 ~ 34 G
+ * - S (神)：基准 114 G，按 totalScore [67, 100] 线性映射 0.7x ~ 1.4x（80 ~ 160 G 整数）
  */
 export function calculateCardGoldValue(rarity: Rarity, totalScore: number): number {
   if (rarity === 'F') {
     return 0;
+  }
+  if (rarity === 'D') {
+    return 1;
   }
 
   const score = Number.isFinite(totalScore) ? Math.max(0, Math.min(100, totalScore)) : 0;
@@ -27,16 +29,20 @@ export function calculateCardGoldValue(rarity: Rarity, totalScore: number): numb
   switch (rarity) {
     case 'S': {
       const norm = Math.max(0, Math.min(1, (score - 67) / (100 - 67)));
-      return Math.round(67 * (0.7 + 0.7 * norm));
+      return Math.round(114 * (0.7 + 0.7 * norm));
     }
-    case 'D':
-      return Math.max(1, Math.round(0.85 + Math.max(0, score - 25) * 0.06));
-    case 'C':
-      return Math.max(3, Math.round(3.5 + Math.max(0, score - 55) * 0.28));
-    case 'B':
-      return Math.max(12, Math.round(12 + Math.max(0, score - 70) * 0.72));
-    case 'A':
-      return Math.max(36, Math.round(36 + Math.max(0, score - 85) * 2.4));
+    case 'C': {
+      const norm = Math.max(0, Math.min(1, (score - 55) / (69 - 55)));
+      return Math.min(3, Math.max(1, Math.round(1 + norm * 2)));
+    }
+    case 'B': {
+      const norm = Math.max(0, Math.min(1, (score - 70) / (84 - 70)));
+      return Math.min(14, Math.max(7, Math.round(7 + norm * 7)));
+    }
+    case 'A': {
+      const norm = Math.max(0, Math.min(1, (score - 85) / (95 - 85)));
+      return Math.min(34, Math.max(17, Math.round(17 + norm * 17)));
+    }
   }
 }
 

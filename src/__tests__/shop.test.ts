@@ -12,7 +12,7 @@ import {
   syncShopFreeRefreshes,
   toggleShopSlotLock,
 } from '../engine/shop';
-import { PACK_CONFIG_MAP } from '../data/packs';
+import { PACK_CONFIG_MAP, PACK_TIER_ORDER } from '../data/packs';
 
 function createSeqRng(values: readonly number[]): () => number {
   let idx = 0;
@@ -23,7 +23,7 @@ function createSeqRng(values: readonly number[]): () => number {
   };
 }
 
-describe('shop slots, pack weights, locking, and refresh economy', () => {
+describe('shop slots, V1.5.0 per-level smooth weights, locking, and refresh economy', () => {
   it('unlocks 2 slots for Lv 1~49, 3 slots for Lv 50~100, and 4 slots for Lv 101+', () => {
     expect(getShopSlotCount(1)).toBe(2);
     expect(getShopSlotCount(49)).toBe(2);
@@ -33,35 +33,52 @@ describe('shop slots, pack weights, locking, and refresh economy', () => {
     expect(getShopSlotCount(200)).toBe(4);
   });
 
-  it('enforces unlocked-only tiers, >=12% white floor, and 1%~5% prismatic curve', () => {
-    const wLv1 = getShopTierWeights(1);
-    expect(Object.keys(wLv1).sort()).toEqual(['green', 'white']);
-    expect(wLv1.white).toBeGreaterThanOrEqual(0.12);
-    expect(wLv1.prismatic).toBeUndefined();
+  it('computes per-level shop weights summing to 100% across Lv 1..150 with monotonic tier order and >=1.0% white floor', () => {
+    const w1 = getShopTierWeights(1);
+    expect(w1.white).toBeCloseTo(0.55, 6);
+    expect(w1.green).toBeCloseTo(0.45, 6);
 
-    const wLv99 = getShopTierWeights(99);
-    expect(wLv99.prismatic).toBeUndefined();
-    expect(wLv99.orange).toBeGreaterThan(0);
-    expect(wLv99.white).toBeGreaterThanOrEqual(0.12);
+    const w19 = getShopTierWeights(19);
+    expect(w19.white).toBeCloseTo(0.37, 6);
+    expect(w19.green).toBeCloseTo(0.63, 6);
 
-    const wLv100 = getShopTierWeights(100);
-    expect(wLv100.prismatic).toBeCloseTo(0.01, 6);
-    expect(wLv100.white).toBeGreaterThanOrEqual(0.12);
+    const w20 = getShopTierWeights(20);
+    expect(w20.blue).toBeCloseTo(0.48, 6);
+    expect(w20.white).toBeCloseTo(0.18, 6);
 
-    const wLv125 = getShopTierWeights(125);
-    expect(wLv125.prismatic).toBeCloseTo(0.03, 6);
-    expect(wLv125.white).toBeGreaterThanOrEqual(0.12);
+    const w80 = getShopTierWeights(80);
+    expect(w80.orange).toBeCloseTo(0.48, 6);
+    expect(w80.white).toBeCloseTo(0.032, 6);
 
-    const wLv150 = getShopTierWeights(150);
-    expect(wLv150.prismatic).toBeCloseTo(0.05, 6);
+    const w99 = getShopTierWeights(99);
+    expect(w99.orange).toBeCloseTo(0.52, 6);
+    expect(w99.white).toBeCloseTo(0.02, 6);
+    expect(w99.prismatic).toBeUndefined();
 
-    const wLv250 = getShopTierWeights(250);
-    expect(wLv250.prismatic).toBeCloseTo(0.05, 6);
-    expect(wLv250.white).toBeGreaterThanOrEqual(0.12);
+    const w100 = getShopTierWeights(100);
+    expect(w100.prismatic).toBeCloseTo(0.48, 6);
+    expect(w100.white).toBeCloseTo(0.018, 6);
 
-    for (const weights of [wLv1, wLv99, wLv100, wLv125, wLv150, wLv250]) {
-      const total = Object.values(weights).reduce((acc, val) => acc + (val ?? 0), 0);
+    const w120 = getShopTierWeights(120);
+    expect(w120.prismatic).toBeCloseTo(0.55, 6);
+    expect(w120.white).toBeCloseTo(0.01, 6);
+
+    for (let lv = 1; lv <= 150; lv += 1) {
+      const w = getShopTierWeights(lv);
+      const total = Object.values(w).reduce((acc, val) => acc + (val ?? 0), 0);
       expect(total).toBeCloseTo(1, 10);
+      expect(w.white ?? 0).toBeGreaterThanOrEqual(0.01);
+
+      if (lv >= 20) {
+        const unlockedDesc = PACK_TIER_ORDER.filter((t) => (w[t] ?? 0) > 0).reverse();
+        for (let i = 0; i < unlockedDesc.length - 1; i += 1) {
+          expect(w[unlockedDesc[i]!]!).toBeGreaterThan(w[unlockedDesc[i + 1]!]!);
+        }
+      }
+      if (lv < 120) {
+        const nextW = getShopTierWeights(lv + 1);
+        expect(nextW.white).not.toBe(w.white);
+      }
     }
   });
 
@@ -74,7 +91,6 @@ describe('shop slots, pack weights, locking, and refresh economy', () => {
     expect(shop.freeRefreshesLeft).toBe(SHOP_FREE_REFRESH_MAX);
     expect(getNextRefreshCost(shop, startNow)).toBe(0);
 
-    // Exhaust 5 free refreshes
     for (let i = 0; i < 5; i += 1) {
       const res = refreshShop(shop, 60, gold, startNow + i * 1000, createSeqRng([0.2, 0.7, 0.95]));
       expect(res.success).toBe(true);
@@ -88,7 +104,6 @@ describe('shop slots, pack weights, locking, and refresh economy', () => {
     expect(gold).toBe(10);
     expect(getNextRefreshCost(shop, startNow + 5000)).toBe(1);
 
-    // Paid refreshes: 1G -> 2G -> 3G
     for (const expectedCost of [1, 2, 3]) {
       expect(getNextRefreshCost(shop, startNow + 6000)).toBe(expectedCost);
       const res = refreshShop(shop, 60, gold, startNow + 6000, createSeqRng([0.3, 0.6, 0.8]));
@@ -102,20 +117,17 @@ describe('shop slots, pack weights, locking, and refresh economy', () => {
     expect(gold).toBe(4);
     expect(getNextRefreshCost(shop, startNow + 6000)).toBe(4);
 
-    // Next paid refresh costs 4G -> succeeds (gold=0)
     const fourth = refreshShop(shop, 60, gold, startNow + 7000);
     expect(fourth.success).toBe(true);
     expect(fourth.gold).toBe(0);
     shop = fourth.shop;
     gold = fourth.gold;
 
-    // 5th paid refresh costs 5G -> blocked cleanly
     const fifthBlocked = refreshShop(shop, 60, gold, startNow + 8000);
     expect(fifthBlocked.success).toBe(false);
     expect(fifthBlocked.reason).toBe('insufficient_gold');
     expect(fifthBlocked.gold).toBe(0);
 
-    // After 5-minute cooldown, free refreshes refill to 5 and paid price resets
     const afterCooldown = syncShopFreeRefreshes(shop, startNow + SHOP_FREE_REFRESH_COOLDOWN_MS);
     expect(afterCooldown.freeRefreshesLeft).toBe(5);
     expect(afterCooldown.paidRefreshCount).toBe(0);
@@ -124,22 +136,18 @@ describe('shop slots, pack weights, locking, and refresh economy', () => {
 
   it('preserves locked slots during refresh and replaces unlocked & sold-out slots', () => {
     const startNow = 1_764_790_000_000;
-    // Every slot consumes 2 rng values (tierRoll, priceRoll): Slot 0 -> white, Slot 1 -> green
     let shop = createInitialShopState(10, startNow, createSeqRng([0.01, 0.5, 0.99, 0.5]));
     expect(shop.slots[0]?.tier).toBe('white');
     expect(shop.slots[1]?.tier).toBe('green');
 
-    // Lock slot 0 (white), leave slot 1 unlocked
     shop = toggleShopSlotLock(shop, 0);
     expect(shop.slots[0]?.locked).toBe(true);
 
-    // Refresh with rng that always picks green (0.99) -> slot 0 stays white, slot 1 changes
     const refreshed = refreshShop(shop, 10, 50, startNow + 1000, () => 0.99);
     expect(refreshed.shop.slots[0]?.tier).toBe('white');
     expect(refreshed.shop.slots[0]?.locked).toBe(true);
     expect(refreshed.shop.slots[1]?.tier).toBe('green');
 
-    // Buy slot 1 (green floating price around 24G)
     const slot1Price = refreshed.shop.slots[1]!.priceGold;
     const bought = buyShopSlot(refreshed.shop, 1, 100);
     expect(bought.success).toBe(true);
@@ -147,15 +155,13 @@ describe('shop slots, pack weights, locking, and refresh economy', () => {
     expect(bought.gold).toBe(100 - slot1Price);
     expect(bought.shop.slots[1]?.soldOut).toBe(true);
 
-    // Floating pack prices stay within ±15% of base price
     const whiteCfg = PACK_CONFIG_MAP.white;
     const low = rollShopPackPrice('white', () => 0);
-    const high = rollShopPackPrice('white', () => 0.9999);
+    const high = rollShopPackPrice('white', () => 1);
     expect(low).toBe(Math.round(whiteCfg.priceGold * (1 - whiteCfg.priceVarianceRatio)));
     expect(high).toBe(Math.round(whiteCfg.priceGold * (1 + whiteCfg.priceVarianceRatio)));
     expect(low).toBeLessThan(high);
 
-    // Refreshing replaces sold-out slot 1 while still preserving locked slot 0
     const afterBuyRefresh = refreshShop(bought.shop, 10, 0, startNow + 2000, () => 0.01);
     expect(afterBuyRefresh.shop.slots[0]?.tier).toBe('white');
     expect(afterBuyRefresh.shop.slots[1]?.soldOut).toBe(false);

@@ -21,8 +21,12 @@ function createMock2dContext(): CanvasRenderingContext2D {
     save: vi.fn(),
     restore: vi.fn(),
     beginPath: vi.fn(),
+    moveTo: vi.fn(),
+    lineTo: vi.fn(),
+    closePath: vi.fn(),
     arc: vi.fn(),
     stroke: vi.fn(),
+    strokeRect: vi.fn(),
     fill: vi.fn(),
     translate: vi.fn(),
     rotate: vi.fn(),
@@ -142,9 +146,13 @@ describe('PERF Phase 3: shared FxCanvasStage, FxPreset recipes, and fxBus', () =
     const tearZones = screen.getAllByTestId('pack-tear-zone');
     fireEvent.click(tearZones[tearZones.length - 1]!);
 
-    expect(emitted).toContain('prism-burst');
     act(() => {
-      vi.advanceTimersByTime(250);
+      vi.advanceTimersByTime(200);
+    });
+    expect(emitted).toContain('prism-burst');
+
+    act(() => {
+      vi.advanceTimersByTime(850);
     });
     expect(onTear).toHaveBeenCalledTimes(1);
 

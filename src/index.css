@@ -27,6 +27,10 @@
   font-family: "SimSun", "Songti SC", "STSong", "Noto Serif SC", "NSimSun", serif;
 }
 
+.font-latin-script {
+  font-family: "Pinyon Script", "Times New Roman", cursive, serif;
+}
+
 /* ============================================================================
    全局按钮非对称按压反馈（快按 50ms / 弹性回弹 200ms）& 移动端滚动/离屏优化
    ============================================================================ */
@@ -65,7 +69,10 @@ button:not(:disabled):active {
 }
 
 .tab-inactive .pack-foil-sheen::after,
-.tab-inactive .pack-prismatic-foil::after {
+.tab-inactive .pack-prismatic-foil::after,
+.tab-inactive .pack-pearl-sweep::after,
+.tab-inactive .pack-prism-aura,
+.tab-inactive .pack-breath-float {
   animation: none !important;
   opacity: 0 !important;
 }
@@ -87,8 +94,297 @@ button:not(:disabled):active {
 .starry-backdrop {
   position: relative;
   background-color: #1a1a1a;
+}
+
+/* ============================================================================
+   V1.5.0 背景动态网格（静止星图网格 + 超宽 11 级钟形羽化匀速呼吸窗口）
+   ============================================================================ */
+
+.bg-starmap-grid {
+  background-color: #1a1a1a;
   background-image:
-    radial-gradient(ellipse 85% 60% at 50% 15%, rgba(255, 255, 255, 0.03) 0%, rgba(26, 26, 26, 0.4) 55%, rgba(18, 18, 18, 0.92) 100%);
+    linear-gradient(to right, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.3) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+@keyframes bgDiagonalSweep {
+  0% {
+    transform: translate(-50%, -50%) rotate(45deg) translate3d(-31%, 0, 0);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(45deg) translate3d(31%, 0, 0);
+  }
+}
+
+.bg-diagonal-beam {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(2.4 * (100vw + 100vh));
+  height: calc(0.76 * (100vw + 100vh));
+  background: linear-gradient(
+    90deg,
+    rgba(26, 26, 26, 0.96) 0%,
+    rgba(26, 26, 26, 0.96) 37%,
+    rgba(26, 26, 26, 0.91) 39.6%,
+    rgba(26, 26, 26, 0.77) 42.2%,
+    rgba(26, 26, 26, 0.49) 44.8%,
+    rgba(26, 26, 26, 0.16) 47.4%,
+    rgba(26, 26, 26, 0) 50%,
+    rgba(26, 26, 26, 0.16) 52.6%,
+    rgba(26, 26, 26, 0.49) 55.2%,
+    rgba(26, 26, 26, 0.77) 57.8%,
+    rgba(26, 26, 26, 0.91) 60.4%,
+    rgba(26, 26, 26, 0.96) 63%,
+    rgba(26, 26, 26, 0.96) 100%
+  );
+  will-change: transform;
+  animation: bgDiagonalSweep 18s linear infinite;
+}
+
+/* ============================================================================
+   V1.5.0 卡包呼吸微动、4 秒斜向珠光与三段式 0.80s 撕包动画（纯 GPU 合成）
+   ============================================================================ */
+
+@keyframes packBreathFloat {
+  0%,
+  100% {
+    transform: translate3d(0, -4px, 0);
+  }
+  50% {
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+.pack-breath-float {
+  will-change: transform;
+  animation: packBreathFloat 4.5s ease-in-out infinite;
+}
+
+@keyframes packPearlSweep {
+  0% {
+    opacity: 0;
+    transform: translate3d(-75%, -20%, 0) rotate(22deg);
+  }
+  12% {
+    opacity: 0.72;
+  }
+  36% {
+    opacity: 0.72;
+  }
+  48% {
+    opacity: 0;
+    transform: translate3d(75%, 20%, 0) rotate(22deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(75%, 20%, 0) rotate(22deg);
+  }
+}
+
+.pack-pearl-sweep::after {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.14) 46%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.14) 54%,
+    transparent 68%
+  );
+  will-change: transform, opacity;
+  animation: packPearlSweep 4s ease-in-out infinite;
+}
+
+@keyframes packPrismFlow {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: translate3d(-6%, -4%, 0) scale(1.04);
+  }
+  50% {
+    opacity: 0.42;
+    transform: translate3d(6%, 4%, 0) scale(1.08);
+  }
+}
+
+.pack-prism-aura {
+  background: linear-gradient(
+    125deg,
+    rgba(244, 114, 182, 0.25) 0%,
+    rgba(250, 204, 21, 0.2) 28%,
+    rgba(52, 211, 153, 0.24) 54%,
+    rgba(56, 189, 248, 0.28) 78%,
+    rgba(168, 85, 247, 0.24) 100%
+  );
+  will-change: transform, opacity;
+  animation: packPrismFlow 4.2s ease-in-out infinite;
+}
+
+@keyframes packPinchRebound {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  24% {
+    transform: translate3d(-1.5px, 2px, 0) scale(0.96);
+  }
+  50% {
+    transform: translate3d(1.5px, 2.5px, 0) scale(0.945);
+  }
+  76% {
+    transform: translate3d(-1px, 1px, 0) scale(0.975);
+  }
+  100% {
+    transform: translate3d(0, -2px, 0) scale(1.018);
+  }
+}
+
+.pack-tear-pinch {
+  animation: packPinchRebound 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes packGuideCutLine {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.08);
+  }
+  45% {
+    opacity: 0.95;
+    transform: scaleX(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1.02);
+  }
+}
+
+.pack-guide-cut-line {
+  transform-origin: left center;
+  will-change: transform, opacity;
+  animation: packGuideCutLine 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes packStripRipFly {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  34% {
+    opacity: 0.98;
+    transform: translate3d(32%, -26px, 0) rotate(14deg) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(105%, -86px, 0) rotate(32deg) scale(0.9);
+  }
+}
+
+.pack-tear-strip-fly {
+  transform-origin: left bottom;
+  will-change: transform, opacity;
+  animation: packStripRipFly 420ms cubic-bezier(0.18, 0.95, 0.34, 1) forwards;
+}
+
+@keyframes packBodyExit {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.93);
+  }
+}
+
+.pack-tear-body-exit {
+  will-change: transform, opacity;
+  animation: packBodyExit 400ms cubic-bezier(0.32, 0, 0.67, 0) forwards;
+}
+
+@keyframes packSeamSlitFlash {
+  0% {
+    opacity: 0.2;
+    transform: scaleX(0.25) scaleY(0.8);
+  }
+  36% {
+    opacity: 1;
+    transform: scaleX(1.08) scaleY(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(1.22) scaleY(0.7);
+  }
+}
+
+.pack-seam-slit {
+  transform-origin: center center;
+  will-change: transform, opacity;
+  animation: packSeamSlitFlash 420ms ease-out forwards;
+}
+
+@keyframes packSeamWaterfall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scaleX(0.45) scaleY(0.25);
+  }
+  32% {
+    opacity: 0.96;
+    transform: translate3d(0, -14px, 0) scaleX(1.08) scaleY(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -34px, 0) scaleX(1.26) scaleY(1.25);
+  }
+}
+
+.pack-seam-waterfall {
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+  animation: packSeamWaterfall 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes packStageCenterBloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  35% {
+    opacity: 0.88;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+}
+
+.pack-stage-center-bloom {
+  will-change: transform, opacity;
+  animation: packStageCenterBloom 450ms cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+}
+
+@keyframes packNotchSpark {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.45) rotate(35deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.85) rotate(75deg);
+  }
+}
+
+.pack-notch-spark {
+  will-change: transform, opacity;
+  animation: packNotchSpark 180ms ease-out forwards;
 }
 
 @keyframes tenpullRapidFlash {
@@ -259,12 +555,28 @@ button:not(:disabled):active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .bg-starmap-grid {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  }
+
+  .bg-diagonal-beam {
+    display: none !important;
+    animation: none !important;
+  }
+
   .tenpull-rapid-pulse,
   .tenpull-card-enter,
   .tenpull-card-enter-rapid,
   .pack-guide-arrow,
   .pack-foil-sheen::after,
   .pack-prismatic-foil::after,
+  .pack-pearl-sweep::after,
+  .pack-prism-aura,
+  .pack-breath-float,
+  .pack-stage-center-bloom,
+  .pack-seam-waterfall,
   .legendary-burst-s,
   .legendary-burst-f,
   .legendary-spotlight-enter,
@@ -294,8 +606,22 @@ button:not(:disabled):active {
   will-change: transform;
 }
 
+[data-quality="lite"] .bg-starmap-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+}
+
+[data-quality="lite"] .bg-diagonal-beam {
+  animation: none !important;
+  display: none !important;
+}
+
 [data-quality="lite"] .pack-foil-sheen::after,
 [data-quality="lite"] .pack-prismatic-foil::after,
+[data-quality="lite"] .pack-pearl-sweep::after,
+[data-quality="lite"] .pack-prism-aura,
+[data-quality="lite"] .pack-breath-float,
 [data-quality="lite"] .pack-guide-arrow {
   animation: none !important;
   opacity: 0 !important;
@@ -306,6 +632,43 @@ button:not(:disabled):active {
 [data-quality="lite"] .tenpull-card-enter,
 [data-quality="lite"] .tenpull-card-enter-rapid {
   animation: none !important;
+}
+
+.player-name-prism {
+  background-image: linear-gradient(
+    110deg,
+    #f472b6 0%,
+    #fb923c 18%,
+    #facc15 36%,
+    #34d399 54%,
+    #38bdf8 72%,
+    #a78bfa 88%,
+    #f472b6 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: playerNamePrismFlow 5.5s linear infinite;
+}
+
+@keyframes playerNamePrismFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 220% 50%;
+  }
+}
+
+[data-quality="lite"] .player-name-prism {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player-name-prism {
+    animation: none !important;
+  }
 }
 
 [data-quality="lite"] .rarity-frame-F,

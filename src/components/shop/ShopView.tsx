@@ -267,13 +267,13 @@ export const ShopView = memo(function ShopView() {
 
   const gridColsClass =
     slots.length >= 4
-      ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+      ? 'grid-cols-1 sm:grid-cols-2'
       : slots.length === 3
-        ? 'grid-cols-1 sm:grid-cols-3'
+        ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
         : 'grid-cols-1 sm:grid-cols-2';
 
   return (
-    <div className="font-sans-ui space-y-5 pb-32 text-white" data-testid="shop-view">
+    <div className="font-sans-ui space-y-4 pb-44 text-white" data-testid="shop-view">
       {/* 商店顶部：中号“卡包商店” */}
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-sm font-semibold text-white">卡包商店</h1>
@@ -293,7 +293,7 @@ export const ShopView = memo(function ShopView() {
       )}
 
       {/* 货位网格（2 / 3 / 4 个） */}
-      <div className={`grid gap-4 ${gridColsClass}`} data-testid="shop-slots-grid">
+      <div className={`grid gap-3 ${gridColsClass}`} data-testid="shop-slots-grid">
         {slots.map((slot) => (
           <ShopPackSlot
             key={slot.slotIndex}

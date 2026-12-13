@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { ACHIEVEMENTS } from '../../data/achievements';
 import { useGameStore } from '../../store/useGameStore';
 
 interface TopStatusBarProps {
@@ -7,18 +8,29 @@ interface TopStatusBarProps {
 }
 
 export function TopStatusBar({ onOpenAccount }: TopStatusBarProps) {
-  const { level, currentXp, xpToNextLevel, gold, packInventory, authSession, setActiveTab } =
-    useGameStore(
-      useShallow((s) => ({
-        level: s.level,
-        currentXp: s.currentXp,
-        xpToNextLevel: s.xpToNextLevel,
-        gold: s.gold,
-        packInventory: s.packInventory,
-        authSession: s.authSession,
-        setActiveTab: s.setActiveTab,
-      })),
-    );
+  const {
+    level,
+    currentXp,
+    xpToNextLevel,
+    gold,
+    packInventory,
+    authSession,
+    setActiveTab,
+    allAchievementsClaimed,
+  } = useGameStore(
+    useShallow((s) => ({
+      level: s.level,
+      currentXp: s.currentXp,
+      xpToNextLevel: s.xpToNextLevel,
+      gold: s.gold,
+      packInventory: s.packInventory,
+      authSession: s.authSession,
+      setActiveTab: s.setActiveTab,
+      allAchievementsClaimed:
+        ACHIEVEMENTS.length > 0 &&
+        s.achievementMeta.claimedIds.length === ACHIEVEMENTS.length,
+    })),
+  );
 
   const totalPacks = useMemo(
     () => Object.values(packInventory).reduce((sum, n) => sum + n, 0),
@@ -43,7 +55,13 @@ export function TopStatusBar({ onOpenAccount }: TopStatusBarProps) {
           className="-ml-[2px] cursor-pointer truncate rounded-[7px] text-left hover:opacity-80"
           title={authSession.mode === 'user' ? '点击查看个人信息' : '点击登录或注册账号'}
         >
-          <span className="font-songti-name block max-w-[46vw] truncate text-[25px] font-bold leading-tight text-white sm:text-[26px]">
+          <span
+            data-testid="status-player-name"
+            data-all-achievements={allAchievementsClaimed ? 'true' : 'false'}
+            className={`font-songti-name block max-w-[46vw] truncate text-[25px] font-bold leading-tight sm:text-[26px] ${
+              allAchievementsClaimed ? 'player-name-prism' : 'text-white'
+            }`}
+          >
             {displayName}
           </span>
         </button>

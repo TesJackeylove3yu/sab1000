@@ -1,5 +1,6 @@
 import { memo, useCallback, useState, type ReactNode } from 'react';
 import { resolveCardPortraitUrl } from '../../services/specialLoader';
+import { useGameStore } from '../../store/useGameStore';
 import { HumanCard } from '../../types/card';
 import { CelebrityPortrait } from './CelebrityPortrait';
 import { FRAME_CLASS_MAP } from './cardFormatters';
@@ -12,6 +13,8 @@ export interface CardSpotlightProps {
   onZoomRadar?: (card: HumanCard) => void;
   onClick?: (card: HumanCard) => void;
   enableTilt?: boolean;
+  enableTouchDrag?: boolean;
+  enableGyro?: boolean;
   showNewBadge?: boolean;
   showLockedBadge?: boolean;
   className?: string;
@@ -80,10 +83,14 @@ export const CardSpotlight = memo(function CardSpotlight({
   onZoomRadar,
   onClick,
   enableTilt = true,
+  enableTouchDrag = true,
+  enableGyro = true,
   showNewBadge = false,
   showLockedBadge = false,
   className = '',
 }: CardSpotlightProps) {
+  const isLiteQuality = useGameStore((s) => s.effectiveQuality === 'lite');
+
   const handleCardClick = useCallback(() => {
     onClick?.(card);
   }, [onClick, card]);
@@ -130,6 +137,11 @@ export const CardSpotlight = memo(function CardSpotlight({
         className={shellClassName}
         testId={`human-card-${card.rarity}`}
         rarity={card.rarity}
+        disabled={isLiteQuality}
+        enablePointerHover={true}
+        enableTouchDrag={enableTouchDrag}
+        enableGyro={enableGyro}
+        dataCardVariant="full"
         renderContent={renderInnerCard}
       />
     );

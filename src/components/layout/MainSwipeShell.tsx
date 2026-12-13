@@ -238,9 +238,7 @@ export function MainSwipeShell({
   const shouldIgnoreTarget = (target: EventTarget | null) => {
     const el = target as HTMLElement | null;
     return Boolean(
-      el?.closest?.(
-        '[data-testid="pack-tear-zone"], [data-no-swipe="true"], input, textarea, select',
-      ),
+      el?.closest?.('[data-no-swipe="true"], input, textarea, select'),
     );
   };
 
@@ -534,7 +532,7 @@ export function MainSwipeShell({
           aria-hidden={activeTab !== 'shop'}
           data-testid="page-shop"
           data-mounted={shopMounted ? 'true' : 'false'}
-          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-x-hidden overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'shop' ? 'tab-inactive' : ''
           }`}
         >
@@ -547,7 +545,7 @@ export function MainSwipeShell({
           aria-hidden={activeTab !== 'pack'}
           data-testid="page-pack"
           data-mounted={packMounted ? 'true' : 'false'}
-          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto ${
+          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-x-hidden overflow-y-auto ${
             activeTab !== 'pack' ? 'tab-inactive' : ''
           }`}
         >
@@ -560,7 +558,7 @@ export function MainSwipeShell({
           aria-hidden={activeTab !== 'profile'}
           data-testid="page-profile"
           data-mounted={profileMounted ? 'true' : 'false'}
-          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-x-hidden overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'profile' ? 'tab-inactive' : ''
           }`}
         >
@@ -573,7 +571,7 @@ export function MainSwipeShell({
           aria-hidden={activeTab !== 'synthesis'}
           data-testid="page-synthesis"
           data-mounted={synthesisMounted ? 'true' : 'false'}
-          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-y-auto px-5 py-5 sm:px-8 ${
+          className={`mobile-scroll-smooth touch-pan-y h-full w-full shrink-0 overflow-x-hidden overflow-y-auto px-5 py-5 sm:px-8 ${
             activeTab !== 'synthesis' ? 'tab-inactive' : ''
           }`}
         >

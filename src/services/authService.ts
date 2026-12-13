@@ -1,6 +1,14 @@
 import { del as idbDel, get as idbGet, getMany as idbGetMany, set as idbSet } from 'idb-keyval';
 import { createInitialPackInventory, INITIAL_GOLD, PACK_TIER_ORDER } from '../data/packs';
-import { getXpForNextLevel } from '../engine/leveling';
+import {
+  createDefaultAchievementMeta,
+  sanitizeAchievementMeta,
+} from '../engine/achievements';
+import {
+  getXpForNextLevel,
+  migrateLegacyLevelProgress,
+  XP_CURVE_VERSION,
+} from '../engine/leveling';
 import { createInitialShopState, syncShopFreeRefreshes } from '../engine/shop';
 import {
   AccountRecord,
@@ -112,6 +120,8 @@ export function createDefaultPlayerSave(now: number = Date.now()): PlayerSaveSta
     activePull: null,
     legendaryQueue: [],
     discoveredSpecialIds: [],
+    xpCurveVersion: XP_CURVE_VERSION,
+    achievementMeta: createDefaultAchievementMeta(),
     updatedAt: now,
   };
 }
@@ -197,19 +207,31 @@ export function sanitizePlayerMeta(
       activePull: null,
       legendaryQueue: [],
       discoveredSpecialIds: extractSpecialIdsFromCards(fallbackCards),
+      xpCurveVersion: XP_CURVE_VERSION,
+      achievementMeta: createDefaultAchievementMeta(),
       updatedAt: now,
     };
   }
 
-  const level =
+  const rawLevel =
     typeof raw.level === 'number' && Number.isFinite(raw.level) && raw.level >= 1
       ? Math.floor(raw.level)
       : 1;
-  const maxXp = getXpForNextLevel(level);
-  const currentXp =
+  const rawCurrentXp =
     typeof raw.currentXp === 'number' && Number.isFinite(raw.currentXp) && raw.currentXp >= 0
-      ? Math.min(maxXp - 1, Math.floor(raw.currentXp))
+      ? Math.floor(raw.currentXp)
       : 0;
+
+  let level = rawLevel;
+  let currentXp = rawCurrentXp;
+  if (raw.xpCurveVersion !== XP_CURVE_VERSION) {
+    const migrated = migrateLegacyLevelProgress(rawLevel, rawCurrentXp);
+    level = migrated.level;
+    currentXp = migrated.currentXp;
+  } else {
+    const maxXp = getXpForNextLevel(level);
+    currentXp = Math.min(maxXp - 1, currentXp);
+  }
   const gold =
     typeof raw.gold === 'number' && Number.isFinite(raw.gold) && raw.gold >= 0
       ? Math.floor(raw.gold)
@@ -247,6 +269,8 @@ export function sanitizePlayerMeta(
     ...legendaryQueue.map((item) => item.card),
   ]);
 
+  const achievementMeta = sanitizeAchievementMeta(raw.achievementMeta);
+
   return {
     version: 2,
     level,
@@ -259,6 +283,8 @@ export function sanitizePlayerMeta(
     activePull,
     legendaryQueue,
     discoveredSpecialIds,
+    xpCurveVersion: XP_CURVE_VERSION,
+    achievementMeta,
     updatedAt:
       typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)
         ? raw.updatedAt
@@ -297,6 +323,8 @@ export function sanitizePlayerSave(raw: unknown, now: number = Date.now()): Play
     activePull: meta.activePull,
     legendaryQueue: meta.legendaryQueue,
     discoveredSpecialIds: meta.discoveredSpecialIds,
+    xpCurveVersion: meta.xpCurveVersion ?? XP_CURVE_VERSION,
+    achievementMeta: meta.achievementMeta ?? createDefaultAchievementMeta(),
     updatedAt: meta.updatedAt,
   };
 }
@@ -314,6 +342,8 @@ function toMetaFromSave(save: PlayerSaveState, now: number = Date.now()): Player
     activePull: save.activePull,
     legendaryQueue: save.legendaryQueue,
     discoveredSpecialIds: save.discoveredSpecialIds ?? [],
+    xpCurveVersion: save.xpCurveVersion ?? XP_CURVE_VERSION,
+    achievementMeta: save.achievementMeta ?? createDefaultAchievementMeta(),
     updatedAt: now,
   };
 }
@@ -821,6 +851,9 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
         rawV3Manifest,
       );
       const meta = sanitizePlayerMeta(rawV3Meta, items, now);
+      if (isRecord(rawV3Meta) && rawV3Meta.xpCurveVersion !== XP_CURVE_VERSION) {
+        await saveMetaState(session, meta);
+      }
       return {
         version: 2,
         level: meta.level,
@@ -836,6 +869,8 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
         activePull: meta.activePull,
         legendaryQueue: meta.legendaryQueue,
         discoveredSpecialIds: meta.discoveredSpecialIds,
+        xpCurveVersion: meta.xpCurveVersion,
+        achievementMeta: meta.achievementMeta,
         updatedAt: meta.updatedAt,
       };
     }
@@ -873,6 +908,8 @@ export function createAuthService(driver: KeyValueDriver = createDefaultKvDriver
         activePull: meta.activePull,
         legendaryQueue: meta.legendaryQueue,
         discoveredSpecialIds: meta.discoveredSpecialIds,
+        xpCurveVersion: meta.xpCurveVersion,
+        achievementMeta: meta.achievementMeta,
         updatedAt: meta.updatedAt,
       };
     }

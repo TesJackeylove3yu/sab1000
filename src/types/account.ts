@@ -1,3 +1,4 @@
+import { AchievementMetaState } from './achievement';
 import { HumanCard, PackTier, Rarity } from './card';
 import { PackInventory, ShopState } from './shop';
 
@@ -72,6 +73,8 @@ export interface PlayerMetaSaveState {
   activePull: ActivePullSession | null;
   legendaryQueue: LegendaryRevealItem[];
   discoveredSpecialIds: string[];
+  xpCurveVersion?: number;
+  achievementMeta?: AchievementMetaState;
   updatedAt: number;
 }
 
@@ -119,6 +122,8 @@ export interface PlayerSaveState {
   activePull: ActivePullSession | null;
   legendaryQueue: LegendaryRevealItem[];
   discoveredSpecialIds?: string[];
+  xpCurveVersion?: number;
+  achievementMeta?: AchievementMetaState;
   updatedAt: number;
 }
 

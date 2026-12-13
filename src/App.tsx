@@ -177,7 +177,16 @@ export function App() {
   );
 
   return (
-    <div className="starry-backdrop font-sans-ui flex h-dvh w-full flex-col overflow-hidden text-white">
+    <div className="starry-backdrop font-sans-ui relative flex h-dvh w-full flex-col overflow-hidden text-white">
+      {/* 底层静态星图网格 + 间歇 GPU 对角柔光带（纯合成属性，lite/reduce-motion 自动静态） */}
+      <div
+        aria-hidden="true"
+        data-testid="bg-dynamic-grid"
+        className="bg-starmap-grid pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <div className="bg-diagonal-beam" />
+      </div>
+
       <TopStatusBar onOpenAccount={handleOpenAccount} />
 
       <MainSwipeShell

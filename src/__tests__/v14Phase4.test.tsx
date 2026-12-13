@@ -118,34 +118,12 @@ describe('V1.4 Phase 4: inventory lock badge geometry & shop buy-all + countdown
     expect(screen.getByTestId('shop-buy-all-btn')).toBeDisabled();
   });
 
-  it('places fullscreen toggle between change-password and logout in profile modal and exits only on second click', async () => {
-    let fsEl: Element | null = null;
-    Object.defineProperty(document, 'fullscreenElement', {
-      configurable: true,
-      get: () => fsEl,
-    });
-    const reqFs = vi.fn(async () => {
-      fsEl = document.documentElement;
-      document.dispatchEvent(new Event('fullscreenchange'));
-    });
-    const exitFs = vi.fn(async () => {
-      fsEl = null;
-      document.dispatchEvent(new Event('fullscreenchange'));
-    });
-    Object.defineProperty(document.documentElement, 'requestFullscreen', {
-      configurable: true,
-      value: reqFs,
-    });
-    Object.defineProperty(document, 'exitFullscreen', {
-      configurable: true,
-      value: exitFs,
-    });
-
+  it('completely removes browser fullscreen toggle from profile modal in V1.5.0', async () => {
     useGameStore.setState({
       hydrated: true,
       authSession: {
         mode: 'user',
-        username: '全屏测试员',
+        username: '成就测试员',
         playerId: 'HC-123456',
         createdAt: 1764790000000,
       },
@@ -155,44 +133,10 @@ describe('V1.4 Phase 4: inventory lock badge geometry & shop buy-all + countdown
     fireEvent.click(screen.getByTestId('status-account-btn'));
     const panel = await screen.findByTestId('user-profile-panel');
 
-    const buttons = Array.from(panel.querySelectorAll('button')).map((b) =>
-      b.getAttribute('data-testid'),
-    );
-    const pwdIdx = buttons.indexOf('open-change-pwd-btn');
-    const fsIdx = buttons.indexOf('fullscreen-mode-toggle-btn');
-    const logoutIdx = buttons.indexOf('logout-btn');
-    expect(pwdIdx).toBeGreaterThanOrEqual(0);
-    expect(fsIdx).toBe(pwdIdx + 1);
-    expect(logoutIdx).toBe(fsIdx + 1);
-
-    const fsBtn = screen.getByTestId('fullscreen-mode-toggle-btn');
-    expect(fsBtn).toHaveAttribute('aria-pressed', 'false');
-    expect(fsBtn).toHaveTextContent('全屏模式');
-
-    // 首次点击进入全屏
-    await act(async () => {
-      fireEvent.click(fsBtn);
-    });
-    expect(reqFs).toHaveBeenCalledTimes(1);
-    expect(fsBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(fsBtn).toHaveTextContent('退出全屏模式');
-
-    // 关闭弹窗或切换页面不得退出全屏
-    fireEvent.click(screen.getByTestId('auth-close-btn'));
-    fireEvent.click(screen.getByTestId('nav-tab-shop'));
-    expect(exitFs).not.toHaveBeenCalled();
-    expect(fsEl).toBe(document.documentElement);
-
-    // 再次打开个人信息点击全屏按钮才退出
-    fireEvent.click(screen.getByTestId('status-account-btn'));
-    const fsBtnAgain = await screen.findByTestId('fullscreen-mode-toggle-btn');
-    expect(fsBtnAgain).toHaveAttribute('aria-pressed', 'true');
-    await act(async () => {
-      fireEvent.click(fsBtnAgain);
-    });
-    expect(exitFs).toHaveBeenCalledTimes(1);
-    expect(fsBtnAgain).toHaveAttribute('aria-pressed', 'false');
-    expect(fsBtnAgain).toHaveTextContent('全屏模式');
+    expect(screen.queryByTestId('fullscreen-mode-toggle-btn')).not.toBeInTheDocument();
+    expect(within(panel).getByTestId('achievements-entry-btn')).toBeInTheDocument();
+    expect(within(panel).getByTestId('open-change-pwd-btn')).toBeInTheDocument();
+    expect(within(panel).getByTestId('logout-btn')).toBeInTheDocument();
   });
 
   it('allows horizontal swipe directly over synthesis slots and ignores vertical scroll releases in shop', () => {

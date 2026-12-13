@@ -94,6 +94,29 @@ export function playPackSelect(): void {
   scheduleTone(ctx, { type: 'triangle', startFreq: 560, endFreq: 780, duration: 0.07, gain: 0.06 });
 }
 
+export function playFoilPinch(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  const source = ctx.createBufferSource();
+  source.buffer = getNoiseBuffer(ctx);
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.setValueAtTime(2400, ctx.currentTime);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.055, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.08);
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  source.start();
+  source.stop(ctx.currentTime + 0.09);
+
+  scheduleTone(ctx, { type: 'triangle', startFreq: 920, endFreq: 1180, duration: 0.06, gain: 0.035 });
+}
+
 export function playTearProgress(ratio: number): void {
   const ctx = getAudioContext();
   if (!ctx) return;

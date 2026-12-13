@@ -10,10 +10,45 @@ export const SHOP_FREE_REFRESH_COOLDOWN_MS = 5 * 60 * 1000;
  */
 export const RESET_PAID_REFRESH_ON_FREE_REFILL = true;
 
-export const SHOP_WHITE_MIN_WEIGHT = 0.12;
-export const SHOP_PRISMATIC_BASE_WEIGHT = 0.01;
-export const SHOP_PRISMATIC_PER_LEVEL_BONUS = 0.0008;
-export const SHOP_PRISMATIC_MAX_WEIGHT = 0.05;
+export const SHOP_WHITE_MIN_WEIGHT = 0.01;
+export const SHOP_GEOMETRIC_DECAY = 0.56;
+
+const TIER_INTERVAL_ANCHORS: readonly {
+  unlockLevel: number;
+  topTier: PackTier;
+  whiteStart: number;
+  whiteEnd: number;
+  middleDescending: readonly PackTier[];
+}[] = [
+  {
+    unlockLevel: 20,
+    topTier: 'blue',
+    whiteStart: 0.18,
+    whiteEnd: 0.12,
+    middleDescending: ['green'],
+  },
+  {
+    unlockLevel: 40,
+    topTier: 'purple',
+    whiteStart: 0.1,
+    whiteEnd: 0.07,
+    middleDescending: ['blue', 'green'],
+  },
+  {
+    unlockLevel: 60,
+    topTier: 'gold',
+    whiteStart: 0.06,
+    whiteEnd: 0.035,
+    middleDescending: ['purple', 'blue', 'green'],
+  },
+  {
+    unlockLevel: 80,
+    topTier: 'orange',
+    whiteStart: 0.032,
+    whiteEnd: 0.02,
+    middleDescending: ['gold', 'purple', 'blue', 'green'],
+  },
+];
 
 export function getShopSlotCount(level: number): 2 | 3 | 4 {
   const safeLevel = Math.max(1, Math.floor(level));
@@ -22,54 +57,85 @@ export function getShopSlotCount(level: number): 2 | 3 | 4 {
   return 4;
 }
 
+function distributeGeometricMiddleWeights(
+  tiersDesc: readonly PackTier[],
+  budget: number,
+  decay: number = SHOP_GEOMETRIC_DECAY,
+): Partial<Record<PackTier, number>> {
+  const weights: Partial<Record<PackTier, number>> = {};
+  if (tiersDesc.length === 0 || budget <= 0) return weights;
+  let rawSum = 0;
+  const rawWeights: number[] = [];
+  for (let i = 0; i < tiersDesc.length; i += 1) {
+    const w = Math.pow(decay, i);
+    rawWeights.push(w);
+    rawSum += w;
+  }
+  for (let i = 0; i < tiersDesc.length; i += 1) {
+    weights[tiersDesc[i]!] = (rawWeights[i]! / rawSum) * budget;
+  }
+  return weights;
+}
+
 /**
- * 计算商店卡包刷新权重：
- * - 仅包含当前等级已解锁的卡包；
- * - 白色卡包在任何等级下保底 >= 12%；
- * - 炫彩卡包在 Lv 100 时为 1.0%，每升 1 级 +0.08%，封顶 5.0%。
+ * V1.5.0 严格「一级一算」商店卡包刷新权重：
+ * - Lv 1 ~ 19（仅白/绿）：白 55.0% -> 37.0%，绿 45.0% -> 63.0%；
+ * - Lv 20 ~ 99（每 20 级区间内按 t=(L-unlock)/19 连续插值）：
+ *   当级主力 48.0% -> 52.0%，白包按区间锚点递减，中间档位按几何衰减比 r=0.56 从高到低分配；
+ * - Lv 100+（u=min(1, (L-100)/20)）：炫彩 48.0% -> 55.0%，白包 1.8% -> 1.0%（永久保底 1.0%），中间 5 档按 r=0.56 分配。
  */
 export function getShopTierWeights(level: number): Partial<Record<PackTier, number>> {
   const safeLevel = Math.max(1, Math.floor(level));
   const unlocked = getUnlockedPackTiers(safeLevel);
-  if (unlocked.length === 0) {
+  if (unlocked.length <= 1) {
     return { white: 1 };
   }
 
-  const hasPrismatic = unlocked.includes('prismatic');
-  const prismaticWeight = hasPrismatic
-    ? Math.min(
-        SHOP_PRISMATIC_MAX_WEIGHT,
-        SHOP_PRISMATIC_BASE_WEIGHT + (safeLevel - 100) * SHOP_PRISMATIC_PER_LEVEL_BONUS,
-      )
-    : 0;
-
-  // 白包权重随等级平缓下降，但严格保留 12% 保底
-  const whiteWeight = Math.max(SHOP_WHITE_MIN_WEIGHT, 0.6 - (safeLevel - 1) * 0.005);
-
-  const middleTiers = unlocked.filter((tier) => tier !== 'white' && tier !== 'prismatic');
-  if (middleTiers.length === 0) {
-    return { white: 1 };
+  if (safeLevel <= 19) {
+    const t = (safeLevel - 1) / 18;
+    const whiteWeight = 0.55 - 0.18 * t;
+    return {
+      white: whiteWeight,
+      green: 1 - whiteWeight,
+    };
   }
 
-  const remainingBudget = Math.max(0, 1 - whiteWeight - prismaticWeight);
-  const exponent = 1 + Math.min(2, (safeLevel - 1) / 50);
-  const rawMiddle = middleTiers.map((tier, idx) => ({
-    tier,
-    raw: Math.pow(idx + 1, exponent),
-  }));
-  const rawSum = rawMiddle.reduce((sum, item) => sum + item.raw, 0);
+  if (safeLevel <= 99) {
+    const anchor =
+      safeLevel < 40
+        ? TIER_INTERVAL_ANCHORS[0]!
+        : safeLevel < 60
+          ? TIER_INTERVAL_ANCHORS[1]!
+          : safeLevel < 80
+            ? TIER_INTERVAL_ANCHORS[2]!
+            : TIER_INTERVAL_ANCHORS[3]!;
+    const t = (safeLevel - anchor.unlockLevel) / 19;
+    const topWeight = 0.48 + 0.04 * t;
+    const whiteWeight = anchor.whiteStart + (anchor.whiteEnd - anchor.whiteStart) * t;
+    const middleBudget = Math.max(0, 1 - topWeight - whiteWeight);
+    const middleWeights = distributeGeometricMiddleWeights(anchor.middleDescending, middleBudget);
 
-  const weights: Partial<Record<PackTier, number>> = {
+    return {
+      ...middleWeights,
+      [anchor.topTier]: topWeight,
+      white: whiteWeight,
+    };
+  }
+
+  const u = Math.min(1, (safeLevel - 100) / 20);
+  const prismaticWeight = 0.48 + 0.07 * u;
+  const whiteWeight = Math.max(SHOP_WHITE_MIN_WEIGHT, 0.018 - 0.008 * u);
+  const middleBudget = Math.max(0, 1 - prismaticWeight - whiteWeight);
+  const middleWeights = distributeGeometricMiddleWeights(
+    ['orange', 'gold', 'purple', 'blue', 'green'],
+    middleBudget,
+  );
+
+  return {
+    prismatic: prismaticWeight,
+    ...middleWeights,
     white: whiteWeight,
   };
-  for (const item of rawMiddle) {
-    weights[item.tier] = rawSum > 0 ? (item.raw / rawSum) * remainingBudget : remainingBudget / middleTiers.length;
-  }
-  if (hasPrismatic) {
-    weights.prismatic = prismaticWeight;
-  }
-
-  return weights;
 }
 
 export function rollShopPackTier(level: number, rng: () => number = Math.random): PackTier {
@@ -90,7 +156,7 @@ export function rollShopPackPrice(tier: PackTier, rng: () => number = Math.rando
   const cfg = PACK_CONFIG_MAP[tier];
   const variance = cfg.priceVarianceRatio;
   const factor = 1 + (rng() * 2 - 1) * variance;
-  return Math.max(5, Math.round(cfg.priceGold * factor));
+  return Math.max(1, Math.round(cfg.priceGold * factor));
 }
 
 function buildShopSlot(slotIndex: number, level: number, rng: () => number): ShopSlot {

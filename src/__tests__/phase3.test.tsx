@@ -186,12 +186,8 @@ describe('Phase 3 TopStatusBar, BottomNav, MainSwipeShell, ShopView & ProfileVie
       });
     };
 
-    // 在撕包封口区内部向右拖拽不能触发切页
+    // 在卡包本体上向右滑动同样丝滑切到「商店」，不再抢占横向手势
     dispatchPointerSwipe(tearZone, 40, 100, 200, 100);
-    expect(useGameStore.getState().activeTab).toBe('pack');
-
-    // 在开包页空白区域手指向右滑（dx > 56）进入左侧「商店」
-    dispatchPointerSwipe(shell, 50, 200, 160, 204);
     expect(useGameStore.getState().activeTab).toBe('shop');
 
     // 在商店页手指向左滑（dx < -56）回到「开包」

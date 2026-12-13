@@ -1,14 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Maximize2, Minimize2, X } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { ChevronRight, X } from 'lucide-react';
 import { useShallow } from 'zustand/react/shallow';
-import {
-  enterBrowserFullscreen,
-  exitBrowserFullscreen,
-  isBrowserFullscreen,
-  subscribeFullscreenChange,
-} from '../../services/fullscreen';
+import { evaluateAchievements } from '../../engine/achievements';
 import { useGameStore } from '../../store/useGameStore';
 import { QUALITY_CONFIGS, QUALITY_MODE_OPTIONS } from '../../types/quality';
+import { AchievementsView } from '../profile/AchievementsView';
 
 interface AuthModalProps {
   open: boolean;
@@ -37,6 +33,9 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
     qualityMode,
     effectiveQuality,
     setQualityMode,
+    achievementMeta,
+    level,
+    discoveredSpecialIds,
   } = useGameStore(
     useShallow((s) => ({
       authSession: s.authSession,
@@ -48,6 +47,9 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       qualityMode: s.qualityMode,
       effectiveQuality: s.effectiveQuality,
       setQualityMode: s.setQualityMode,
+      achievementMeta: s.achievementMeta,
+      level: s.level,
+      discoveredSpecialIds: s.discoveredSpecialIds,
     })),
   );
 
@@ -59,27 +61,26 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  // 已登录个人信息页的修改密码状态
+  // 已登录个人信息页的修改密码与成就子视图状态
   const [showChangePwd, setShowChangePwd] = useState(false);
+  const [showAchievements, setShowAchievements] = useState(false);
   const [oldPwd, setOldPwd] = useState('');
   const [newPwd, setNewPwd] = useState('');
   const [confirmNewPwd, setConfirmNewPwd] = useState('');
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(() => isBrowserFullscreen());
 
-  useEffect(() => {
-    return subscribeFullscreenChange((active) => {
-      setIsFullscreen(active);
-    });
-  }, []);
+  const achievementSummary = useMemo(
+    () => evaluateAchievements(achievementMeta, level, discoveredSpecialIds),
+    [achievementMeta, level, discoveredSpecialIds],
+  );
 
   useEffect(() => {
     if (!open) return;
-    setIsFullscreen(isBrowserFullscreen());
     setErrorMsg(null);
     setStatusMsg(null);
     setPassword('');
     setConfirmPassword('');
     setShowChangePwd(false);
+    setShowAchievements(false);
     setOldPwd('');
     setNewPwd('');
     setConfirmNewPwd('');
@@ -148,31 +149,6 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
     }
   };
 
-  const handleToggleFullscreen = async () => {
-    if (busy) return;
-    setErrorMsg(null);
-    setStatusMsg(null);
-
-    if (isFullscreen) {
-      await exitBrowserFullscreen();
-      const stillActive = isBrowserFullscreen();
-      setIsFullscreen(stillActive);
-      if (!stillActive) {
-        setStatusMsg('已退出全屏模式');
-      }
-      return;
-    }
-
-    const entered = await enterBrowserFullscreen();
-    const active = entered || isBrowserFullscreen();
-    setIsFullscreen(active);
-    if (active) {
-      setStatusMsg('已进入全屏模式，再次点击该按钮可退出');
-    } else {
-      setErrorMsg('当前浏览器暂不支持网页全屏，建议使用 Chrome / Edge 或添加到主屏幕后打开');
-    }
-  };
-
   const handleLogout = async () => {
     if (busy) return;
     setBusy(true);
@@ -206,7 +182,11 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
       >
             <div className="flex items-center justify-between border-b border-white/12 pb-3">
               <h2 className="text-lg font-semibold text-white">
-                {authSession.mode === 'user' ? '个人信息' : '账号登录与注册'}
+                {authSession.mode === 'user'
+                  ? showAchievements
+                    ? '成就'
+                    : '个人信息'
+                  : '账号登录与注册'}
               </h2>
               <button
                 type="button"
@@ -220,6 +200,9 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             </div>
 
             {authSession.mode === 'user' ? (
+              showAchievements ? (
+                <AchievementsView onBack={() => setShowAchievements(false)} />
+              ) : (
               <div className="mt-4 space-y-4" data-testid="user-profile-panel">
                 <div className="space-y-3 rounded-[7px] border border-white/12 bg-white/[0.03] p-4">
                   <div className="flex items-center justify-between text-sm">
@@ -244,6 +227,31 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                     </span>
                   </div>
                 </div>
+
+                {/* 成就入口长条按钮（严格位于个人信息卡片正下方） */}
+                <button
+                  type="button"
+                  onClick={() => setShowAchievements(true)}
+                  data-testid="achievements-entry-btn"
+                  className="flex w-full cursor-pointer items-center justify-between rounded-[7px] border border-white/18 bg-white/8 px-4 py-2.5 text-sm font-medium text-white hover:bg-white/15"
+                >
+                  <span className="flex items-center gap-2">
+                    <span>成就</span>
+                    {achievementSummary.unclaimedCount > 0 && (
+                      <span
+                        data-testid="achievement-unclaimed-dot"
+                        aria-label="有可领取成就奖励"
+                        className="inline-block h-2 w-2 rounded-full bg-rose-500"
+                      />
+                    )}
+                  </span>
+                  <span className="flex items-center gap-1 text-xs text-neutral-300 tabular-nums">
+                    <span data-testid="achievements-entry-count">
+                      {achievementSummary.claimedCount}/{achievementSummary.totalCount}
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-neutral-400" />
+                  </span>
+                </button>
 
                 {errorMsg && (
                   <p className="rounded-[7px] border border-rose-400/40 bg-rose-500/15 px-3 py-2 text-xs text-rose-200">
@@ -325,26 +333,6 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={handleToggleFullscreen}
-                  data-testid="fullscreen-mode-toggle-btn"
-                  aria-pressed={isFullscreen}
-                  className={`inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-[7px] border py-2.5 text-sm font-medium transition-colors disabled:opacity-50 ${
-                    isFullscreen
-                      ? 'border-amber-300/60 bg-amber-400/20 text-amber-100 hover:bg-amber-400/30'
-                      : 'border-white/18 bg-white/8 text-white hover:bg-white/15'
-                  }`}
-                >
-                  {isFullscreen ? (
-                    <Minimize2 className="h-4 w-4" />
-                  ) : (
-                    <Maximize2 className="h-4 w-4" />
-                  )}
-                  <span>{isFullscreen ? '退出全屏模式' : '全屏模式'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={busy}
                   onClick={handleLogout}
                   data-testid="logout-btn"
                   className="w-full cursor-pointer rounded-[7px] border border-rose-400/40 bg-rose-500/15 py-2.5 text-sm font-medium text-rose-100 hover:bg-rose-500/28 disabled:opacity-50"
@@ -352,6 +340,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                   退出登录
                 </button>
               </div>
+              )
             ) : (
               <div className="mt-4 space-y-4" data-testid="guest-auth-panel">
                 <div className="grid grid-cols-2 gap-2">
@@ -474,7 +463,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               </div>
             )}
 
-            {/* 画质切换选择器（自动 / 流畅 / 均衡 / 极致，游客与登录玩家均可用） */}
+            {/* 画质切换选择器（自动 / 流畅 / 均衡 / 极致，仅在主面板展示） */}
+            {!showAchievements && (
             <div
               data-testid="quality-settings-section"
               className="mt-4 rounded-[7px] border border-white/12 bg-white/[0.03] p-3"
@@ -508,6 +498,7 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 })}
               </div>
             </div>
+            )}
           </div>
         </div>
   );
