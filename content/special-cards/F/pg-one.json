@@ -36,9 +36,9 @@
   "customXp": 500,
   "drawable": true,
   "addedVersion": "1.4.5",
+  "editorTags": [],
   "portraitVersion": "b907b844",
   "legacyIds": [
     "new-hero-3"
-  ],
-  "editorTags": []
+  ]
 }

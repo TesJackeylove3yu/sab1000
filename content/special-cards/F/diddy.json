@@ -1,5 +1,5 @@
 {
-  "id": "new-hero-2",
+  "id": "diddy",
   "rarity": "F",
   "name": "肖恩·约翰·库姆斯",
   "originalName": "Sean John Combs",
@@ -32,6 +32,9 @@
   "customXp": 500,
   "drawable": true,
   "addedVersion": "1.4.5",
+  "editorTags": [],
   "portraitVersion": "27c955f5",
-  "editorTags": []
+  "legacyIds": [
+    "new-hero-2"
+  ]
 }

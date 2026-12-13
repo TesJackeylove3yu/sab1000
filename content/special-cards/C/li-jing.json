@@ -1,5 +1,5 @@
 {
-  "id": "new-hero-1",
+  "id": "li-jing",
   "rarity": "C",
   "name": "李晶",
   "originalName": "Li Jing",
@@ -28,6 +28,9 @@
   "customXp": 500,
   "drawable": true,
   "addedVersion": "v1.2.4",
+  "editorTags": [],
   "portraitVersion": "e1923faa",
-  "editorTags": []
+  "legacyIds": [
+    "new-hero-1"
+  ]
 }

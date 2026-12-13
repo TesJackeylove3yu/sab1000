@@ -1,5 +1,5 @@
 {
-  "id": "new-fool-1",
+  "id": "wang-chuqi",
   "rarity": "F",
   "name": "王楚淇",
   "originalName": "Chuqi Wang",
@@ -41,8 +41,11 @@
   "customGold": 0,
   "drawable": true,
   "addedVersion": "v1.3.3",
-  "portraitVersion": "0a3b9e6b",
   "editorTags": [
     "tag-mxd8oznn"
+  ],
+  "portraitVersion": "0a3b9e6b",
+  "legacyIds": [
+    "new-fool-1"
   ]
 }
