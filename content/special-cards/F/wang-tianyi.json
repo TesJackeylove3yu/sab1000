@@ -1,0 +1,44 @@
+{
+  "id": "wang-tianyi",
+  "rarity": "F",
+  "name": "王天一",
+  "originalName": "Wang Tianyi",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "象棋大师",
+  "shortBio": "中国象棋特级大师，曾创下等级分连续十年世界第一的纪录",
+  "birthYear": 1989,
+  "deathYear": null,
+  "stats": {
+    "physique": 39,
+    "intellect": 98,
+    "appearance": 52,
+    "wealth": 21,
+    "fame": 65,
+    "luck": 20
+  },
+  "talents": [
+    {
+      "name": "外星来客",
+      "grade": "S"
+    },
+    {
+      "name": "等级分霸权",
+      "grade": "A"
+    },
+    {
+      "name": "身败名裂",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 92,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "96d955bb",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

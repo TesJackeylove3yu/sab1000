@@ -1,0 +1,44 @@
+{
+  "id": "li-xin",
+  "rarity": "C",
+  "name": "李鑫",
+  "originalName": "LI Xin",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "山东",
+  "occupation": "著名主持人",
+  "shortBio": "是不是无奈了",
+  "birthYear": 1983,
+  "deathYear": null,
+  "stats": {
+    "physique": 63,
+    "intellect": 68,
+    "appearance": 76,
+    "wealth": 61,
+    "fame": 74,
+    "luck": 36
+  },
+  "talents": [
+    {
+      "name": "幸运大弯钩",
+      "grade": "S"
+    },
+    {
+      "name": "和南方",
+      "grade": "A"
+    },
+    {
+      "name": "铝合金你回来",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 74,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "a2942fab",
+  "legacyIds": [
+    "new-hero-2"
+  ],
+  "editorTags": []
+}

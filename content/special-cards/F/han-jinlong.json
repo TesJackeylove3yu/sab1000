@@ -1,0 +1,56 @@
+{
+  "id": "han-jinlong",
+  "rarity": "F",
+  "name": "韩金龙",
+  "originalName": "Wuhu Dasima",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "芜湖",
+  "occupation": "大司",
+  "shortBio": "接下来我将一次不死并超神",
+  "birthYear": 1988,
+  "deathYear": null,
+  "stats": {
+    "physique": 0,
+    "intellect": 17,
+    "appearance": 0,
+    "wealth": 29,
+    "fame": 19,
+    "luck": 65
+  },
+  "talents": [
+    {
+      "name": "肉蛋葱鸡",
+      "grade": "F"
+    },
+    {
+      "name": "金牌讲师",
+      "grade": "F"
+    },
+    {
+      "name": "回首掏",
+      "grade": "F"
+    },
+    {
+      "name": "没茅台",
+      "grade": "F"
+    },
+    {
+      "name": "正方形打野",
+      "grade": "F"
+    },
+    {
+      "name": "韩厅",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 4,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "7c4312df",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

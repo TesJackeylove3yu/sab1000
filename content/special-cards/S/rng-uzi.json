@@ -1,0 +1,53 @@
+{
+  "id": "rng-uzi",
+  "rarity": "S",
+  "name": "简自豪",
+  "originalName": "Jian Zihao (Uzi)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "永远的神",
+  "shortBio": "从未如此美妙的开局，请为我欢呼，为我喝彩",
+  "domainName": "英雄联盟",
+  "domainRank": 13,
+  "birthYear": 1997,
+  "deathYear": null,
+  "stats": {
+    "physique": 57,
+    "intellect": 72,
+    "appearance": 54,
+    "wealth": 77,
+    "fame": 79,
+    "luck": 68
+  },
+  "talents": [
+    {
+      "name": "狂犬操作",
+      "grade": "S"
+    },
+    {
+      "name": "暗夜猎手",
+      "grade": "S"
+    },
+    {
+      "name": "名人堂",
+      "grade": "S"
+    },
+    {
+      "name": "洗澡",
+      "grade": "C"
+    },
+    {
+      "name": "简灯笼",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "03b49051",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

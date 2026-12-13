@@ -1,0 +1,40 @@
+{
+  "id": "tom-cruise",
+  "rarity": "S",
+  "name": "汤姆·克鲁斯",
+  "originalName": "Tom Cruise",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "演员",
+  "shortBio": "部长将否认对你们的行动知情，这条信息会在五秒之后自动销毁，祝你好运，伊森",
+  "domainName": "动作电影",
+  "domainRank": 1,
+  "birthYear": 1962,
+  "deathYear": null,
+  "stats": {
+    "physique": 86,
+    "intellect": 80,
+    "appearance": 95,
+    "wealth": 87,
+    "fame": 90,
+    "luck": 81
+  },
+  "talents": [
+    {
+      "name": "碟中谍",
+      "grade": "S"
+    },
+    {
+      "name": "壮志凌云",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 93,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "24b98b3a",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

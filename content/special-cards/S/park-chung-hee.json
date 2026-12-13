@@ -1,0 +1,40 @@
+{
+  "id": "park-chung-hee",
+  "rarity": "S",
+  "name": "朴正熙",
+  "originalName": "Park Chung-hee",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "韩国",
+  "occupation": "总统",
+  "shortBio": "是你吻开笔墨，染我眼角珠泪，演离合相遇悲喜为谁",
+  "domainName": "国家经济发展",
+  "domainRank": 2,
+  "birthYear": 1917,
+  "deathYear": 1979,
+  "stats": {
+    "physique": 82,
+    "intellect": 90,
+    "appearance": 74,
+    "wealth": 85,
+    "fame": 91,
+    "luck": 70
+  },
+  "talents": [
+    {
+      "name": "汉江奇迹",
+      "grade": "S"
+    },
+    {
+      "name": "维新体制",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 92,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "010b26e1",
+  "editorTags": [
+    "tag-mxfmh484"
+  ]
+}

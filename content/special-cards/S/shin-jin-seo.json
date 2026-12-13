@@ -1,0 +1,44 @@
+{
+  "id": "shin-jin-seo",
+  "rarity": "S",
+  "name": "申真谞",
+  "originalName": "Shin Jin-seo",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "围棋棋手",
+  "shortBio": "AI时代的人类围棋巅峰，以窒息般的精准计算和恐怖胜率统治棋坛的申工智能",
+  "domainName": "围棋",
+  "domainRank": 3,
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 71,
+    "intellect": 98,
+    "appearance": 72,
+    "wealth": 69,
+    "fame": 77,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "申工智能",
+      "grade": "S"
+    },
+    {
+      "name": "绝对计算",
+      "grade": "S"
+    },
+    {
+      "name": "官子无敌",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 91,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "d7df1dec",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

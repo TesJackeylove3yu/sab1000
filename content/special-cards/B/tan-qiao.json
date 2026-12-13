@@ -1,0 +1,41 @@
+{
+  "id": "tan-qiao",
+  "rarity": "B",
+  "name": "谭乔",
+  "originalName": "Tan Qiao",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国",
+  "occupation": "警官",
+  "shortBio": "去二仙桥要走成华大道",
+  "birthYear": 1972,
+  "deathYear": null,
+  "stats": {
+    "physique": 77,
+    "intellect": 81,
+    "appearance": 71,
+    "wealth": 55,
+    "fame": 79,
+    "luck": 56
+  },
+  "talents": [
+    {
+      "name": "请出示驾照",
+      "grade": "S"
+    },
+    {
+      "name": "川岛芳子",
+      "grade": "B"
+    },
+    {
+      "name": "腰马合一",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 80,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "504541b5",
+  "editorTags": []
+}

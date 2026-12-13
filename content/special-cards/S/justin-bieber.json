@@ -1,0 +1,48 @@
+{
+  "id": "justin-bieber",
+  "rarity": "S",
+  "name": "贾斯汀·比伯",
+  "originalName": "Justin Bieber",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "加拿大",
+  "occupation": "歌手",
+  "shortBio": "从网络少年成长为全球流行巨星的音乐才子",
+  "domainName": "流行音乐",
+  "domainRank": 4,
+  "birthYear": 1994,
+  "deathYear": null,
+  "stats": {
+    "physique": 71,
+    "intellect": 79,
+    "appearance": 87,
+    "wealth": 92,
+    "fame": 95,
+    "luck": 85
+  },
+  "talents": [
+    {
+      "name": "Baby",
+      "grade": "S"
+    },
+    {
+      "name": "STAY",
+      "grade": "A"
+    },
+    {
+      "name": "Peaches",
+      "grade": "B"
+    },
+    {
+      "name": "What Do You Mean？",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 90,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "9f51e654",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

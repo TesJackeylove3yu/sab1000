@@ -1,0 +1,40 @@
+{
+  "id": "john-ternus",
+  "rarity": "S",
+  "name": "约翰·特努斯",
+  "originalName": "John Ternus",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "苹果",
+  "occupation": "CEO",
+  "shortBio": "要想练成绝世武功",
+  "domainName": "科技",
+  "domainRank": 6,
+  "birthYear": 1975,
+  "deathYear": null,
+  "stats": {
+    "physique": 75,
+    "intellect": 90,
+    "appearance": 76,
+    "wealth": 88,
+    "fame": 82,
+    "luck": 84
+  },
+  "talents": [
+    {
+      "name": "隐忍",
+      "grade": "S"
+    },
+    {
+      "name": "出山",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 88,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "145d9ff1",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

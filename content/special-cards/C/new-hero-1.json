@@ -1,0 +1,33 @@
+{
+  "id": "new-hero-1",
+  "rarity": "C",
+  "name": "李晶",
+  "originalName": "Li Jing",
+  "gender": "妈妈",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "道法老师",
+  "shortBio": "少萝皇",
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 5,
+    "intellect": 91,
+    "appearance": 100,
+    "wealth": 51,
+    "fame": 100,
+    "luck": 100
+  },
+  "talents": [
+    {
+      "name": "人民教师",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 69,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "e1923faa",
+  "editorTags": []
+}

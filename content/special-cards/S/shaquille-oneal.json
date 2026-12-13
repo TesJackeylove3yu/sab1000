@@ -1,0 +1,36 @@
+{
+  "id": "shaquille-oneal",
+  "rarity": "S",
+  "name": "沙奎尔·奥尼尔",
+  "originalName": "Shaquille O'Neal",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "篮球运动员",
+  "shortBio": "用绝对力量屡屡扣碎篮板的历史最具统治力巨兽",
+  "domainName": "篮球",
+  "domainRank": 5,
+  "birthYear": 1972,
+  "deathYear": null,
+  "stats": {
+    "physique": 118,
+    "intellect": 70,
+    "appearance": 75,
+    "wealth": 87,
+    "fame": 96,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "也干了",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 95,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "9e28b0de",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

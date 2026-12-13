@@ -1,0 +1,44 @@
+{
+  "id": "sun-xiaochuan",
+  "rarity": "F",
+  "name": "孙笑川",
+  "originalName": "Sun Xiaochuan",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "日本",
+  "occupation": "天皇",
+  "shortBio": "NM$L",
+  "birthYear": 1990,
+  "deathYear": null,
+  "stats": {
+    "physique": 0,
+    "intellect": 0,
+    "appearance": 0,
+    "wealth": 0,
+    "fame": 0,
+    "luck": 0
+  },
+  "talents": [
+    {
+      "name": "抽象带篮子",
+      "grade": "F"
+    },
+    {
+      "name": "口嗨艺术",
+      "grade": "F"
+    },
+    {
+      "name": "小米粥",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 0,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "ff0362b2",
+  "editorTags": [
+    "tag-mxd8peev"
+  ]
+}

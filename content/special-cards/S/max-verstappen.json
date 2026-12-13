@@ -1,0 +1,45 @@
+{
+  "id": "max-verstappen",
+  "rarity": "S",
+  "name": "马克斯·维斯塔潘",
+  "originalName": "Max Verstappen",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "荷兰",
+  "occupation": "F1车手",
+  "shortBio": "嘟嘟嘟嘟",
+  "domainName": "赛车",
+  "domainRank": 2,
+  "birthYear": 1997,
+  "deathYear": null,
+  "stats": {
+    "physique": 116,
+    "intellect": 82,
+    "appearance": 67,
+    "wealth": 83,
+    "fame": 89,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "极致雨战",
+      "grade": "S"
+    },
+    {
+      "name": "稳定控场",
+      "grade": "S"
+    },
+    {
+      "name": "极速嗅觉",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 99,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "c6c6d92e",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

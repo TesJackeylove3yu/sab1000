@@ -1,0 +1,48 @@
+{
+  "id": "siufatbb",
+  "rarity": "F",
+  "name": "庞加曦",
+  "originalName": "SiuFatBB",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "职业选手",
+  "shortBio": "速发贝老师，我还记得你",
+  "birthYear": 1997,
+  "deathYear": null,
+  "stats": {
+    "physique": 74,
+    "intellect": 76,
+    "appearance": 63,
+    "wealth": 75,
+    "fame": 58,
+    "luck": 72
+  },
+  "talents": [
+    {
+      "name": "指挥交通",
+      "grade": "F"
+    },
+    {
+      "name": "性格决定命运",
+      "grade": "F"
+    },
+    {
+      "name": "肥圣帝君",
+      "grade": "D"
+    },
+    {
+      "name": "张震沟通",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 16,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "e84c63ef",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

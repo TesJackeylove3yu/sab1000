@@ -1,0 +1,44 @@
+{
+  "id": "chen-ze",
+  "rarity": "F",
+  "name": "陈泽",
+  "originalName": "Chen Ze",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "黑龙江",
+  "occupation": "主播",
+  "shortBio": "ok了老铁们",
+  "birthYear": 1999,
+  "deathYear": null,
+  "stats": {
+    "physique": 62,
+    "intellect": 50,
+    "appearance": 65,
+    "wealth": 59,
+    "fame": 69,
+    "luck": 54
+  },
+  "talents": [
+    {
+      "name": "3c认证",
+      "grade": "F"
+    },
+    {
+      "name": "马晨曦",
+      "grade": "S"
+    },
+    {
+      "name": "1103",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 10,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "253f80f5",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "benito-mussolini",
+  "rarity": "F",
+  "name": "贝尼托·墨索里尼",
+  "originalName": "Benito Amilcare Andrea Mussolini",
+  "gender": "萨拉米香肠",
+  "era": "近代",
+  "civilization": "意大利",
+  "occupation": "政治家/独裁者",
+  "shortBio": "普通话最好的河北人",
+  "birthYear": 1900,
+  "deathYear": 1945,
+  "stats": {
+    "physique": 66,
+    "intellect": 40,
+    "appearance": 63,
+    "wealth": 95,
+    "fame": 83,
+    "luck": 94
+  },
+  "talents": [
+    {
+      "name": "嘴炮",
+      "grade": "F"
+    },
+    {
+      "name": "收大英金",
+      "grade": "F"
+    },
+    {
+      "name": "背叛者",
+      "grade": "F"
+    },
+    {
+      "name": "DUCE",
+      "grade": "F"
+    },
+    {
+      "name": "独裁",
+      "grade": "F"
+    },
+    {
+      "name": "自恋",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 69,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "9321fb65",
+  "editorTags": []
+}

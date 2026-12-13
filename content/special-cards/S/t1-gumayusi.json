@@ -1,0 +1,53 @@
+{
+  "id": "t1-gumayusi",
+  "rarity": "S",
+  "name": "李珉炯",
+  "originalName": "Lee Min-hyung (Gumayusi)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "鸡蛋，我们怎么办，臭鸡蛋呐臭鸡蛋",
+  "domainName": "英雄联盟",
+  "domainRank": 2,
+  "birthYear": 2002,
+  "deathYear": null,
+  "stats": {
+    "physique": 69,
+    "intellect": 92,
+    "appearance": 52,
+    "wealth": 56,
+    "fame": 63,
+    "luck": 20
+  },
+  "talents": [
+    {
+      "name": "FMVP",
+      "grade": "S"
+    },
+    {
+      "name": "严阵以待",
+      "grade": "S"
+    },
+    {
+      "name": "团队核心",
+      "grade": "A"
+    },
+    {
+      "name": "抗压强韧",
+      "grade": "B"
+    },
+    {
+      "name": "鸡蛋理论",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "0acf9710",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

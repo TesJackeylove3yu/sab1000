@@ -1,0 +1,45 @@
+{
+  "id": "donk",
+  "rarity": "S",
+  "name": "丹尼尔·克雷什科维茨",
+  "originalName": "Данил Крышковец (Donk)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "俄罗斯",
+  "occupation": "职业选手",
+  "shortBio": "CS2天才少年与顶级步枪手，以恐怖的突破能力和枪法统治赛场，斩获多项MVP与Major冠军",
+  "domainName": "反恐精英",
+  "domainRank": 2,
+  "birthYear": 2007,
+  "deathYear": null,
+  "stats": {
+    "physique": 60,
+    "intellect": 81,
+    "appearance": 79,
+    "wealth": 69,
+    "fame": 84,
+    "luck": 66
+  },
+  "talents": [
+    {
+      "name": "绝对枪感",
+      "grade": "S"
+    },
+    {
+      "name": "突破先锋",
+      "grade": "S"
+    },
+    {
+      "name": "战术雷达",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 97,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "8d9fc49b",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "kobe-bryant-regular",
+  "rarity": "F",
+  "name": "科比·布莱恩特",
+  "originalName": "Kobe Bryant",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "洛杉矶湖人",
+  "occupation": "老大",
+  "shortBio": "Man! What can I say!",
+  "birthYear": 1978,
+  "deathYear": 2020,
+  "stats": {
+    "physique": 90,
+    "intellect": 15,
+    "appearance": 57,
+    "wealth": 81,
+    "fame": 94,
+    "luck": 0
+  },
+  "talents": [
+    {
+      "name": "老大",
+      "grade": "F"
+    },
+    {
+      "name": "我想你了",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 24,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "25aac4ac",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

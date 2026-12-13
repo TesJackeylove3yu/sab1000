@@ -1,0 +1,48 @@
+{
+  "id": "dao-ge",
+  "rarity": "F",
+  "name": "关瑞生",
+  "originalName": "Dao Ge",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "辽宁",
+  "occupation": "废物",
+  "shortBio": "哒哒哒滴哒哒",
+  "birthYear": 1800,
+  "deathYear": null,
+  "stats": {
+    "physique": 0,
+    "intellect": 0,
+    "appearance": 0,
+    "wealth": 13,
+    "fame": 12,
+    "luck": 17
+  },
+  "talents": [
+    {
+      "name": "生吃硬造",
+      "grade": "F"
+    },
+    {
+      "name": "东北往事",
+      "grade": "D"
+    },
+    {
+      "name": "FW刀",
+      "grade": "C"
+    },
+    {
+      "name": "虎哥",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 7,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "93338d35",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

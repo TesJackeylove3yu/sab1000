@@ -1,0 +1,48 @@
+{
+  "id": "f8fq",
+  "rarity": "F",
+  "name": "张顺飞",
+  "originalName": "Zhang Shunfei",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "抽象工作室",
+  "occupation": "直播员",
+  "shortBio": "咦，这都有礼物收的哦，吼吼吼，夸脏哦",
+  "birthYear": 1880,
+  "deathYear": null,
+  "stats": {
+    "physique": 8,
+    "intellect": 8,
+    "appearance": 8,
+    "wealth": 8,
+    "fame": 8,
+    "luck": 8
+  },
+  "talents": [
+    {
+      "name": "飞八分钱",
+      "grade": "F"
+    },
+    {
+      "name": "干飞马",
+      "grade": "F"
+    },
+    {
+      "name": "干的飞马",
+      "grade": "F"
+    },
+    {
+      "name": "笑哈哈",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 1,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "8ae49938",
+  "editorTags": [
+    "tag-mxd8peev"
+  ]
+}

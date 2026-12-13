@@ -1,0 +1,44 @@
+{
+  "id": "hu-chenfeng",
+  "rarity": "F",
+  "name": "户晨风",
+  "originalName": "Hu Chenfeng",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "苹果",
+  "occupation": "户先生",
+  "shortBio": "你说你折它干什么玩意啊？",
+  "birthYear": 1998,
+  "deathYear": null,
+  "stats": {
+    "physique": 24,
+    "intellect": 3,
+    "appearance": 2,
+    "wealth": 4,
+    "fame": 3,
+    "luck": 6
+  },
+  "talents": [
+    {
+      "name": "购买力挑战",
+      "grade": "C"
+    },
+    {
+      "name": "安卓与苹果",
+      "grade": "D"
+    },
+    {
+      "name": "悠悠的古城中",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 37,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "beb08298",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

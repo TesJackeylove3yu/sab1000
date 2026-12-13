@@ -1,0 +1,45 @@
+{
+  "id": "csgo-s1mple",
+  "rarity": "S",
+  "name": "亚历山大·科斯特列夫",
+  "originalName": "Oleksandr Kostyliev (s1mple)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "乌克兰",
+  "occupation": "职业选手",
+  "shortBio": "CS:GO历史上最具统治力的选手之一，以不可思议的个人能力和无数个人荣誉被誉为GOAT",
+  "domainName": "反恐精英",
+  "domainRank": 3,
+  "birthYear": 1997,
+  "deathYear": null,
+  "stats": {
+    "physique": 79,
+    "intellect": 79,
+    "appearance": 51,
+    "wealth": 70,
+    "fame": 84,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "神级狙击",
+      "grade": "S"
+    },
+    {
+      "name": "残局大师",
+      "grade": "S"
+    },
+    {
+      "name": "战术意识",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "76c35483",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

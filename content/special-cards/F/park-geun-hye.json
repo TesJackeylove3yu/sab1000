@@ -1,0 +1,34 @@
+{
+  "id": "park-geun-hye",
+  "rarity": "F",
+  "name": "朴槿惠",
+  "originalName": "Park Geun-hye",
+  "gender": "女",
+  "era": "现代",
+  "civilization": "韩国",
+  "occupation": "总统",
+  "shortBio": "韩国历史上首位女总统兼朴正熙之女的悲情政要",
+  "birthYear": 1952,
+  "deathYear": null,
+  "stats": {
+    "physique": 72,
+    "intellect": 80,
+    "appearance": 75,
+    "wealth": 78,
+    "fame": 76,
+    "luck": 65
+  },
+  "talents": [
+    {
+      "name": "闺蜜干政",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 88,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "4631c5ee",
+  "editorTags": [
+    "tag-mxfmh484"
+  ]
+}

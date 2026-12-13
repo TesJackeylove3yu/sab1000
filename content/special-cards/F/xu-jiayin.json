@@ -1,0 +1,48 @@
+{
+  "id": "xu-jiayin",
+  "rarity": "F",
+  "name": "许家印",
+  "originalName": "Hui Ka Yan",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "企业家",
+  "shortBio": "昨日一去不复回，哦耶耶桃花谢了有玫瑰",
+  "birthYear": 1958,
+  "deathYear": null,
+  "stats": {
+    "physique": 62,
+    "intellect": 48,
+    "appearance": 50,
+    "wealth": 77,
+    "fame": 82,
+    "luck": 21
+  },
+  "talents": [
+    {
+      "name": "广州恒大",
+      "grade": "A"
+    },
+    {
+      "name": "空城计",
+      "grade": "F"
+    },
+    {
+      "name": "恒大冰泉",
+      "grade": "B"
+    },
+    {
+      "name": "恒大歌舞团",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 82,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "6113db20",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

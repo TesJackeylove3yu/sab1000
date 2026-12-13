@@ -1,0 +1,55 @@
+{
+  "id": "xi-jinping",
+  "rarity": "S",
+  "name": "习近平",
+  "originalName": "Xi Jinping",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国",
+  "occupation": "政治家",
+  "shortBio": "别看今天闹得欢，小心今后拉清单",
+  "domainName": "可观测宇宙",
+  "domainRank": 2,
+  "birthYear": 1953,
+  "deathYear": null,
+  "stats": {
+    "physique": 150,
+    "intellect": 150,
+    "appearance": 150,
+    "wealth": 139,
+    "fame": 150,
+    "luck": 150
+  },
+  "talents": [
+    {
+      "name": "我在北京",
+      "grade": "S"
+    },
+    {
+      "name": "掀锅盖",
+      "grade": "S"
+    },
+    {
+      "name": "连任",
+      "grade": "S"
+    },
+    {
+      "name": "新时代特色",
+      "grade": "S"
+    },
+    {
+      "name": "治军严明",
+      "grade": "S"
+    },
+    {
+      "name": "反腐",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 99,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "c4a04ba9",
+  "editorTags": []
+}

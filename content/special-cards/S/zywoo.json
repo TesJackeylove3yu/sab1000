@@ -1,0 +1,45 @@
+{
+  "id": "zywoo",
+  "rarity": "S",
+  "name": "马蒂厄·埃尔博",
+  "originalName": "Mathieu Herbaut (Zywoo)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "法国",
+  "occupation": "职业选手",
+  "shortBio": "CS系列历史最佳选手，四度荣膺HLTV年度最佳及三座Major MVP的天选之子",
+  "domainName": "反恐精英",
+  "domainRank": 1,
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 92,
+    "intellect": 99,
+    "appearance": 37,
+    "wealth": 75,
+    "fame": 98,
+    "luck": 85
+  },
+  "talents": [
+    {
+      "name": "天选之子",
+      "grade": "S"
+    },
+    {
+      "name": "残局大师",
+      "grade": "S"
+    },
+    {
+      "name": "沙场统御",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 99,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "3306f204",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

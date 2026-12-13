@@ -1,0 +1,56 @@
+{
+  "id": "li-zhanliang",
+  "rarity": "F",
+  "name": "李占良",
+  "originalName": "Li Zhanliang",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国河北任丘",
+  "occupation": "农村大胃王",
+  "shortBio": "多的不说，少的不唠",
+  "birthYear": 1992,
+  "deathYear": null,
+  "stats": {
+    "physique": 98,
+    "intellect": 8,
+    "appearance": 0,
+    "wealth": 30,
+    "fame": 5,
+    "luck": 87
+  },
+  "talents": [
+    {
+      "name": "37根油条",
+      "grade": "F"
+    },
+    {
+      "name": "17袋方便面",
+      "grade": "F"
+    },
+    {
+      "name": "大饼卷肉",
+      "grade": "F"
+    },
+    {
+      "name": "焖子这一块",
+      "grade": "F"
+    },
+    {
+      "name": "包子饺子",
+      "grade": "F"
+    },
+    {
+      "name": "大锅菜",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 18,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "e453c524",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

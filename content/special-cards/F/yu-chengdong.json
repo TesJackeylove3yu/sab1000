@@ -1,0 +1,44 @@
+{
+  "id": "yu-chengdong",
+  "rarity": "F",
+  "name": "余承东",
+  "originalName": "Richard Yu",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "董事长",
+  "shortBio": "啊这个我们这个这个这个啊这个这个这个啊这个这个这个这个",
+  "birthYear": 1969,
+  "deathYear": null,
+  "stats": {
+    "physique": 35,
+    "intellect": 61,
+    "appearance": 10,
+    "wealth": 69,
+    "fame": 81,
+    "luck": 60
+  },
+  "talents": [
+    {
+      "name": "遥遥领先",
+      "grade": "F"
+    },
+    {
+      "name": "你有这么好的车",
+      "grade": "A"
+    },
+    {
+      "name": "咋不早点告诉我",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 50,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "b308fd34",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

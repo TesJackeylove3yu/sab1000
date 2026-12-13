@@ -1,0 +1,44 @@
+{
+  "id": "pg-one",
+  "rarity": "F",
+  "name": "王昊",
+  "originalName": "PG one",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国",
+  "occupation": "说唱歌手",
+  "shortBio": "中国有嘻哈，你最喜欢谁",
+  "birthYear": 1994,
+  "deathYear": null,
+  "stats": {
+    "physique": 58,
+    "intellect": 28,
+    "appearance": 73,
+    "wealth": 59,
+    "fame": 19,
+    "luck": 29
+  },
+  "talents": [
+    {
+      "name": "绿帽",
+      "grade": "A"
+    },
+    {
+      "name": "偷家",
+      "grade": "B"
+    },
+    {
+      "name": "圣诞夜",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 1,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "b907b844",
+  "legacyIds": [
+    "new-hero-3"
+  ],
+  "editorTags": []
+}

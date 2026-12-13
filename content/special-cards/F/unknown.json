@@ -1,0 +1,41 @@
+{
+  "id": "unknown",
+  "rarity": "F",
+  "name": "郝海东",
+  "originalName": "Unknown",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "新中国联邦",
+  "occupation": "前锋/总统",
+  "shortBio": "国足历史射手王",
+  "birthYear": 1970,
+  "deathYear": null,
+  "stats": {
+    "physique": 82,
+    "intellect": 0,
+    "appearance": 75,
+    "wealth": 54,
+    "fame": 4,
+    "luck": 77
+  },
+  "talents": [
+    {
+      "name": "建国",
+      "grade": "F"
+    },
+    {
+      "name": "大连万达",
+      "grade": "S"
+    },
+    {
+      "name": "亚一锋",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 44,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.3",
+  "portraitVersion": "d8347c8d",
+  "editorTags": []
+}

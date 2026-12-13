@@ -1,0 +1,44 @@
+{
+  "id": "rng-xiaohu",
+  "rarity": "F",
+  "name": "李元昊",
+  "originalName": "Li Yuanhao (Xiaohu)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国成都",
+  "occupation": "职业喜剧人",
+  "shortBio": "凛冬将至，是时候捧起全球总决赛奖杯了",
+  "birthYear": 1998,
+  "deathYear": null,
+  "stats": {
+    "physique": 65,
+    "intellect": 86,
+    "appearance": 99,
+    "wealth": 47,
+    "fame": 88,
+    "luck": 37
+  },
+  "talents": [
+    {
+      "name": "三冠王",
+      "grade": "S"
+    },
+    {
+      "name": "游走支援",
+      "grade": "B"
+    },
+    {
+      "name": "手势舞",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 94,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "1066550e",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

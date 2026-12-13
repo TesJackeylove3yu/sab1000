@@ -1,0 +1,34 @@
+{
+  "id": "tracy-mcgrady",
+  "rarity": "C",
+  "name": "特雷西·麦克格雷迪",
+  "originalName": "Tracy McGrady",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "篮球运动员",
+  "shortBio": "将飘逸球风与35秒13分神迹刻入球迷青春的睡皮天才",
+  "birthYear": 1979,
+  "deathYear": null,
+  "stats": {
+    "physique": 90,
+    "intellect": 70,
+    "appearance": 76,
+    "wealth": 85,
+    "fame": 82,
+    "luck": 75
+  },
+  "talents": [
+    {
+      "name": "时代印记",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 79,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "e2e63e0d",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

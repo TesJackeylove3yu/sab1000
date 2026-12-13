@@ -1,0 +1,41 @@
+{
+  "id": "wu-jing",
+  "rarity": "A",
+  "name": "吴京",
+  "originalName": "Wu Jing",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国",
+  "occupation": "演员",
+  "shortBio": "我三岁开始喝酒，五岁灌趴下两个比我大六岁的男生，十二岁酒壮怂人胆偷看女生洗澡，十七岁……",
+  "birthYear": 1974,
+  "deathYear": null,
+  "stats": {
+    "physique": 88,
+    "intellect": 70,
+    "appearance": 76,
+    "wealth": 76,
+    "fame": 84,
+    "luck": 76
+  },
+  "talents": [
+    {
+      "name": "跳楼",
+      "grade": "B"
+    },
+    {
+      "name": "弹道偏左",
+      "grade": "B"
+    },
+    {
+      "name": "85狙精通",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 78,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "184ff224",
+  "editorTags": []
+}

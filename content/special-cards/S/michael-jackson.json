@@ -1,0 +1,56 @@
+{
+  "id": "michael-jackson",
+  "rarity": "S",
+  "name": "迈克尔·杰克逊",
+  "originalName": "Michael Jackson",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "歌手",
+  "shortBio": "以太空步震撼全球乐坛的流行音乐之王",
+  "domainName": "流行音乐",
+  "domainRank": 1,
+  "birthYear": 1958,
+  "deathYear": 2009,
+  "stats": {
+    "physique": 79,
+    "intellect": 83,
+    "appearance": 86,
+    "wealth": 98,
+    "fame": 109,
+    "luck": 70
+  },
+  "talents": [
+    {
+      "name": "MJ",
+      "grade": "S"
+    },
+    {
+      "name": "Billie Jean",
+      "grade": "S"
+    },
+    {
+      "name": "Beat It",
+      "grade": "S"
+    },
+    {
+      "name": "We Are The World",
+      "grade": "S"
+    },
+    {
+      "name": "太空步",
+      "grade": "A"
+    },
+    {
+      "name": "救护车",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 100,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "11840eb4",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "lewis-hamilton",
+  "rarity": "S",
+  "name": "刘易斯·汉密尔顿",
+  "originalName": "Lewis Hamilton",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "英国",
+  "occupation": "F1车手",
+  "shortBio": "F1史上首位黑人车手，七冠王得主，保持着最多分站冠军、杆位和生涯积分等传奇纪录",
+  "domainName": "赛车",
+  "domainRank": 1,
+  "birthYear": 1985,
+  "deathYear": null,
+  "stats": {
+    "physique": 92,
+    "intellect": 90,
+    "appearance": 80,
+    "wealth": 95,
+    "fame": 99,
+    "luck": 76
+  },
+  "talents": [
+    {
+      "name": "七冠传奇",
+      "grade": "S"
+    },
+    {
+      "name": "极速掌控",
+      "grade": "S"
+    },
+    {
+      "name": "雨战之神",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "36effdaf",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

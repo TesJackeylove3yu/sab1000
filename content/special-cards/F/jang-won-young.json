@@ -1,0 +1,42 @@
+{
+  "id": "jang-won-young",
+  "rarity": "F",
+  "name": "张元英",
+  "originalName": "Jang Won-young",
+  "gender": "女",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "歌手",
+  "shortBio": "韩国女子偶像组合IVE成员，以出众的外貌和高人气活跃于乐坛",
+  "birthYear": 2004,
+  "deathYear": null,
+  "stats": {
+    "physique": 55,
+    "intellect": 60,
+    "appearance": 95,
+    "wealth": 70,
+    "fame": 85,
+    "luck": 75
+  },
+  "talents": [
+    {
+      "name": "台风青涩",
+      "grade": "F"
+    },
+    {
+      "name": "镜头捕捉",
+      "grade": "S"
+    },
+    {
+      "name": "身材管理",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 86,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "212d91e4",
+  "editorTags": []
+}

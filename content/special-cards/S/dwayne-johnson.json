@@ -1,0 +1,48 @@
+{
+  "id": "dwayne-johnson",
+  "rarity": "S",
+  "name": "巨石强森",
+  "originalName": "Dwayne Johnson",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "演员",
+  "shortBio": "从称霸wwe到好莱坞票房支柱的肌肉硬汉",
+  "domainName": "商业电影",
+  "domainRank": 1,
+  "birthYear": 1972,
+  "deathYear": null,
+  "stats": {
+    "physique": 99,
+    "intellect": 74,
+    "appearance": 87,
+    "wealth": 90,
+    "fame": 93,
+    "luck": 92
+  },
+  "talents": [
+    {
+      "name": "挑眉",
+      "grade": "A"
+    },
+    {
+      "name": "吃汉堡",
+      "grade": "B"
+    },
+    {
+      "name": "吃巨石",
+      "grade": "S"
+    },
+    {
+      "name": "天圆地方",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 92,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "4b095e02",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

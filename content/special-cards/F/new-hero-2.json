@@ -1,0 +1,37 @@
+{
+  "id": "new-hero-2",
+  "rarity": "F",
+  "name": "肖恩·约翰·库姆斯",
+  "originalName": "Sean John Combs",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "说唱歌手",
+  "shortBio": "美国传奇说唱歌手、唱片制作人、企业家",
+  "birthYear": 1969,
+  "deathYear": null,
+  "stats": {
+    "physique": 65,
+    "intellect": 61,
+    "appearance": 61,
+    "wealth": 81,
+    "fame": 32,
+    "luck": 26
+  },
+  "talents": [
+    {
+      "name": "婴儿油大亨",
+      "grade": "B"
+    },
+    {
+      "name": "格莱美",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 7,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "27c955f5",
+  "editorTags": []
+}

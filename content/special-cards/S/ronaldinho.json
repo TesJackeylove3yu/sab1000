@@ -1,0 +1,45 @@
+{
+  "id": "ronaldinho",
+  "rarity": "S",
+  "name": "罗纳尔迪尼奥",
+  "originalName": "Ronaldo de Assis Moreira",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "巴西",
+  "occupation": "足球运动员",
+  "shortBio": "足坛精灵小罗，以梦幻般的桑巴足球技艺闪耀世界，金球奖得主与世界杯冠军核心",
+  "domainName": "足球",
+  "domainRank": 7,
+  "birthYear": 1980,
+  "deathYear": null,
+  "stats": {
+    "physique": 88,
+    "intellect": 85,
+    "appearance": 70,
+    "wealth": 92,
+    "fame": 99,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "金囚奖得主",
+      "grade": "S"
+    },
+    {
+      "name": "巅峰巴萨",
+      "grade": "B"
+    },
+    {
+      "name": "双料足球先生",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 94,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "8bdda592",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

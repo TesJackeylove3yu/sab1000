@@ -1,0 +1,36 @@
+{
+  "id": "stephen-curry",
+  "rarity": "S",
+  "name": "史蒂芬·库里",
+  "originalName": "Stephen Curry",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "美国",
+  "occupation": "篮球运动员",
+  "shortBio": "crossover很よし~",
+  "domainName": "篮球",
+  "domainRank": 3,
+  "birthYear": 1988,
+  "deathYear": null,
+  "stats": {
+    "physique": 84,
+    "intellect": 79,
+    "appearance": 82,
+    "wealth": 87,
+    "fame": 87,
+    "luck": 89
+  },
+  "talents": [
+    {
+      "name": "三分球",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 98,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "7d8c44a8",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

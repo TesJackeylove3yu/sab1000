@@ -1,0 +1,39 @@
+{
+  "id": "t1-zeus-special",
+  "rarity": "F",
+  "name": "「宙活」崔祐齐",
+  "originalName": "Choi Woo-je (Zeus)",
+  "gender": "女",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "陈泽彬宠物",
+  "shortBio": "宙活呀宙活，bin哥断不了情根",
+  "birthYear": 2004,
+  "deathYear": null,
+  "stats": {
+    "physique": 55,
+    "intellect": 95,
+    "appearance": 93,
+    "wealth": 90,
+    "fame": 92,
+    "luck": 78
+  },
+  "talents": [
+    {
+      "name": "宙大小姐",
+      "grade": "B"
+    },
+    {
+      "name": "寿司",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 91,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "560ee3d6",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

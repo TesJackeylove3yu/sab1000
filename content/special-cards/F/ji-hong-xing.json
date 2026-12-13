@@ -1,0 +1,37 @@
+{
+  "id": "ji-hong-xing",
+  "rarity": "F",
+  "name": "季洪行",
+  "originalName": "Ji Hong Xing",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "河北沧州",
+  "occupation": "主播",
+  "shortBio": "给我墨镜，不给墨镜，你对烈士不敬",
+  "birthYear": 2003,
+  "deathYear": null,
+  "stats": {
+    "physique": 71,
+    "intellect": 2,
+    "appearance": 19,
+    "wealth": 46,
+    "fame": 82,
+    "luck": 68
+  },
+  "talents": [
+    {
+      "name": "香肠派队",
+      "grade": "B"
+    },
+    {
+      "name": "上勾拳免疫者",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 12,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "ffc9a5b9",
+  "editorTags": []
+}

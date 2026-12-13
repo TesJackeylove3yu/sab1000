@@ -1,0 +1,44 @@
+{
+  "id": "alan-walker",
+  "rarity": "S",
+  "name": "艾伦·沃克",
+  "originalName": "Alan Walker",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "挪威",
+  "occupation": "音乐制作人",
+  "shortBio": "我们居住我们爱我们躺",
+  "domainName": "电子音乐",
+  "domainRank": 2,
+  "birthYear": 1997,
+  "deathYear": null,
+  "stats": {
+    "physique": 65,
+    "intellect": 85,
+    "appearance": 78,
+    "wealth": 75,
+    "fame": 90,
+    "luck": 85
+  },
+  "talents": [
+    {
+      "name": "电音神曲",
+      "grade": "S"
+    },
+    {
+      "name": "嘉豪老祖",
+      "grade": "S"
+    },
+    {
+      "name": "豪到我了",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 88,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "257f9b4d",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

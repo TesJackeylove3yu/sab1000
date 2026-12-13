@@ -1,0 +1,52 @@
+{
+  "id": "marie-curie",
+  "rarity": "S",
+  "name": "玛丽·居里",
+  "originalName": "Maria Skłodowska-Curie",
+  "gender": "女",
+  "era": "近代",
+  "civilization": "波兰/法国",
+  "occupation": "物理化学家",
+  "shortBio": "两次摘得诺贝尔奖的放射性拓荒者",
+  "domainName": "放射化学",
+  "domainRank": 1,
+  "birthYear": 1867,
+  "deathYear": 1934,
+  "stats": {
+    "physique": 52,
+    "intellect": 98,
+    "appearance": 74,
+    "wealth": 58,
+    "fame": 98,
+    "luck": 62
+  },
+  "talents": [
+    {
+      "name": "双诺贝尔奖",
+      "grade": "S"
+    },
+    {
+      "name": "镭元素提纯",
+      "grade": "S"
+    },
+    {
+      "name": "科研苦行",
+      "grade": "A"
+    },
+    {
+      "name": "无私开源",
+      "grade": "A"
+    },
+    {
+      "name": "辐射侵蚀",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 520,
+  "customGold": 1050,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "8376c6c1",
+  "editorTags": []
+}

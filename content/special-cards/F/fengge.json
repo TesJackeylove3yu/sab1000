@@ -1,0 +1,44 @@
+{
+  "id": "fengge",
+  "rarity": "F",
+  "name": "周丽峰",
+  "originalName": "Zhou Lifeng",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "峰哥亡命天涯",
+  "shortBio": "这是好事啊",
+  "birthYear": 1986,
+  "deathYear": null,
+  "stats": {
+    "physique": 34,
+    "intellect": 6,
+    "appearance": 0,
+    "wealth": 12,
+    "fame": 1,
+    "luck": 60
+  },
+  "talents": [
+    {
+      "name": "三和纪实",
+      "grade": "B"
+    },
+    {
+      "name": "弗洛伊峰",
+      "grade": "F"
+    },
+    {
+      "name": "性压抑理论",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 9,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "67171833",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

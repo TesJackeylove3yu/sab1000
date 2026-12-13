@@ -1,0 +1,46 @@
+{
+  "id": "zhao-kuo",
+  "rarity": "F",
+  "name": "赵括",
+  "originalName": "Zhao Kuo",
+  "gender": "男",
+  "era": "战国",
+  "civilization": "赵国",
+  "occupation": "军事统帅",
+  "shortBio": "熟读父传兵书却在长平断送四十万军",
+  "birthYear": -290,
+  "deathYear": -260,
+  "stats": {
+    "physique": 60,
+    "intellect": 52,
+    "appearance": 58,
+    "wealth": 74,
+    "fame": 85,
+    "luck": 8
+  },
+  "talents": [
+    {
+      "name": "纸上谈兵",
+      "grade": "F"
+    },
+    {
+      "name": "兵书背诵",
+      "grade": "C"
+    },
+    {
+      "name": "轻敌冒进",
+      "grade": "F"
+    },
+    {
+      "name": "临阵失措",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 12,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "93b5ab3b",
+  "editorTags": []
+}

@@ -1,0 +1,49 @@
+{
+  "id": "blg-knight",
+  "rarity": "S",
+  "name": "卓定",
+  "originalName": "Zhuo Ding (Knight)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "职业选手",
+  "shortBio": "Nice！这样我才能刷数据",
+  "domainName": "英雄联盟",
+  "domainRank": 4,
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 78,
+    "intellect": 85,
+    "appearance": 68,
+    "wealth": 82,
+    "fame": 84,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "黄金左手",
+      "grade": "S"
+    },
+    {
+      "name": "左语创始人",
+      "grade": "S"
+    },
+    {
+      "name": "一穿四",
+      "grade": "A"
+    },
+    {
+      "name": "抽荷花",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 94,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "44854f19",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

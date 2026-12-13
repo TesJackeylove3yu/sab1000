@@ -725,19 +725,34 @@ export function generateOrdinaryCard(
     pickRandom(civPool, rng);
 
   const gender = rng() < 0.5 ? '男' : '女';
-  const layeredNames = civ.names[eraConfig.layer];
+  const rawNames = civ.names as unknown as {
+    surnames?: readonly { cn: string; orig: string }[];
+    maleGiven?: readonly { cn: string; orig: string }[];
+    femaleGiven?: readonly { cn: string; orig: string }[];
+    ancient?: {
+      surnames?: readonly { cn: string; orig: string }[];
+      maleGiven?: readonly { cn: string; orig: string }[];
+      femaleGiven?: readonly { cn: string; orig: string }[];
+    };
+    modern?: {
+      surnames?: readonly { cn: string; orig: string }[];
+      maleGiven?: readonly { cn: string; orig: string }[];
+      femaleGiven?: readonly { cn: string; orig: string }[];
+    };
+  };
   const surnamePool =
-    layeredNames.surnames.length > 0
-      ? layeredNames.surnames
-      : civ.names.modern.surnames;
-  const givenPool =
-    gender === '男'
-      ? layeredNames.maleGiven.length > 0
-        ? layeredNames.maleGiven
-        : civ.names.modern.maleGiven
-      : layeredNames.femaleGiven.length > 0
-        ? layeredNames.femaleGiven
-        : civ.names.modern.femaleGiven;
+    Array.isArray(rawNames.surnames) && rawNames.surnames.length > 0
+      ? rawNames.surnames
+      : [...(rawNames.ancient?.surnames ?? []), ...(rawNames.modern?.surnames ?? [])];
+  const malePool =
+    Array.isArray(rawNames.maleGiven) && rawNames.maleGiven.length > 0
+      ? rawNames.maleGiven
+      : [...(rawNames.ancient?.maleGiven ?? []), ...(rawNames.modern?.maleGiven ?? [])];
+  const femalePool =
+    Array.isArray(rawNames.femaleGiven) && rawNames.femaleGiven.length > 0
+      ? rawNames.femaleGiven
+      : [...(rawNames.ancient?.femaleGiven ?? []), ...(rawNames.modern?.femaleGiven ?? [])];
+  const givenPool = gender === '男' ? malePool : femalePool;
 
   const surname = pickRandom(surnamePool, rng);
   const given = pickRandom(givenPool, rng);

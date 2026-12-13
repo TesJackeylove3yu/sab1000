@@ -1,0 +1,52 @@
+{
+  "id": "wei-shihao",
+  "rarity": "F",
+  "name": "韦世豪",
+  "originalName": "Wei Shihao",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "傻逼",
+  "shortBio": "怎么往中间扣啊韦世豪，诶呦我去进了，诶呦我去",
+  "birthYear": 1995,
+  "deathYear": null,
+  "stats": {
+    "physique": 18,
+    "intellect": 8,
+    "appearance": 27,
+    "wealth": 39,
+    "fame": 4,
+    "luck": 23
+  },
+  "talents": [
+    {
+      "name": "南波赛文",
+      "grade": "F"
+    },
+    {
+      "name": "果篮",
+      "grade": "S"
+    },
+    {
+      "name": "冠军",
+      "grade": "S"
+    },
+    {
+      "name": "带回",
+      "grade": "S"
+    },
+    {
+      "name": "成都",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 7,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "efdb3cfb",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

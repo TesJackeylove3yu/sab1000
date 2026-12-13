@@ -1,0 +1,44 @@
+{
+  "id": "gen-chovy-special",
+  "rarity": "F",
+  "name": "「超薇」郑志勋",
+  "originalName": "Jeong Ji-hoon (Chovy)",
+  "gender": "联赛男/世界赛女",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "大赛软脚虾",
+  "shortBio": "chovy今年又不一样了",
+  "birthYear": 2001,
+  "deathYear": null,
+  "stats": {
+    "physique": 70,
+    "intellect": 98,
+    "appearance": 95,
+    "wealth": 57,
+    "fame": 72,
+    "luck": 86
+  },
+  "talents": [
+    {
+      "name": "绝境补刀",
+      "grade": "F"
+    },
+    {
+      "name": "联赛统治",
+      "grade": "A"
+    },
+    {
+      "name": "世界魔咒",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 99,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "43e0c627",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

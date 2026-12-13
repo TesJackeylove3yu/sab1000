@@ -1,0 +1,44 @@
+{
+  "id": "keanu-reeves",
+  "rarity": "S",
+  "name": "基努·里维斯",
+  "originalName": "Keanu Reeves",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "演员",
+  "shortBio": "Ready John                     YEAH~",
+  "domainName": "动作电影",
+  "domainRank": 2,
+  "birthYear": 1964,
+  "deathYear": null,
+  "stats": {
+    "physique": 79,
+    "intellect": 86,
+    "appearance": 98,
+    "wealth": 85,
+    "fame": 89,
+    "luck": 73
+  },
+  "talents": [
+    {
+      "name": "爱狗人士",
+      "grade": "S"
+    },
+    {
+      "name": "Neo",
+      "grade": "A"
+    },
+    {
+      "name": "以我残躯化烈火",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 90,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "d2e8dff6",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

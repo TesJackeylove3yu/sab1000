@@ -1,0 +1,39 @@
+{
+  "id": "liang-sheng",
+  "rarity": "B",
+  "name": "「梁圣」梁文锋",
+  "originalName": "Liang Wenfeng",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "梁圣",
+  "shortBio": "克劳德，你的纯度太低了",
+  "birthYear": 1985,
+  "deathYear": null,
+  "stats": {
+    "physique": 101,
+    "intellect": 94,
+    "appearance": 94,
+    "wealth": 87,
+    "fame": 101,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "武圣",
+      "grade": "S"
+    },
+    {
+      "name": "梁文锋",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 98,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "280d376e",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

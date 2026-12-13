@@ -1,0 +1,52 @@
+{
+  "id": "shaoyu",
+  "rarity": "F",
+  "name": "杨志平",
+  "originalName": "Yang Zhiping",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "主播",
+  "shortBio": "少羽牛逼",
+  "birthYear": 2002,
+  "deathYear": null,
+  "stats": {
+    "physique": 18,
+    "intellect": 12,
+    "appearance": 65,
+    "wealth": 41,
+    "fame": 60,
+    "luck": 41
+  },
+  "talents": [
+    {
+      "name": "筷子",
+      "grade": "F"
+    },
+    {
+      "name": "水泥",
+      "grade": "F"
+    },
+    {
+      "name": "困困",
+      "grade": "F"
+    },
+    {
+      "name": "租的",
+      "grade": "F"
+    },
+    {
+      "name": "椰子树",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 1,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "459a9653",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

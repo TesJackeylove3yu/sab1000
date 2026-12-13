@@ -1,0 +1,43 @@
+{
+  "id": "blg-elk",
+  "rarity": "F",
+  "name": "赵嘉豪",
+  "originalName": "Zhao Jiahao (Elk)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "小人国国王",
+  "shortBio": "赵大哥，我们错了",
+  "birthYear": 2001,
+  "deathYear": null,
+  "stats": {
+    "physique": 67,
+    "intellect": 76,
+    "appearance": 98,
+    "wealth": 37,
+    "fame": 69,
+    "luck": 30
+  },
+  "talents": [
+    {
+      "name": "清者自清",
+      "grade": "S"
+    },
+    {
+      "name": "雾都孤儿",
+      "grade": "S"
+    },
+    {
+      "name": "旧梦",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 79,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "7d269b87",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "id": "liang-wufeng",
+  "rarity": "S",
+  "name": "梁武锋",
+  "originalName": "Liang Wufeng",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "企业家",
+  "shortBio": "严苛的训练几乎要了我的命",
+  "domainName": "人工智能",
+  "domainRank": 3,
+  "birthYear": 1985,
+  "deathYear": null,
+  "stats": {
+    "physique": 150,
+    "intellect": 150,
+    "appearance": 150,
+    "wealth": 150,
+    "fame": 150,
+    "luck": 150
+  },
+  "talents": [
+    {
+      "name": "深度求索",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 100,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "adea1454",
+  "editorTags": []
+}

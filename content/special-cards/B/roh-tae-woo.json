@@ -1,0 +1,38 @@
+{
+  "id": "roh-tae-woo",
+  "rarity": "B",
+  "name": "卢泰愚",
+  "originalName": "Roh Tae-woo",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "韩国",
+  "occupation": "总统",
+  "shortBio": "发表六二九宣言并推行北方政策的韩国前总统",
+  "birthYear": 1932,
+  "deathYear": 2021,
+  "stats": {
+    "physique": 78,
+    "intellect": 82,
+    "appearance": 72,
+    "wealth": 80,
+    "fame": 84,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "北方政策",
+      "grade": "S"
+    },
+    {
+      "name": "六二九宣言",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 89,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "9c941c0f",
+  "editorTags": [
+    "tag-mxfmh484"
+  ]
+}

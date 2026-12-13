@@ -1,0 +1,48 @@
+{
+  "id": "avril-lavigne",
+  "rarity": "S",
+  "name": "艾薇儿·拉维尼",
+  "originalName": "Avril Lavigne",
+  "gender": "女",
+  "era": "现代",
+  "civilization": "加拿大",
+  "occupation": "歌手",
+  "shortBio": "用朋克叛逆态度定义千禧一代青春的摇滚女王",
+  "domainName": "流行朋克",
+  "domainRank": 1,
+  "birthYear": 1984,
+  "deathYear": null,
+  "stats": {
+    "physique": 74,
+    "intellect": 81,
+    "appearance": 86,
+    "wealth": 84,
+    "fame": 87,
+    "luck": 83
+  },
+  "talents": [
+    {
+      "name": "Innocence",
+      "grade": "S"
+    },
+    {
+      "name": "Girlfriend",
+      "grade": "A"
+    },
+    {
+      "name": "Listen",
+      "grade": "B"
+    },
+    {
+      "name": "Sk8er Boi",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 90,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "3f257aca",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

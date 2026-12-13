@@ -1,0 +1,57 @@
+{
+  "id": "edg-smoogy",
+  "rarity": "S",
+  "name": "张钊",
+  "originalName": "Zhang Zhao (Smoggy)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "职业选手",
+  "shortBio": "其实雨也没多大，是风在拼命刮",
+  "domainName": "瓦罗兰特",
+  "domainRank": 28,
+  "birthYear": 2002,
+  "deathYear": null,
+  "stats": {
+    "physique": 75,
+    "intellect": 72,
+    "appearance": 88,
+    "wealth": 73,
+    "fame": 60,
+    "luck": 70
+  },
+  "talents": [
+    {
+      "name": "蓝紫金天玄刀",
+      "grade": "S"
+    },
+    {
+      "name": "我的名字叫",
+      "grade": "A"
+    },
+    {
+      "name": "张钊",
+      "grade": "A"
+    },
+    {
+      "name": "国一步英雄勺",
+      "grade": "S"
+    },
+    {
+      "name": "运死两个就",
+      "grade": "A"
+    },
+    {
+      "name": "上朝",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 85,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "554b2370",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

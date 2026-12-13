@@ -1,0 +1,44 @@
+{
+  "id": "otto",
+  "rarity": "F",
+  "name": "侯国玉",
+  "originalName": "Hou Guoyu (Otto)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "吉吉国",
+  "occupation": "尸体",
+  "shortBio": "上路被三人越塔打野不在我怎么去！",
+  "birthYear": 1994,
+  "deathYear": null,
+  "stats": {
+    "physique": 0,
+    "intellect": 40,
+    "appearance": 16,
+    "wealth": 18,
+    "fame": 0,
+    "luck": 50
+  },
+  "talents": [
+    {
+      "name": "抗压背锅",
+      "grade": "D"
+    },
+    {
+      "name": "Q啊为什么不Q",
+      "grade": "F"
+    },
+    {
+      "name": "果木烤鸭",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 0,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "b60621fe",
+  "editorTags": [
+    "tag-mxd8peev"
+  ]
+}

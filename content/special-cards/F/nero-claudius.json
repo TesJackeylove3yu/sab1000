@@ -1,0 +1,50 @@
+{
+  "id": "nero-claudius",
+  "rarity": "F",
+  "name": "尼禄",
+  "originalName": "Nero Claudius Caesar",
+  "gender": "男",
+  "era": "古典",
+  "civilization": "罗马帝国",
+  "occupation": "帝国元首",
+  "shortBio": "在奢靡与猜忌中亲手耗尽王朝荣光",
+  "birthYear": 37,
+  "deathYear": 68,
+  "stats": {
+    "physique": 48,
+    "intellect": 44,
+    "appearance": 56,
+    "wealth": 96,
+    "fame": 92,
+    "luck": 12
+  },
+  "talents": [
+    {
+      "name": "暴虐猜忌",
+      "grade": "F"
+    },
+    {
+      "name": "黄金宫挥霍",
+      "grade": "F"
+    },
+    {
+      "name": "舞台自恋",
+      "grade": "D"
+    },
+    {
+      "name": "艺术痴迷",
+      "grade": "C"
+    },
+    {
+      "name": "众叛亲离",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 11,
+  "customXp": 310,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "7c9f6ee4",
+  "editorTags": []
+}

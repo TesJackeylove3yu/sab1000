@@ -1,0 +1,57 @@
+{
+  "id": "neymar-jr",
+  "rarity": "S",
+  "name": "内马尔",
+  "originalName": "Neymar da Silva Santos Júnior",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "巴西",
+  "occupation": "足球运动员",
+  "shortBio": "你的心有一道墙",
+  "domainName": "足球",
+  "domainRank": 91,
+  "birthYear": 1992,
+  "deathYear": null,
+  "stats": {
+    "physique": 73,
+    "intellect": 80,
+    "appearance": 87,
+    "wealth": 93,
+    "fame": 93,
+    "luck": 74
+  },
+  "talents": [
+    {
+      "name": "彩虹过人",
+      "grade": "S"
+    },
+    {
+      "name": "点球专家",
+      "grade": "A"
+    },
+    {
+      "name": "蛊惑招",
+      "grade": "A"
+    },
+    {
+      "name": "两次触球",
+      "grade": "S"
+    },
+    {
+      "name": "牛尾巴",
+      "grade": "S"
+    },
+    {
+      "name": "旋风盘带",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "7f94d2f7",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

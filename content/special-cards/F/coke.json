@@ -1,0 +1,52 @@
+{
+  "id": "coke",
+  "rarity": "F",
+  "name": "蒋帅",
+  "originalName": "Coke",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "火影忍者",
+  "occupation": "小猫老弟",
+  "shortBio": "蒋是姓，帅是命，我是蒋帅有性病",
+  "birthYear": 2003,
+  "deathYear": null,
+  "stats": {
+    "physique": 79,
+    "intellect": 64,
+    "appearance": 90,
+    "wealth": 66,
+    "fame": 70,
+    "luck": 64
+  },
+  "talents": [
+    {
+      "name": "汗流浃背了吧",
+      "grade": "S"
+    },
+    {
+      "name": "老弟",
+      "grade": "S"
+    },
+    {
+      "name": "痞颜",
+      "grade": "S"
+    },
+    {
+      "name": "啊吗特拉斯",
+      "grade": "A"
+    },
+    {
+      "name": "饭后闲步",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 12,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "e4b8f338",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

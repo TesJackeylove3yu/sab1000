@@ -1,0 +1,42 @@
+{
+  "id": "shijun",
+  "rarity": "F",
+  "name": "马嘉泰",
+  "originalName": "Shi jun",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "鸭",
+  "shortBio": "请输入文本",
+  "birthYear": 2010,
+  "deathYear": null,
+  "stats": {
+    "physique": 13,
+    "intellect": 67,
+    "appearance": 91,
+    "wealth": 0,
+    "fame": 78,
+    "luck": 67
+  },
+  "talents": [
+    {
+      "name": "新天赋",
+      "grade": "F"
+    },
+    {
+      "name": "新天赋",
+      "grade": "F"
+    },
+    {
+      "name": "新天赋",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 91,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "daea77bc",
+  "editorTags": []
+}

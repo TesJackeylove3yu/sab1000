@@ -1,0 +1,44 @@
+{
+  "id": "shamate-tuanzhang",
+  "rarity": "F",
+  "name": "张志轩",
+  "originalName": "Shamatetuanzhang",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "主播",
+  "shortBio": "杀马特团长，我到沈阳了",
+  "birthYear": 1820,
+  "deathYear": null,
+  "stats": {
+    "physique": 73,
+    "intellect": 15,
+    "appearance": 19,
+    "wealth": 5,
+    "fame": 39,
+    "luck": 27
+  },
+  "talents": [
+    {
+      "name": "东百往事",
+      "grade": "F"
+    },
+    {
+      "name": "贵物",
+      "grade": "F"
+    },
+    {
+      "name": "沈阳大街",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 9,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "e109a657",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

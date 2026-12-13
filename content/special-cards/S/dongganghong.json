@@ -1,0 +1,45 @@
+{
+  "id": "dongganghong",
+  "rarity": "S",
+  "name": "刘江鹏",
+  "originalName": "Dunfanghun",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "酒店经理",
+  "shortBio": "FAKER VS BIN",
+  "domainName": "蹲方魂",
+  "domainRank": 1,
+  "birthYear": 1990,
+  "deathYear": null,
+  "stats": {
+    "physique": 80,
+    "intellect": 55,
+    "appearance": 100,
+    "wealth": 45,
+    "fame": 79,
+    "luck": 61
+  },
+  "talents": [
+    {
+      "name": "你们知道吗",
+      "grade": "S"
+    },
+    {
+      "name": "就在将将",
+      "grade": "A"
+    },
+    {
+      "name": "哇咔咔哇咔咔",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 92,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.3",
+  "portraitVersion": "2b095182",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

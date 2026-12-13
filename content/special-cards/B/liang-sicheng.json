@@ -1,0 +1,44 @@
+{
+  "id": "liang-sicheng",
+  "rarity": "B",
+  "name": "梁思成",
+  "originalName": "Liang Sicheng",
+  "gender": "男",
+  "era": "近现代",
+  "civilization": "中国",
+  "occupation": "建筑学家",
+  "shortBio": "骑驴上房测绘千年古建，为北京城墙奔走呼号的建筑学之父",
+  "birthYear": 1901,
+  "deathYear": 1972,
+  "stats": {
+    "physique": 68,
+    "intellect": 96,
+    "appearance": 78,
+    "wealth": 66,
+    "fame": 89,
+    "luck": 62
+  },
+  "talents": [
+    {
+      "name": "古建测绘",
+      "grade": "S"
+    },
+    {
+      "name": "营造法式",
+      "grade": "S"
+    },
+    {
+      "name": "城市规划",
+      "grade": "A"
+    },
+    {
+      "name": "护城直言",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 82,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "213e0e88",
+  "editorTags": []
+}

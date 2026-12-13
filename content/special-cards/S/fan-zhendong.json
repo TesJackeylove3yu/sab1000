@@ -1,0 +1,40 @@
+{
+  "id": "fan-zhendong",
+  "rarity": "S",
+  "name": "樊振东",
+  "originalName": "Fan Zhendong",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "乒乓球运动员",
+  "shortBio": "暴力美学与绝对统治力并存的超级全满贯得主",
+  "domainName": "男子乒乓球",
+  "domainRank": 2,
+  "birthYear": 1997,
+  "deathYear": null,
+  "stats": {
+    "physique": 95,
+    "intellect": 88,
+    "appearance": 82,
+    "wealth": 85,
+    "fame": 93,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "暴力弧圈",
+      "grade": "S"
+    },
+    {
+      "name": "超级全满",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 93,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "905bc2a3",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "lamine-yamal",
+  "rarity": "S",
+  "name": "拉明·亚马尔",
+  "originalName": "Lamine Yamal",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "西班牙",
+  "occupation": "足球运动员",
+  "shortBio": "巴萨天才边锋",
+  "domainName": "足球",
+  "domainRank": 9,
+  "birthYear": 2007,
+  "deathYear": null,
+  "stats": {
+    "physique": 82,
+    "intellect": 68,
+    "appearance": 71,
+    "wealth": 68,
+    "fame": 85,
+    "luck": 77
+  },
+  "talents": [
+    {
+      "name": "拉玛西亚神童",
+      "grade": "S"
+    },
+    {
+      "name": "极速盘带",
+      "grade": "A"
+    },
+    {
+      "name": "世界杯冠军",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 92,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "3f55980d",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

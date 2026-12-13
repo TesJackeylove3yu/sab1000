@@ -1,0 +1,45 @@
+{
+  "id": "erling-haaland",
+  "rarity": "S",
+  "name": "埃尔林·哈兰德",
+  "originalName": "Erling Braut Haaland",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "挪威",
+  "occupation": "足球运动员",
+  "shortBio": "当代足坛顶级前锋，以恐怖的身体素质与极高的射门效率打破多项进球纪录",
+  "domainName": "足球",
+  "domainRank": 8,
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 100,
+    "intellect": 79,
+    "appearance": 18,
+    "wealth": 88,
+    "fame": 95,
+    "luck": 85
+  },
+  "talents": [
+    {
+      "name": "终结机器",
+      "grade": "S"
+    },
+    {
+      "name": "暴力冲击",
+      "grade": "S"
+    },
+    {
+      "name": "历史级效率",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 93,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "6c0a2060",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

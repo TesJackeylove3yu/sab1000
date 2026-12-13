@@ -1,0 +1,52 @@
+{
+  "id": "shan-niruo",
+  "rarity": "F",
+  "name": "滕杨天下",
+  "originalName": "ShinyRuo",
+  "gender": "男",
+  "era": "上海",
+  "civilization": "本科",
+  "occupation": "主播",
+  "shortBio": "主播是不可能做那些违法乱纪的事情的",
+  "birthYear": 1993,
+  "deathYear": null,
+  "stats": {
+    "physique": 7,
+    "intellect": 8,
+    "appearance": 0,
+    "wealth": 71,
+    "fame": 2,
+    "luck": 55
+  },
+  "talents": [
+    {
+      "name": "劳内",
+      "grade": "B"
+    },
+    {
+      "name": "好帅的远射",
+      "grade": "C"
+    },
+    {
+      "name": "狱警不在",
+      "grade": "F"
+    },
+    {
+      "name": "小播一会",
+      "grade": "F"
+    },
+    {
+      "name": "终极一战",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 3,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "628be84e",
+  "editorTags": [
+    "tag-mxd8peev"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "zhang-qing-yang",
+  "rarity": "C",
+  "name": "张庆杨",
+  "originalName": "Zhang Qing Yang",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国安徽",
+  "occupation": "主播",
+  "shortBio": "疯狂小阳哥",
+  "birthYear": 1995,
+  "deathYear": null,
+  "stats": {
+    "physique": 63,
+    "intellect": 68,
+    "appearance": 73,
+    "wealth": 83,
+    "fame": 81,
+    "luck": 44
+  },
+  "talents": [
+    {
+      "name": "买月饼",
+      "grade": "S"
+    },
+    {
+      "name": "遛鸟",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 57,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "dc8c5915",
+  "editorTags": []
+}

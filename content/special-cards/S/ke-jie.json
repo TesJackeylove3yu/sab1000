@@ -1,0 +1,48 @@
+{
+  "id": "ke-jie",
+  "rarity": "S",
+  "name": "柯洁",
+  "originalName": "Ke Jie",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "围棋棋手",
+  "shortBio": "捷豹，我暗恋对象结婚了怎么办？",
+  "domainName": "围棋",
+  "domainRank": 2,
+  "birthYear": 1997,
+  "deathYear": null,
+  "stats": {
+    "physique": 80,
+    "intellect": 108,
+    "appearance": 78,
+    "wealth": 82,
+    "fame": 92,
+    "luck": 75
+  },
+  "talents": [
+    {
+      "name": "拔罐王",
+      "grade": "S"
+    },
+    {
+      "name": "芮伐大局",
+      "grade": "A"
+    },
+    {
+      "name": "口嗨无敌",
+      "grade": "B"
+    },
+    {
+      "name": "四星烬",
+      "grade": "D"
+    }
+  ],
+  "totalScore": 92,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "3f1df046",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

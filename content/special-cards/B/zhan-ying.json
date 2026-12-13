@@ -1,0 +1,38 @@
+{
+  "id": "zhan-ying",
+  "rarity": "B",
+  "name": "战鹰",
+  "originalName": "Zhan Ying",
+  "gender": "女",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "主播",
+  "shortBio": "以痛苦面具和抽象整活火遍全网的围棋职业棋手",
+  "birthYear": 1999,
+  "deathYear": null,
+  "stats": {
+    "physique": 60,
+    "intellect": 78,
+    "appearance": 75,
+    "wealth": 62,
+    "fame": 82,
+    "luck": 70
+  },
+  "talents": [
+    {
+      "name": "痛苦面具",
+      "grade": "S"
+    },
+    {
+      "name": "职业初段",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 75,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "ea841026",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

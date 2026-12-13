@@ -1,0 +1,45 @@
+{
+  "id": "ronaldo-nazario",
+  "rarity": "S",
+  "name": "罗纳尔多",
+  "originalName": "Ronaldo Luís Nazário de Lima",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "巴西",
+  "occupation": "足球运动员",
+  "shortBio": "人称外星人的传奇前锋，爆发力与射术震古烁今，两夺世界杯并三膺世界足球先生",
+  "domainName": "足球",
+  "domainRank": 6,
+  "birthYear": 1976,
+  "deathYear": null,
+  "stats": {
+    "physique": 99,
+    "intellect": 78,
+    "appearance": 23,
+    "wealth": 76,
+    "fame": 92,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "钟摆过人",
+      "grade": "S"
+    },
+    {
+      "name": "欧冠之亡",
+      "grade": "C"
+    },
+    {
+      "name": "震撼型前锋",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 95,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "e3ab65b4",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

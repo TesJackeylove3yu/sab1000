@@ -1,0 +1,40 @@
+{
+  "id": "sam-altman",
+  "rarity": "S",
+  "name": "山姆·奥特曼",
+  "originalName": "Sam Altman",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "企业家",
+  "shortBio": "开启人工智能狂潮的OpenAI掌门人",
+  "domainName": "人工智能",
+  "domainRank": 2,
+  "birthYear": 1985,
+  "deathYear": null,
+  "stats": {
+    "physique": 74,
+    "intellect": 118,
+    "appearance": 73,
+    "wealth": 90,
+    "fame": 92,
+    "luck": 85
+  },
+  "talents": [
+    {
+      "name": "OpenAI",
+      "grade": "S"
+    },
+    {
+      "name": "ChatGPT",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 91,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "63648504",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "blg-bin",
+  "rarity": "S",
+  "name": "陈泽彬",
+  "originalName": "Chen Zebin (Bin)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "职业选手",
+  "shortBio": "灭烛见真火，忘剑得神兵",
+  "domainName": "英雄联盟",
+  "domainRank": 9,
+  "birthYear": 2003,
+  "deathYear": null,
+  "stats": {
+    "physique": 76,
+    "intellect": 77,
+    "appearance": 81,
+    "wealth": 76,
+    "fame": 81,
+    "luck": 77
+  },
+  "talents": [
+    {
+      "name": "青钢影",
+      "grade": "S"
+    },
+    {
+      "name": "武器大师",
+      "grade": "S"
+    },
+    {
+      "name": "格温",
+      "grade": "S"
+    },
+    {
+      "name": "纳尔",
+      "grade": "S"
+    },
+    {
+      "name": "剑姬",
+      "grade": "S"
+    },
+    {
+      "name": "挖掘机",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 92,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "14d4977b",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

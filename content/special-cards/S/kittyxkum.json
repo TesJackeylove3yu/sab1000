@@ -1,0 +1,45 @@
+{
+  "id": "kittyxkum",
+  "rarity": "S",
+  "name": "绯红小猫",
+  "originalName": "kittyxkum",
+  "gender": "女",
+  "era": "当代",
+  "civilization": "美国",
+  "occupation": "网黄",
+  "shortBio": "绯红小猫怀孕是吴俊汐干的",
+  "domainName": "福利姬",
+  "domainRank": 67,
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 31,
+    "intellect": 49,
+    "appearance": 83,
+    "wealth": 45,
+    "fame": 73,
+    "luck": 46
+  },
+  "talents": [
+    {
+      "name": "怀孕",
+      "grade": "S"
+    },
+    {
+      "name": "假吧唧",
+      "grade": "A"
+    },
+    {
+      "name": "婴儿油",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 91,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "18b48f85",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

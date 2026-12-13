@@ -1,0 +1,53 @@
+{
+  "id": "lionel-messi",
+  "rarity": "S",
+  "name": "里奥・梅西",
+  "originalName": "Lionel Andrés Messi",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "阿根廷",
+  "occupation": "球王",
+  "shortBio": "嘎啦梅西",
+  "domainName": "足球运动",
+  "domainRank": 1,
+  "birthYear": 1987,
+  "deathYear": null,
+  "stats": {
+    "physique": 87,
+    "intellect": 86,
+    "appearance": 80,
+    "wealth": 96,
+    "fame": 98,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "G",
+      "grade": "S"
+    },
+    {
+      "name": "O",
+      "grade": "S"
+    },
+    {
+      "name": "A",
+      "grade": "S"
+    },
+    {
+      "name": "T",
+      "grade": "S"
+    },
+    {
+      "name": "激素",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 99,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "eafb7466",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

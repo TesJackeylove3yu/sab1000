@@ -1,0 +1,44 @@
+{
+  "id": "gunmu",
+  "rarity": "F",
+  "name": "棍母",
+  "originalName": "Gunmu",
+  "gender": "棍母",
+  "era": "棍母",
+  "civilization": "棍母",
+  "occupation": "棍母",
+  "shortBio": "一个普通的老太太",
+  "birthYear": 1880,
+  "deathYear": 1880,
+  "stats": {
+    "physique": 0,
+    "intellect": 0,
+    "appearance": 0,
+    "wealth": 0,
+    "fame": 0,
+    "luck": 0
+  },
+  "talents": [
+    {
+      "name": "棍母",
+      "grade": "F"
+    },
+    {
+      "name": "棍母",
+      "grade": "F"
+    },
+    {
+      "name": "棍母",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 0,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "79b658f9",
+  "editorTags": [
+    "tag-mxd8peev"
+  ]
+}

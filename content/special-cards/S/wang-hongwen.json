@@ -1,0 +1,51 @@
+{
+  "id": "wang-hongwen",
+  "rarity": "S",
+  "name": "王洪文",
+  "originalName": "Wang Hongwen",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国",
+  "occupation": "造反派",
+  "shortBio": "我是来开会的！你们要干什么？",
+  "domainName": "四人帮",
+  "domainRank": 4,
+  "birthYear": 1935,
+  "deathYear": 1992,
+  "stats": {
+    "physique": 64,
+    "intellect": 67,
+    "appearance": 86,
+    "wealth": 9,
+    "fame": 89,
+    "luck": 66
+  },
+  "talents": [
+    {
+      "name": "挣扎",
+      "grade": "S"
+    },
+    {
+      "name": "革命者",
+      "grade": "A"
+    },
+    {
+      "name": "大吼一声扑向",
+      "grade": "B"
+    },
+    {
+      "name": "怀仁堂地缚灵",
+      "grade": "S"
+    },
+    {
+      "name": "保卫科干事",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 79,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "191a973c",
+  "editorTags": []
+}

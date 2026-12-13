@@ -1,0 +1,42 @@
+{
+  "id": "dario-amodei",
+  "rarity": "F",
+  "name": "达里奥·阿莫代伊",
+  "originalName": "Dario Amodei",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "美国",
+  "occupation": "未识别人脸",
+  "shortBio": "Anthropic 是一家公益公司，致力于构建可控、可解释且安全的 AI 系统",
+  "birthYear": 1983,
+  "deathYear": 2026,
+  "stats": {
+    "physique": 60,
+    "intellect": 92,
+    "appearance": 65,
+    "wealth": 85,
+    "fame": 12,
+    "luck": 30
+  },
+  "talents": [
+    {
+      "name": "人择智能",
+      "grade": "D"
+    },
+    {
+      "name": "克劳德",
+      "grade": "B"
+    },
+    {
+      "name": "神话",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 0,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "1c005c12",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

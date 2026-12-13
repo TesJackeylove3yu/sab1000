@@ -1,0 +1,44 @@
+{
+  "id": "lee-jae-myung",
+  "rarity": "S",
+  "name": "李在明",
+  "originalName": "Lee Jae-myung",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "韩国",
+  "occupation": "总统",
+  "shortBio": "吾心昭昭，何惧天下人之口",
+  "domainName": "韩国总统",
+  "domainRank": 2,
+  "birthYear": 1964,
+  "deathYear": null,
+  "stats": {
+    "physique": 75,
+    "intellect": 85,
+    "appearance": 76,
+    "wealth": 72,
+    "fame": 89,
+    "luck": 78
+  },
+  "talents": [
+    {
+      "name": "底层逆袭",
+      "grade": "S"
+    },
+    {
+      "name": "耐饿王",
+      "grade": "A"
+    },
+    {
+      "name": "翻墙王",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 89,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "c8a3ab03",
+  "editorTags": [
+    "tag-mxfmh484"
+  ]
+}

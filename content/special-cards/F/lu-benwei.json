@@ -1,0 +1,52 @@
+{
+  "id": "lu-benwei",
+  "rarity": "F",
+  "name": "卢本伟",
+  "originalName": "Wh1t3zZ",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "主播",
+  "shortBio": "五五开吧，我经常单杀他的",
+  "birthYear": 1993,
+  "deathYear": null,
+  "stats": {
+    "physique": 10,
+    "intellect": 60,
+    "appearance": 52,
+    "wealth": 70,
+    "fame": 33,
+    "luck": 41
+  },
+  "talents": [
+    {
+      "name": "S3亚军",
+      "grade": "A"
+    },
+    {
+      "name": "番茄连招",
+      "grade": "B"
+    },
+    {
+      "name": "29杀",
+      "grade": "F"
+    },
+    {
+      "name": "我卢本伟",
+      "grade": "F"
+    },
+    {
+      "name": "没有开挂",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 55,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "6e54caf3",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

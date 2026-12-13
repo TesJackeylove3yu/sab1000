@@ -1,0 +1,46 @@
+{
+  "id": "charles-ponzi",
+  "rarity": "F",
+  "name": "查尔斯·庞兹",
+  "originalName": "Charles Ponzi",
+  "gender": "男",
+  "era": "近代",
+  "civilization": "意大利/美国",
+  "occupation": "投机骗子",
+  "shortBio": "用后来者本金编织世纪级金融泡沫",
+  "birthYear": 1882,
+  "deathYear": 1949,
+  "stats": {
+    "physique": 50,
+    "intellect": 69,
+    "appearance": 62,
+    "wealth": 88,
+    "fame": 89,
+    "luck": 15
+  },
+  "talents": [
+    {
+      "name": "庞氏骗局",
+      "grade": "F"
+    },
+    {
+      "name": "话术煽动",
+      "grade": "A"
+    },
+    {
+      "name": "拆东补西",
+      "grade": "F"
+    },
+    {
+      "name": "信用归零",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 16,
+  "customXp": 340,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "cbc4465c",
+  "editorTags": []
+}

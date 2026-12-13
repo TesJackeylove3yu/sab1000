@@ -1,0 +1,48 @@
+{
+  "id": "ig-theshy",
+  "rarity": "F",
+  "name": "姜承禄",
+  "originalName": "Kang Seung-lok (Theshy)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "僵王博士",
+  "shortBio": "以Chovy的实力一直没有世界冠军很可惜，希望他能圆梦拿一次冠军",
+  "birthYear": 1999,
+  "deathYear": null,
+  "stats": {
+    "physique": 75,
+    "intellect": 85,
+    "appearance": 80,
+    "wealth": 85,
+    "fame": 95,
+    "luck": 75
+  },
+  "talents": [
+    {
+      "name": "s8shy",
+      "grade": "F"
+    },
+    {
+      "name": "断手蜈蚣",
+      "grade": "F"
+    },
+    {
+      "name": "春风",
+      "grade": "F"
+    },
+    {
+      "name": "头选",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 48,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "97a02120",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "gezi",
+  "rarity": "F",
+  "name": "屈益豪",
+  "originalName": "Gezishen",
+  "gender": "男",
+  "era": "近代",
+  "civilization": "中国",
+  "occupation": "主播",
+  "shortBio": "你的压力有点爆大了",
+  "birthYear": 1880,
+  "deathYear": null,
+  "stats": {
+    "physique": 30,
+    "intellect": 32,
+    "appearance": 54,
+    "wealth": 28,
+    "fame": 49,
+    "luck": 23
+  },
+  "talents": [
+    {
+      "name": "老弟的压压",
+      "grade": "F"
+    },
+    {
+      "name": "老弟的雷压",
+      "grade": "F"
+    },
+    {
+      "name": "老弟的骚压",
+      "grade": "F"
+    },
+    {
+      "name": "老弟的钢压",
+      "grade": "F"
+    },
+    {
+      "name": "老弟的塞压",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 11,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "65008fdd",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

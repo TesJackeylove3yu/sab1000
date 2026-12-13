@@ -1,0 +1,48 @@
+{
+  "id": "ed-sheeran",
+  "rarity": "S",
+  "name": "艾德·希兰",
+  "originalName": "Ed Sheeran",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "英国",
+  "occupation": "歌手",
+  "shortBio": "一把木吉他唱遍天下温情故事的创作才子",
+  "domainName": "流行民谣",
+  "domainRank": 2,
+  "birthYear": 1991,
+  "deathYear": null,
+  "stats": {
+    "physique": 75,
+    "intellect": 87,
+    "appearance": 70,
+    "wealth": 87,
+    "fame": 89,
+    "luck": 87
+  },
+  "talents": [
+    {
+      "name": "Shape of You",
+      "grade": "S"
+    },
+    {
+      "name": "Galway Girl",
+      "grade": "S"
+    },
+    {
+      "name": "Shivers",
+      "grade": "A"
+    },
+    {
+      "name": "Perfect",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 89,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "4ef8a812",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

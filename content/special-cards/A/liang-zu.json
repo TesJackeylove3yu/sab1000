@@ -1,0 +1,33 @@
+{
+  "id": "liang-zu",
+  "rarity": "A",
+  "name": "「梁祖」梁文锋",
+  "originalName": "Liang Wenfeng",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "梁祖",
+  "shortBio": "滑动变祖器",
+  "birthYear": 1985,
+  "deathYear": null,
+  "stats": {
+    "physique": 120,
+    "intellect": 120,
+    "appearance": 120,
+    "wealth": 120,
+    "fame": 120,
+    "luck": 120
+  },
+  "talents": [
+    {
+      "name": "深度求索",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 99,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "7c8a34dc",
+  "editorTags": []
+}

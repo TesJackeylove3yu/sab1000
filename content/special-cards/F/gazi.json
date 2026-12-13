@@ -1,0 +1,45 @@
+{
+  "id": "gazi",
+  "rarity": "F",
+  "name": "谢孟伟",
+  "originalName": "Gazi",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "演员",
+  "shortBio": "喝过百事可乐吗你个傻屌，滚出去",
+  "birthYear": 1989,
+  "deathYear": null,
+  "stats": {
+    "physique": 82,
+    "intellect": 35,
+    "appearance": 23,
+    "wealth": 59,
+    "fame": 74,
+    "luck": 31
+  },
+  "talents": [
+    {
+      "name": "百事可乐",
+      "grade": "F"
+    },
+    {
+      "name": "每日酸奶",
+      "grade": "F"
+    },
+    {
+      "name": "我chovy",
+      "grade": "D"
+    }
+  ],
+  "totalScore": 25,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "bb4d3ca5",
+  "editorTags": [
+    "tag-mxd8p4r3",
+    "tag-mxd8obm9"
+  ]
+}

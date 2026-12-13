@@ -1,0 +1,38 @@
+{
+  "id": "lady-gaga",
+  "rarity": "B",
+  "name": "女神卡卡",
+  "originalName": "Lady Gaga",
+  "gender": "女",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "歌手",
+  "shortBio": "以百变前卫造型和顶级唱功惊艳世界的百变天后",
+  "birthYear": 1986,
+  "deathYear": null,
+  "stats": {
+    "physique": 63,
+    "intellect": 74,
+    "appearance": 84,
+    "wealth": 83,
+    "fame": 88,
+    "luck": 92
+  },
+  "talents": [
+    {
+      "name": "前卫视觉",
+      "grade": "S"
+    },
+    {
+      "name": "全能唱作",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 81,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "26db1bd9",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

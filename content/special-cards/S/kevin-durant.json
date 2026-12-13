@@ -1,0 +1,36 @@
+{
+  "id": "kevin-durant",
+  "rarity": "S",
+  "name": "凯文·杜兰特",
+  "originalName": "Kevin Durant",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "美国",
+  "occupation": "篮球运动员",
+  "shortBio": "拥有后卫般细腻技术的死神级无解进攻万花筒",
+  "domainName": "篮球",
+  "domainRank": 4,
+  "birthYear": 1988,
+  "deathYear": null,
+  "stats": {
+    "physique": 92,
+    "intellect": 85,
+    "appearance": 75,
+    "wealth": 80,
+    "fame": 87,
+    "luck": 82
+  },
+  "talents": [
+    {
+      "name": "投敌",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 93,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "d133c8be",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "albert-einstein",
+  "rarity": "S",
+  "name": "阿尔伯特·爱因斯坦",
+  "originalName": "Albert Einstein",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "德国/美国",
+  "occupation": "理论物理学家",
+  "shortBio": "在思维实验中重构时间与空间边界",
+  "domainName": "理论物理",
+  "domainRank": 2,
+  "birthYear": 1879,
+  "deathYear": 1955,
+  "stats": {
+    "physique": 62,
+    "intellect": 100,
+    "appearance": 64,
+    "wealth": 65,
+    "fame": 100,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "相对论缔造",
+      "grade": "S"
+    },
+    {
+      "name": "光电效应",
+      "grade": "S"
+    },
+    {
+      "name": "直觉物理",
+      "grade": "A"
+    },
+    {
+      "name": "和平主义",
+      "grade": "A"
+    },
+    {
+      "name": "小提琴奏鸣",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 98,
+  "customXp": 580,
+  "customGold": 1150,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "e05d66a4",
+  "editorTags": []
+}

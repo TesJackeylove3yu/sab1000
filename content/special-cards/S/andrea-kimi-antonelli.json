@@ -1,0 +1,45 @@
+{
+  "id": "andrea-kimi-antonelli",
+  "rarity": "S",
+  "name": "基米·安东内利",
+  "originalName": "Andrea Kimi Antonelli",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "意大利",
+  "occupation": "F1车手",
+  "shortBio": "意大利天才车手，梅赛德斯车队主力，打破最年轻F1世界冠军纪录的历史创造者",
+  "domainName": "赛车",
+  "domainRank": 3,
+  "birthYear": 2006,
+  "deathYear": null,
+  "stats": {
+    "physique": 88,
+    "intellect": 76,
+    "appearance": 85,
+    "wealth": 80,
+    "fame": 79,
+    "luck": 84
+  },
+  "talents": [
+    {
+      "name": "极速反应",
+      "grade": "S"
+    },
+    {
+      "name": "天才少年",
+      "grade": "S"
+    },
+    {
+      "name": "梅奔核心",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "38aea774",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

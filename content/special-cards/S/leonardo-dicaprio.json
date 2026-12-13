@@ -1,0 +1,36 @@
+{
+  "id": "leonardo-dicaprio",
+  "rarity": "S",
+  "name": "莱昂纳多·迪卡普里奥",
+  "originalName": "Leonardo DiCaprio",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "演员",
+  "shortBio": "从泰坦尼克号的俊朗少年到百折不挠的环保影帝",
+  "domainName": "影视表演",
+  "domainRank": 1,
+  "birthYear": 1974,
+  "deathYear": null,
+  "stats": {
+    "physique": 79,
+    "intellect": 77,
+    "appearance": 91,
+    "wealth": 84,
+    "fame": 92,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "时代印记",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 93,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "65638017",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

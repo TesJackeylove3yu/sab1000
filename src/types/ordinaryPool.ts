@@ -14,7 +14,7 @@ export type CultureGroup = KnownCultureGroup | (string & {});
 
 export interface OrdinaryEraConfig {
   era: OrdinaryEra;
-  layer: EraLayer;
+  layer?: EraLayer;
   minBirthYear: number;
   maxBirthYear: number;
   minLifespan: number;
@@ -27,11 +27,13 @@ export interface LocalizedNamePart {
   orig: string;
 }
 
-export interface LayeredCivilizationNames {
+export interface CivilizationNamesPool {
   surnames: LocalizedNamePart[];
   maleGiven: LocalizedNamePart[];
   femaleGiven: LocalizedNamePart[];
 }
+
+export type LayeredCivilizationNames = CivilizationNamesPool;
 
 export interface OrdinaryCivilizationConfig {
   id: string;
@@ -40,10 +42,7 @@ export interface OrdinaryCivilizationConfig {
   cultureGroup: CultureGroup;
   portraitStyle?: KnownCultureGroup;
   allowedEras: OrdinaryEra[];
-  names: {
-    ancient: LayeredCivilizationNames;
-    modern: LayeredCivilizationNames;
-  };
+  names: CivilizationNamesPool;
 }
 
 export interface OrdinaryOccupationConfig {

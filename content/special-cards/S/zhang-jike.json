@@ -1,0 +1,44 @@
+{
+  "id": "zhang-jike",
+  "rarity": "S",
+  "name": "张继科",
+  "originalName": "Zhang Jike",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "乒乓球运动员",
+  "shortBio": "帝国の绝凶虎",
+  "domainName": "男子乒乓球",
+  "domainRank": 3,
+  "birthYear": 1988,
+  "deathYear": null,
+  "stats": {
+    "physique": 90,
+    "intellect": 74,
+    "appearance": 89,
+    "wealth": 73,
+    "fame": 86,
+    "luck": 82
+  },
+  "talents": [
+    {
+      "name": "藏獒觉醒",
+      "grade": "A"
+    },
+    {
+      "name": "妈妈的爸爸",
+      "grade": "S"
+    },
+    {
+      "name": "霸王拧",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 91,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "28d81d17",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

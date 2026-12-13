@@ -1,0 +1,48 @@
+{
+  "id": "cxy",
+  "rarity": "F",
+  "name": "陈兴裕",
+  "originalName": "Chen Xingyu",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "职业选手",
+  "shortBio": "康神开播了，真的假的？",
+  "birthYear": 2002,
+  "deathYear": null,
+  "stats": {
+    "physique": 57,
+    "intellect": 59,
+    "appearance": 67,
+    "wealth": 67,
+    "fame": 65,
+    "luck": 26
+  },
+  "talents": [
+    {
+      "name": "混烟跑打提前抢",
+      "grade": "F"
+    },
+    {
+      "name": "一脚踢死郑永康",
+      "grade": "F"
+    },
+    {
+      "name": "广西步",
+      "grade": "D"
+    },
+    {
+      "name": "滚回山中去",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 15,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "05a56152",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

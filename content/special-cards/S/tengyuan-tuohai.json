@@ -1,0 +1,43 @@
+{
+  "id": "tengyuan-tuohai",
+  "rarity": "S",
+  "name": "藤原拓海",
+  "originalName": "ふじわらたくみ",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "日本",
+  "occupation": "学生",
+  "shortBio": "昨晚我输给一辆AE86，他用惯性漂移过弯，他的车很快，我只看到他有个豆腐店的招牌",
+  "domainName": "头文字D",
+  "domainRank": 86,
+  "birthYear": 1987,
+  "deathYear": null,
+  "stats": {
+    "physique": 79,
+    "intellect": 77,
+    "appearance": 86,
+    "wealth": 63,
+    "fame": 78,
+    "luck": 82
+  },
+  "talents": [
+    {
+      "name": "排水渠过弯",
+      "grade": "S"
+    },
+    {
+      "name": "关灯杀",
+      "grade": "A"
+    },
+    {
+      "name": "惯性漂移",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 92,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "14ef5ff6",
+  "editorTags": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "tes-369-special",
+  "rarity": "F",
+  "name": "「九妹」白家浩",
+  "originalName": "Bai Jiahao (369)",
+  "gender": "女",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "职业主播",
+  "shortBio": "九妹九妹，滔博的大腿",
+  "birthYear": 2001,
+  "deathYear": null,
+  "stats": {
+    "physique": 85,
+    "intellect": 57,
+    "appearance": 41,
+    "wealth": 28,
+    "fame": 95,
+    "luck": 14
+  },
+  "talents": [
+    {
+      "name": "瓦场悟道",
+      "grade": "S"
+    },
+    {
+      "name": "脾气好点吧",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 88,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "90fb5342",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

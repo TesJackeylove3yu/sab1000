@@ -1,0 +1,41 @@
+{
+  "id": "tes-369",
+  "rarity": "S",
+  "name": "白家浩",
+  "originalName": "Bai Jiahao (369)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国河南",
+  "occupation": "职业选手",
+  "shortBio": "诸般苦难化枷锁，今日方知我是我",
+  "domainName": "英雄联盟",
+  "domainRank": 42,
+  "birthYear": 2001,
+  "deathYear": null,
+  "stats": {
+    "physique": 85,
+    "intellect": 57,
+    "appearance": 41,
+    "wealth": 28,
+    "fame": 95,
+    "luck": 14
+  },
+  "talents": [
+    {
+      "name": "瓦场悟道",
+      "grade": "S"
+    },
+    {
+      "name": "拉扯",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 88,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "e1c84ab2",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

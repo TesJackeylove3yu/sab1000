@@ -1,0 +1,38 @@
+{
+  "id": "yoon-suk-yeol",
+  "rarity": "F",
+  "name": "尹锡悦",
+  "originalName": "Yoon Suk-yeol",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "韩国",
+  "occupation": "总统",
+  "shortBio": "南韩第一深情",
+  "birthYear": 1960,
+  "deathYear": null,
+  "stats": {
+    "physique": 80,
+    "intellect": 69,
+    "appearance": 73,
+    "wealth": 0,
+    "fame": 47,
+    "luck": 81
+  },
+  "talents": [
+    {
+      "name": "检察亮剑",
+      "grade": "S"
+    },
+    {
+      "name": "政坛直驱",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 90,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "c78e6a8b",
+  "editorTags": [
+    "tag-mxfmh484"
+  ]
+}

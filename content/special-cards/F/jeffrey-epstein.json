@@ -1,0 +1,42 @@
+{
+  "id": "jeffrey-epstein",
+  "rarity": "F",
+  "name": "杰弗里·爱泼斯坦",
+  "originalName": "Jeffrey Epstein",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "美国",
+  "occupation": "性犯罪者",
+  "shortBio": "tiki，tiki，tiki",
+  "birthYear": 1953,
+  "deathYear": 2019,
+  "stats": {
+    "physique": 40,
+    "intellect": 75,
+    "appearance": 50,
+    "wealth": 95,
+    "fame": 90,
+    "luck": 20
+  },
+  "talents": [
+    {
+      "name": "资本运作",
+      "grade": "B"
+    },
+    {
+      "name": "暗网交际",
+      "grade": "C"
+    },
+    {
+      "name": "狱中自绝",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 18,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "402cea37",
+  "editorTags": []
+}

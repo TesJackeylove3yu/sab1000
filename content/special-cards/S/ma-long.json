@@ -1,0 +1,44 @@
+{
+  "id": "ma-long",
+  "rarity": "S",
+  "name": "马龙",
+  "originalName": "Ma Long",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "乒乓球运动员",
+  "shortBio": "六边形战士双圈大满贯，乒坛历史上无可争议的GOAT",
+  "domainName": "男子乒乓球",
+  "domainRank": 1,
+  "birthYear": 1988,
+  "deathYear": null,
+  "stats": {
+    "physique": 97,
+    "intellect": 82,
+    "appearance": 85,
+    "wealth": 79,
+    "fame": 86,
+    "luck": 82
+  },
+  "talents": [
+    {
+      "name": "六边战士",
+      "grade": "S"
+    },
+    {
+      "name": "双圈大满",
+      "grade": "S"
+    },
+    {
+      "name": "常青树",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 99,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "985e116b",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "pele",
+  "rarity": "S",
+  "name": "贝利",
+  "originalName": "Pelé",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "巴西",
+  "occupation": "球王",
+  "shortBio": "足坛永恒的球王，足迹遍布绿茵传奇，足共三夺世界杯冠军，开创一个时代的伟大前锋",
+  "domainName": "足球",
+  "domainRank": 2,
+  "birthYear": 1940,
+  "deathYear": 2022,
+  "stats": {
+    "physique": 98,
+    "intellect": 84,
+    "appearance": 37,
+    "wealth": 68,
+    "fame": 97,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "三夺世界杯",
+      "grade": "S"
+    },
+    {
+      "name": "千球吉尼斯",
+      "grade": "S"
+    },
+    {
+      "name": "世纪运动员",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 98,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "36f47d6d",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

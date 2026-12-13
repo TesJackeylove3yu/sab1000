@@ -1,0 +1,43 @@
+{
+  "id": "chu-ying",
+  "rarity": "S",
+  "name": "褚嬴",
+  "originalName": "Chu YIng",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "南梁",
+  "occupation": "棋士",
+  "shortBio": "一花一叶一菩提",
+  "domainName": "围棋",
+  "domainRank": 1,
+  "birthYear": 912,
+  "deathYear": null,
+  "stats": {
+    "physique": 0,
+    "intellect": 95,
+    "appearance": 72,
+    "wealth": 64,
+    "fame": 79,
+    "luck": 82
+  },
+  "talents": [
+    {
+      "name": "炸鱼",
+      "grade": "S"
+    },
+    {
+      "name": "楚硬",
+      "grade": "B"
+    },
+    {
+      "name": "神之一手",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 97,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "122b85c5",
+  "editorTags": []
+}

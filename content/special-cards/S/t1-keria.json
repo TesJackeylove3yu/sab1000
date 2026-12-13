@@ -1,0 +1,45 @@
+{
+  "id": "t1-keria",
+  "rarity": "S",
+  "name": "柳岷析",
+  "originalName": "Ryu Min-seok (Keria)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "从k中专到k院士",
+  "domainName": "英雄联盟",
+  "domainRank": 3,
+  "birthYear": 2002,
+  "deathYear": null,
+  "stats": {
+    "physique": 75,
+    "intellect": 98,
+    "appearance": 54,
+    "wealth": 76,
+    "fame": 66,
+    "luck": 53
+  },
+  "talents": [
+    {
+      "name": "天才视野",
+      "grade": "S"
+    },
+    {
+      "name": "英雄海",
+      "grade": "S"
+    },
+    {
+      "name": "战术革新",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "6bb90041",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

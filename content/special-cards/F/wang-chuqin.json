@@ -1,0 +1,42 @@
+{
+  "id": "wang-chuqin",
+  "rarity": "F",
+  "name": "王楚钦",
+  "originalName": "Wang Chuqin",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "乒乓球运动员",
+  "shortBio": "帝国の冰箱",
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 82,
+    "intellect": 65,
+    "appearance": 68,
+    "wealth": 70,
+    "fame": 88,
+    "luck": 91
+  },
+  "talents": [
+    {
+      "name": "倒地爆冲",
+      "grade": "A"
+    },
+    {
+      "name": "980511",
+      "grade": "S"
+    },
+    {
+      "name": "牛逼出勤",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 32,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "65e76971",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

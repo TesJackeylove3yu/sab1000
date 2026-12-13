@@ -37,16 +37,15 @@ export const FALLBACK_ORDINARY_POOL: OrdinaryPoolBundle = {
       cultureGroup: 'east-asia',
       allowedEras: ['上古', '古典', '古代', '近代', '现代', '当代'],
       names: {
-        ancient: {
-          surnames: [{ cn: '陈', orig: 'Chen' }],
-          maleGiven: [{ cn: '景行', orig: 'Jingxing' }],
-          femaleGiven: [{ cn: '素清', orig: 'Suqing' }],
-        },
-        modern: {
-          surnames: [{ cn: '陈', orig: 'Chen' }],
-          maleGiven: [{ cn: '志明', orig: 'Zhiming' }],
-          femaleGiven: [{ cn: '知夏', orig: 'Zhixia' }],
-        },
+        surnames: [{ cn: '陈', orig: 'Chen' }],
+        maleGiven: [
+          { cn: '景行', orig: 'Jingxing' },
+          { cn: '志明', orig: 'Zhiming' },
+        ],
+        femaleGiven: [
+          { cn: '素清', orig: 'Suqing' },
+          { cn: '知夏', orig: 'Zhixia' },
+        ],
       },
     },
   ],
@@ -146,6 +145,13 @@ async function readIdbOrdinaryCache(): Promise<OrdinaryPoolBundle | null> {
       cached.manifest &&
       Array.isArray(cached.eras) &&
       Array.isArray(cached.civilizations) &&
+      cached.civilizations.every(
+        (c) =>
+          c &&
+          typeof c === 'object' &&
+          c.names &&
+          Array.isArray((c.names as { surnames?: unknown }).surnames),
+      ) &&
       Array.isArray(cached.occupations) &&
       cached.storyBlocks &&
       Array.isArray(cached.talents)

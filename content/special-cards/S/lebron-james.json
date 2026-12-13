@@ -1,0 +1,52 @@
+{
+  "id": "lebron-james",
+  "rarity": "S",
+  "name": "勒布朗·詹姆斯",
+  "originalName": "LeBron James",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "美国",
+  "occupation": "篮球运动员",
+  "shortBio": "阵前再亮旧时钳，蟹膏肥美似当年",
+  "domainName": "篮球",
+  "domainRank": 2,
+  "birthYear": 1984,
+  "deathYear": null,
+  "stats": {
+    "physique": 99,
+    "intellect": 92,
+    "appearance": 78,
+    "wealth": 98,
+    "fame": 98,
+    "luck": 86
+  },
+  "talents": [
+    {
+      "name": "乐邦乐邦詹士",
+      "grade": "A"
+    },
+    {
+      "name": "哭也，这还言詹",
+      "grade": "S"
+    },
+    {
+      "name": "不是两座",
+      "grade": "F"
+    },
+    {
+      "name": "不是三座",
+      "grade": "F"
+    },
+    {
+      "name": "不是四座",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 95,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "153f05d4",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "t1-oner",
+  "rarity": "S",
+  "name": "文炫竣",
+  "originalName": "Mun Hyeon-jun (Oner)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "魔王座下第一杀神",
+  "domainName": "英雄联盟",
+  "domainRank": 6,
+  "birthYear": 2002,
+  "deathYear": null,
+  "stats": {
+    "physique": 95,
+    "intellect": 0,
+    "appearance": 44,
+    "wealth": 64,
+    "fame": 46,
+    "luck": 63
+  },
+  "talents": [
+    {
+      "name": "海军大将",
+      "grade": "S"
+    },
+    {
+      "name": "节奏主宰",
+      "grade": "S"
+    },
+    {
+      "name": "耶律o保肌",
+      "grade": "B"
+    },
+    {
+      "name": "野驴",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 94,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "dc452be6",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

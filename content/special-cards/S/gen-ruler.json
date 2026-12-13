@@ -1,0 +1,45 @@
+{
+  "id": "gen-ruler",
+  "rarity": "S",
+  "name": "朴载赫",
+  "originalName": "Park Jae-hyuk (Ruler)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "英雄联盟传奇adc，于2026年决赛后在更衣室用棒球棍一串四四个队友",
+  "domainName": "英雄联盟",
+  "domainRank": 5,
+  "birthYear": 1998,
+  "deathYear": null,
+  "stats": {
+    "physique": 77,
+    "intellect": 78,
+    "appearance": 75,
+    "wealth": 76,
+    "fame": 76,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "尺帝输出",
+      "grade": "S"
+    },
+    {
+      "name": "团战收割",
+      "grade": "A"
+    },
+    {
+      "name": "老将底蕴",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 94,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "848f27fd",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

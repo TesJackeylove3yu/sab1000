@@ -1,0 +1,48 @@
+{
+  "id": "new-fool-1",
+  "rarity": "F",
+  "name": "王楚淇",
+  "originalName": "Chuqi Wang",
+  "gender": "男",
+  "era": "中乙",
+  "civilization": "江苏苏宁",
+  "occupation": "职业球员",
+  "shortBio": "卡里克一声剑来，曼联先斩天下第一，再斩天下第二，重回陆地神仙之境",
+  "birthYear": 1999,
+  "deathYear": null,
+  "stats": {
+    "physique": 74,
+    "intellect": 52,
+    "appearance": 54,
+    "wealth": 52,
+    "fame": 49,
+    "luck": 12
+  },
+  "talents": [
+    {
+      "name": "中乙六分钟",
+      "grade": "F"
+    },
+    {
+      "name": "任务哨",
+      "grade": "F"
+    },
+    {
+      "name": "蓝白恐怖",
+      "grade": "D"
+    },
+    {
+      "name": "赛后遗书",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 6,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "0a3b9e6b",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

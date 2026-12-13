@@ -1,0 +1,44 @@
+{
+  "id": "showmaker-qu",
+  "rarity": "F",
+  "name": "「秀妹」许秀",
+  "originalName": "Su Heo (Showmaker)",
+  "gender": "女",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "区",
+  "shortBio": "许哥不是区，许哥是英雄联盟2020全球总决赛冠军中单",
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 24,
+    "intellect": 90,
+    "appearance": 12,
+    "wealth": 0,
+    "fame": 95,
+    "luck": 4
+  },
+  "talents": [
+    {
+      "name": "重铸荣光",
+      "grade": "S"
+    },
+    {
+      "name": "天才中单",
+      "grade": "A"
+    },
+    {
+      "name": "极致对线",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 86,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "54ebbae0",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

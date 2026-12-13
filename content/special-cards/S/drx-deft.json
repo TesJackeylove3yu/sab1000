@@ -1,0 +1,49 @@
+{
+  "id": "drx-deft",
+  "rarity": "S",
+  "name": "金赫奎",
+  "originalName": "Kim Hyeok-gyu (Deft)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "Faker，我从38线回来了",
+  "domainName": "英雄联盟",
+  "domainRank": 12,
+  "birthYear": 1996,
+  "deathYear": null,
+  "stats": {
+    "physique": 74,
+    "intellect": 78,
+    "appearance": 70,
+    "wealth": 66,
+    "fame": 81,
+    "luck": 56
+  },
+  "talents": [
+    {
+      "name": "最后亿舞",
+      "grade": "S"
+    },
+    {
+      "name": "十载一剑",
+      "grade": "A"
+    },
+    {
+      "name": "团队核心",
+      "grade": "B"
+    },
+    {
+      "name": "黑牛演讲",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 88,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "45b2c4ec",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

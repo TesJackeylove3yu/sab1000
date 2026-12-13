@@ -1,0 +1,40 @@
+{
+  "id": "li-tie",
+  "rarity": "F",
+  "name": "李铁",
+  "originalName": "Li Tie",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "足球运动员/教练",
+  "shortBio": "前中国男足主帅，曾留洋埃弗顿，后因严重违法涉嫌受贿行贿数罪并罚获刑",
+  "birthYear": 1977,
+  "deathYear": null,
+  "stats": {
+    "physique": 82,
+    "intellect": 27,
+    "appearance": 9,
+    "wealth": 85,
+    "fame": 0,
+    "luck": 30
+  },
+  "talents": [
+    {
+      "name": "铁在烧",
+      "grade": "F"
+    },
+    {
+      "name": "铁窗泪",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 2,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "2ac62625",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

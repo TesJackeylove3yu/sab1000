@@ -1,0 +1,46 @@
+{
+  "id": "ea-nasir",
+  "rarity": "F",
+  "name": "埃阿·纳西尔",
+  "originalName": "Ea-nāṣir",
+  "gender": "男",
+  "era": "上古",
+  "civilization": "乌尔城邦",
+  "occupation": "铜锭商人",
+  "shortBio": "人类史上首位被泥板差评千年的奸商",
+  "birthYear": -1780,
+  "deathYear": -1725,
+  "stats": {
+    "physique": 46,
+    "intellect": 54,
+    "appearance": 38,
+    "wealth": 62,
+    "fame": 82,
+    "luck": 41
+  },
+  "talents": [
+    {
+      "name": "以次充好",
+      "grade": "F"
+    },
+    {
+      "name": "差评收藏",
+      "grade": "B"
+    },
+    {
+      "name": "拖延敷衍",
+      "grade": "F"
+    },
+    {
+      "name": "契约精神零",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 14,
+  "customXp": 320,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "330603f2",
+  "editorTags": []
+}

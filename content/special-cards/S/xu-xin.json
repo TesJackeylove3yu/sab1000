@@ -1,0 +1,40 @@
+{
+  "id": "xu-xin",
+  "rarity": "S",
+  "name": "许昕",
+  "originalName": "Xu Xin",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "乒乓球运动员",
+  "shortBio": "人民艺术家直板神话，球风飘逸荡气回肠的初代中远台艺术大师",
+  "domainName": "男子乒乓球",
+  "domainRank": 4,
+  "birthYear": 1990,
+  "deathYear": null,
+  "stats": {
+    "physique": 89,
+    "intellect": 88,
+    "appearance": 84,
+    "wealth": 83,
+    "fame": 91,
+    "luck": 81
+  },
+  "talents": [
+    {
+      "name": "直板艺术",
+      "grade": "S"
+    },
+    {
+      "name": "神仙球",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 90,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "77de5e0f",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

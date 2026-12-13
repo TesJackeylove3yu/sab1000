@@ -1,0 +1,45 @@
+{
+  "id": "mike-tyson",
+  "rarity": "S",
+  "name": "麦克·泰森",
+  "originalName": "Mike Tyson",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "美国",
+  "occupation": "拳击手",
+  "shortBio": "朱朱侠我要把女儿嫁给你",
+  "domainName": "拳击",
+  "domainRank": 3,
+  "birthYear": 1966,
+  "deathYear": null,
+  "stats": {
+    "physique": 103,
+    "intellect": 66,
+    "appearance": 46,
+    "wealth": 76,
+    "fame": 85,
+    "luck": 74
+  },
+  "talents": [
+    {
+      "name": "钟摆式摇闪",
+      "grade": "S"
+    },
+    {
+      "name": "重炮手",
+      "grade": "S"
+    },
+    {
+      "name": "咬耳朵",
+      "grade": "D"
+    }
+  ],
+  "totalScore": 97,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "48af43de",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

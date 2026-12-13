@@ -1,0 +1,52 @@
+{
+  "id": "hu-ge",
+  "rarity": "F",
+  "name": "柴浩",
+  "originalName": "Hu Ge",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "主播",
+  "shortBio": "杀马特团长你还我徒弟",
+  "birthYear": 1800,
+  "deathYear": null,
+  "stats": {
+    "physique": 150,
+    "intellect": 19,
+    "appearance": 9,
+    "wealth": 6,
+    "fame": 54,
+    "luck": 66
+  },
+  "talents": [
+    {
+      "name": "东百往事",
+      "grade": "B"
+    },
+    {
+      "name": "猛虎过江",
+      "grade": "S"
+    },
+    {
+      "name": "半辆奔驰",
+      "grade": "S"
+    },
+    {
+      "name": "惊鸿一瞥",
+      "grade": "S"
+    },
+    {
+      "name": "刀哥",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 8,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "92a385db",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

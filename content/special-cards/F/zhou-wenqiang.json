@@ -1,0 +1,44 @@
+{
+  "id": "zhou-wenqiang",
+  "rarity": "F",
+  "name": "周文强",
+  "originalName": "Zhou Wenqiang",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "财商讲师",
+  "shortBio": "梭哈是一种智慧",
+  "birthYear": 1988,
+  "deathYear": null,
+  "stats": {
+    "physique": 60,
+    "intellect": 75,
+    "appearance": 65,
+    "wealth": 70,
+    "fame": 80,
+    "luck": 65
+  },
+  "talents": [
+    {
+      "name": "口才演说",
+      "grade": "B"
+    },
+    {
+      "name": "财商传播",
+      "grade": "C"
+    },
+    {
+      "name": "商业争议",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 69,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "8e54ced1",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

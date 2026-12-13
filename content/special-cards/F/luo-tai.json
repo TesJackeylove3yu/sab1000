@@ -1,0 +1,44 @@
+{
+  "id": "luo-tai",
+  "rarity": "F",
+  "name": "常嘉文",
+  "originalName": "Luo tai",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "游戏主播",
+  "shortBio": "了不起的艾斯比",
+  "birthYear": 1880,
+  "deathYear": null,
+  "stats": {
+    "physique": 0,
+    "intellect": 102,
+    "appearance": 0,
+    "wealth": 0,
+    "fame": 9,
+    "luck": 0
+  },
+  "talents": [
+    {
+      "name": "植物大战僵尸",
+      "grade": "F"
+    },
+    {
+      "name": "黄金矿工",
+      "grade": "F"
+    },
+    {
+      "name": "火影忍者",
+      "grade": "D"
+    }
+  ],
+  "totalScore": 102,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "2f40a4e5",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

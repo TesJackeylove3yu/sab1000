@@ -1,0 +1,49 @@
+{
+  "id": "zinedine-zidane",
+  "rarity": "S",
+  "name": "齐内丁·齐达内",
+  "originalName": "Zinedine Zidane",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "法国",
+  "occupation": "足球运动员/教练",
+  "shortBio": "法国传奇球星与功勋主帅，三届世界足球先生得主，率队缔造欧冠三连冠伟业",
+  "domainName": "足球",
+  "domainRank": 5,
+  "birthYear": 1972,
+  "deathYear": null,
+  "stats": {
+    "physique": 88,
+    "intellect": 98,
+    "appearance": 59,
+    "wealth": 90,
+    "fame": 99,
+    "luck": 85
+  },
+  "talents": [
+    {
+      "name": "马赛回旋",
+      "grade": "S"
+    },
+    {
+      "name": "欧冠三连",
+      "grade": "S"
+    },
+    {
+      "name": "大师调度",
+      "grade": "A"
+    },
+    {
+      "name": "头槌",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "714cf762",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "charles-leclerc",
+  "rarity": "S",
+  "name": "查尔斯·勒克莱尔",
+  "originalName": "Charles Leclerc",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "摩纳哥",
+  "occupation": "F1车手",
+  "shortBio": "摩纳哥天才车手，法拉利阵中的红色骑士，以极致单圈速度与顽强斗志闻名于世",
+  "domainName": "赛车",
+  "domainRank": 4,
+  "birthYear": 1997,
+  "deathYear": null,
+  "stats": {
+    "physique": 92,
+    "intellect": 79,
+    "appearance": 87,
+    "wealth": 83,
+    "fame": 83,
+    "luck": 79
+  },
+  "talents": [
+    {
+      "name": "绝对单圈",
+      "grade": "S"
+    },
+    {
+      "name": "法拉利之魂",
+      "grade": "A"
+    },
+    {
+      "name": "雨战特化",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 94,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "2f12a100",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

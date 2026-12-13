@@ -1,0 +1,57 @@
+{
+  "id": "blg-viper",
+  "rarity": "S",
+  "name": "朴到贤",
+  "originalName": "Park Do-hyeon (Viper)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "开局1分钟，我方下路被线杀",
+  "domainName": "英雄联盟",
+  "domainRank": 10,
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 76,
+    "intellect": 86,
+    "appearance": 84,
+    "wealth": 80,
+    "fame": 77,
+    "luck": 84
+  },
+  "talents": [
+    {
+      "name": "80浓度巧克力",
+      "grade": "S"
+    },
+    {
+      "name": "健康美式汉堡",
+      "grade": "S"
+    },
+    {
+      "name": "队友说潘森没大",
+      "grade": "S"
+    },
+    {
+      "name": "沟通不如不沟通",
+      "grade": "S"
+    },
+    {
+      "name": "不要妨碍我",
+      "grade": "S"
+    },
+    {
+      "name": "我的毒没有解药",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 90,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "371490b6",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

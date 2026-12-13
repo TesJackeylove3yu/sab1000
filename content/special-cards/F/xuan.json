@@ -1,0 +1,59 @@
+{
+  "id": "xuan",
+  "rarity": "F",
+  "name": "许昊龙",
+  "originalName": "Last Xuan、",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "福州",
+  "occupation": "炫狗",
+  "shortBio": "炫神一怒天地抖，怒断僵尸斩马首",
+  "birthYear": 1998,
+  "deathYear": null,
+  "stats": {
+    "physique": 0,
+    "intellect": 35,
+    "appearance": 9,
+    "wealth": 9,
+    "fame": 0,
+    "luck": 8
+  },
+  "talents": [
+    {
+      "name": "白衣大莱",
+      "grade": "F"
+    },
+    {
+      "name": "汤圆",
+      "grade": "D"
+    },
+    {
+      "name": "炫步",
+      "grade": "C"
+    },
+    {
+      "name": "绿豆",
+      "grade": "F"
+    },
+    {
+      "name": "我砍我再砍",
+      "grade": "F"
+    },
+    {
+      "name": "S6第一个王者",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 2,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "b0039c80",
+  "legacyIds": [
+    "new-fool-2"
+  ],
+  "editorTags": [
+    "tag-mxd8peev"
+  ]
+}

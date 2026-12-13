@@ -1,0 +1,44 @@
+{
+  "id": "tenghage",
+  "rarity": "F",
+  "name": "滕哈格",
+  "originalName": "Erik ten Hag",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "荷兰",
+  "occupation": "足球教练",
+  "shortBio": "千古奇冤滕哈格",
+  "birthYear": 1970,
+  "deathYear": null,
+  "stats": {
+    "physique": 71,
+    "intellect": 70,
+    "appearance": 83,
+    "wealth": 81,
+    "fame": 78,
+    "luck": 75
+  },
+  "talents": [
+    {
+      "name": "藤甲军",
+      "grade": "F"
+    },
+    {
+      "name": "七喜",
+      "grade": "F"
+    },
+    {
+      "name": "滕哈格时代",
+      "grade": "D"
+    }
+  ],
+  "totalScore": 7,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.3.3",
+  "portraitVersion": "b155054d",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

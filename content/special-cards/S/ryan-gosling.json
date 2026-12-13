@@ -1,0 +1,44 @@
+{
+  "id": "ryan-gosling",
+  "rarity": "S",
+  "name": "瑞恩·高斯林",
+  "originalName": "Ryan Gosling",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "加拿大",
+  "occupation": "演员",
+  "shortBio": "I drive",
+  "domainName": "影视表演",
+  "domainRank": 4,
+  "birthYear": 1980,
+  "deathYear": null,
+  "stats": {
+    "physique": 87,
+    "intellect": 79,
+    "appearance": 95,
+    "wealth": 83,
+    "fame": 85,
+    "luck": 89
+  },
+  "talents": [
+    {
+      "name": "银翼杀手2049",
+      "grade": "S"
+    },
+    {
+      "name": "亡命驾驶",
+      "grade": "S"
+    },
+    {
+      "name": "爱乐之城",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 90,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "b8203035",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "robert-downey-jr",
+  "rarity": "S",
+  "name": "小罗伯特·唐尼",
+  "originalName": "Robert Downey Jr.",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "演员",
+  "shortBio": "从谷底深渊逆袭归来一手缔造漫威宇宙的钢铁侠",
+  "domainName": "影视表演",
+  "domainRank": 3,
+  "birthYear": 1965,
+  "deathYear": null,
+  "stats": {
+    "physique": 79,
+    "intellect": 78,
+    "appearance": 88,
+    "wealth": 79,
+    "fame": 87,
+    "luck": 83
+  },
+  "talents": [
+    {
+      "name": "钢铁侠",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 91,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "0f0dd207",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

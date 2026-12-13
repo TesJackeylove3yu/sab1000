@@ -1,0 +1,45 @@
+{
+  "id": "ruben-amorim",
+  "rarity": "S",
+  "name": "鲁本・阿莫林",
+  "originalName": "Ruben Filipe Marques Amorim",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "葡萄牙",
+  "occupation": "足球教练",
+  "shortBio": "用起伏的背影，挡住哭泣的心",
+  "domainName": "足球教练",
+  "domainRank": 78,
+  "birthYear": 1985,
+  "deathYear": null,
+  "stats": {
+    "physique": 74,
+    "intellect": 84,
+    "appearance": 81,
+    "wealth": 73,
+    "fame": 79,
+    "luck": 65
+  },
+  "talents": [
+    {
+      "name": "雨中战术",
+      "grade": "S"
+    },
+    {
+      "name": "抓内鬼",
+      "grade": "A"
+    },
+    {
+      "name": "护林员",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 85,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "e3434699",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

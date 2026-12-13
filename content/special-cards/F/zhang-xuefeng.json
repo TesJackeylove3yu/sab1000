@@ -1,0 +1,48 @@
+{
+  "id": "zhang-xuefeng",
+  "rarity": "F",
+  "name": "张雪峰",
+  "originalName": "Zhang Xuefeng",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "升学规划讲师",
+  "shortBio": "你一句别怂，我就敢往前冲",
+  "birthYear": 1984,
+  "deathYear": 2026,
+  "stats": {
+    "physique": 0,
+    "intellect": 85,
+    "appearance": 41,
+    "wealth": 80,
+    "fame": 52,
+    "luck": 3
+  },
+  "talents": [
+    {
+      "name": "巧乐兹",
+      "grade": "A"
+    },
+    {
+      "name": "宁夏滩羊",
+      "grade": "B"
+    },
+    {
+      "name": "雪碧",
+      "grade": "C"
+    },
+    {
+      "name": "蘸酱菜",
+      "grade": "D"
+    }
+  ],
+  "totalScore": 77,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "50feebca",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "bruno-mars",
+  "rarity": "S",
+  "name": "布鲁诺·马尔斯",
+  "originalName": "Bruno Mars",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "歌手",
+  "shortBio": "Cause uptown funk gon' give it to you~",
+  "domainName": "放克音乐",
+  "domainRank": 1,
+  "birthYear": 1985,
+  "deathYear": null,
+  "stats": {
+    "physique": 75,
+    "intellect": 82,
+    "appearance": 80,
+    "wealth": 85,
+    "fame": 92,
+    "luck": 82
+  },
+  "talents": [
+    {
+      "name": "全能乐手",
+      "grade": "S"
+    },
+    {
+      "name": "复古律动",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 91,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "a0159a9d",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

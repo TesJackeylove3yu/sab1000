@@ -1,0 +1,49 @@
+{
+  "id": "cristiano-ronaldo",
+  "rarity": "S",
+  "name": "克里斯蒂亚诺·罗纳尔多",
+  "originalName": "Cristiano Ronaldo",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "葡萄牙",
+  "occupation": "足球运动员",
+  "shortBio": "Siuuuuuuuuuu",
+  "domainName": "足球",
+  "domainRank": 4,
+  "birthYear": 1985,
+  "deathYear": null,
+  "stats": {
+    "physique": 100,
+    "intellect": 14,
+    "appearance": 95,
+    "wealth": 99,
+    "fame": 100,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "绝代双骄",
+      "grade": "S"
+    },
+    {
+      "name": "欧冠之王",
+      "grade": "S"
+    },
+    {
+      "name": "沙漠骆驼",
+      "grade": "A"
+    },
+    {
+      "name": "自律",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "edd63262",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

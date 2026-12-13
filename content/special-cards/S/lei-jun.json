@@ -1,0 +1,36 @@
+{
+  "id": "lei-jun",
+  "rarity": "S",
+  "name": "雷军",
+  "originalName": "Lei Jun",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国",
+  "occupation": "企业家",
+  "shortBio": "Are You OK?",
+  "domainName": "科技",
+  "domainRank": 13,
+  "birthYear": 1969,
+  "deathYear": null,
+  "stats": {
+    "physique": 76,
+    "intellect": 92,
+    "appearance": 78,
+    "wealth": 96,
+    "fame": 95,
+    "luck": 89
+  },
+  "talents": [
+    {
+      "name": "时代印记",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 92,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "6d5a4d77",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

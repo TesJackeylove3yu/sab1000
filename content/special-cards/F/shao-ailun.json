@@ -1,0 +1,40 @@
+{
+  "id": "shao-ailun",
+  "rarity": "F",
+  "name": "邵艾伦",
+  "originalName": "Alan",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "主播",
+  "shortBio": "你说的太对了",
+  "birthYear": 1995,
+  "deathYear": null,
+  "stats": {
+    "physique": 100,
+    "intellect": 51,
+    "appearance": 80,
+    "wealth": 41,
+    "fame": 66,
+    "luck": 46
+  },
+  "talents": [
+    {
+      "name": "薄肌理论",
+      "grade": "F"
+    },
+    {
+      "name": "黄毛思维",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 60,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "91b8e440",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

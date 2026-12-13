@@ -1,0 +1,53 @@
+{
+  "id": "t1-faker",
+  "rarity": "S",
+  "name": "李相赫",
+  "originalName": "Lee Sang-hyeok (Faker)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "英雄联盟最高的山，最长的河，可能都是李相赫他一个人",
+  "domainName": "英雄联盟",
+  "domainRank": 1,
+  "birthYear": 1996,
+  "deathYear": null,
+  "stats": {
+    "physique": 84,
+    "intellect": 98,
+    "appearance": 70,
+    "wealth": 72,
+    "fame": 99,
+    "luck": 99
+  },
+  "talents": [
+    {
+      "name": "FAKER",
+      "grade": "S"
+    },
+    {
+      "name": "VS",
+      "grade": "A"
+    },
+    {
+      "name": "BIN",
+      "grade": "B"
+    },
+    {
+      "name": "你们",
+      "grade": "S"
+    },
+    {
+      "name": "知道吗",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 92,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.1",
+  "portraitVersion": "17f2da3e",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

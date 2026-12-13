@@ -1,0 +1,45 @@
+{
+  "id": "sheng-yi-tao",
+  "rarity": "D",
+  "name": "盛亦陶",
+  "originalName": "Sheng Yi Tao",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国江苏",
+  "occupation": "健美运动员",
+  "shortBio": "那我问你，你是男的还是女的",
+  "birthYear": 1994,
+  "deathYear": null,
+  "stats": {
+    "physique": 90,
+    "intellect": 1,
+    "appearance": 28,
+    "wealth": 56,
+    "fame": 58,
+    "luck": 63
+  },
+  "talents": [
+    {
+      "name": "高耐药性",
+      "grade": "S"
+    },
+    {
+      "name": "面壁者",
+      "grade": "B"
+    },
+    {
+      "name": "生米冲碳",
+      "grade": "D"
+    },
+    {
+      "name": "头顶尖尖",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 20,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "1.4.5",
+  "portraitVersion": "9ff7548d",
+  "editorTags": []
+}

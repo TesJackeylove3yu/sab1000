@@ -1,0 +1,43 @@
+{
+  "id": "kylian-mbappe",
+  "rarity": "F",
+  "name": "基利安·姆巴佩",
+  "originalName": "Kylian Mbappé",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "法国",
+  "occupation": "足球运动员",
+  "shortBio": "我是姆巴佩，补水啦",
+  "birthYear": 1998,
+  "deathYear": null,
+  "stats": {
+    "physique": 62,
+    "intellect": 5,
+    "appearance": 0,
+    "wealth": 62,
+    "fame": 24,
+    "luck": 39
+  },
+  "talents": [
+    {
+      "name": "皇里",
+      "grade": "F"
+    },
+    {
+      "name": "佩",
+      "grade": "F"
+    },
+    {
+      "name": "振臂高呼",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "97096405",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

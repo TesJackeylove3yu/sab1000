@@ -1,0 +1,44 @@
+{
+  "id": "brad-pitt",
+  "rarity": "S",
+  "name": "布拉德·皮特",
+  "originalName": "Brad Pitt",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "演员",
+  "shortBio": "不要谈论搏击俱乐部",
+  "domainName": "影视表演",
+  "domainRank": 2,
+  "birthYear": 1963,
+  "deathYear": null,
+  "stats": {
+    "physique": 87,
+    "intellect": 80,
+    "appearance": 99,
+    "wealth": 85,
+    "fame": 93,
+    "luck": 82
+  },
+  "talents": [
+    {
+      "name": "七宗罪",
+      "grade": "S"
+    },
+    {
+      "name": "无耻混蛋",
+      "grade": "A"
+    },
+    {
+      "name": "F1狂飙飞车",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 91,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "90534c16",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

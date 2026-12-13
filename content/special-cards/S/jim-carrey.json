@@ -1,0 +1,36 @@
+{
+  "id": "jim-carrey",
+  "rarity": "S",
+  "name": "金·凯瑞",
+  "originalName": "Jim Carrey",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "加拿大",
+  "occupation": "演员",
+  "shortBio": "假如再也不能见到你，那就祝你早安、午安、晚安",
+  "domainName": "喜剧表演",
+  "domainRank": 1,
+  "birthYear": 1962,
+  "deathYear": null,
+  "stats": {
+    "physique": 84,
+    "intellect": 84,
+    "appearance": 86,
+    "wealth": 89,
+    "fame": 94,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "时代印记",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 89,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "ac36c021",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "zhuzhuxia",
+  "rarity": "S",
+  "name": "朱高勇",
+  "originalName": "Zhuzhuxia",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "主播",
+  "shortBio": "泰森接电话",
+  "domainName": "格斗",
+  "domainRank": 1,
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 100,
+    "intellect": 45,
+    "appearance": 60,
+    "wealth": 16,
+    "fame": 95,
+    "luck": 41
+  },
+  "talents": [
+    {
+      "name": "哈撒",
+      "grade": "S"
+    },
+    {
+      "name": "我并不是",
+      "grade": "A"
+    },
+    {
+      "name": "浪得虚名",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 92,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "2a8c9949",
+  "editorTags": [
+    "tag-mxd8obm9"
+  ]
+}

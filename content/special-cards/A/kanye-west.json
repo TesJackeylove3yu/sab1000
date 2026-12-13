@@ -1,0 +1,40 @@
+{
+  "id": "kanye-west",
+  "rarity": "A",
+  "name": "坎耶·韦斯特",
+  "originalName": "Kanye West",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "说唱歌手/制作人/设计师",
+  "shortBio": "坎耶韦斯特特特特特，你怎么回事呢呢呢呢呢",
+  "birthYear": 1977,
+  "deathYear": null,
+  "stats": {
+    "physique": 43,
+    "intellect": 84,
+    "appearance": 64,
+    "wealth": 83,
+    "fame": 94,
+    "luck": 65
+  },
+  "talents": [
+    {
+      "name": "霉霉一生之敌",
+      "grade": "S"
+    },
+    {
+      "name": "Runaway",
+      "grade": "A"
+    },
+    {
+      "name": "Bound 2",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 94,
+  "drawable": true,
+  "addedVersion": "1.4.3",
+  "portraitVersion": "47cfdcf8",
+  "editorTags": []
+}

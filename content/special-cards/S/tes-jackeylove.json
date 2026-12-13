@@ -1,0 +1,49 @@
+{
+  "id": "tes-jackeylove",
+  "rarity": "S",
+  "name": "喻文波",
+  "originalName": "Yu Wenbo (Jackeylove)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国/越南",
+  "occupation": "职业选手/记者",
+  "shortBio": "我们会创造新的历史",
+  "domainName": "英雄联盟",
+  "domainRank": 18,
+  "birthYear": 2000,
+  "deathYear": null,
+  "stats": {
+    "physique": 82,
+    "intellect": 51,
+    "appearance": 85,
+    "wealth": 66,
+    "fame": 61,
+    "luck": 80
+  },
+  "talents": [
+    {
+      "name": "100%参团",
+      "grade": "S"
+    },
+    {
+      "name": "伟大的性格",
+      "grade": "S"
+    },
+    {
+      "name": "越南战俘",
+      "grade": "F"
+    },
+    {
+      "name": "陀螺",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 95,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "e95522f3",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

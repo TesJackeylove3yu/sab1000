@@ -1,0 +1,52 @@
+{
+  "id": "leonardo-da-vinci",
+  "rarity": "S",
+  "name": "列奥纳多·达·芬奇",
+  "originalName": "Leonardo da Vinci",
+  "gender": "男",
+  "era": "文艺复兴",
+  "civilization": "意大利",
+  "occupation": "通才艺术家",
+  "shortBio": "手稿中提前描绘了未来五百年的机械",
+  "domainName": "跨界通才",
+  "domainRank": 1,
+  "birthYear": 1452,
+  "deathYear": 1519,
+  "stats": {
+    "physique": 78,
+    "intellect": 99,
+    "appearance": 88,
+    "wealth": 72,
+    "fame": 100,
+    "luck": 75
+  },
+  "talents": [
+    {
+      "name": "全知通才",
+      "grade": "S"
+    },
+    {
+      "name": "解剖透视",
+      "grade": "S"
+    },
+    {
+      "name": "机械构想",
+      "grade": "A"
+    },
+    {
+      "name": "传世画魂",
+      "grade": "A"
+    },
+    {
+      "name": "半途而废",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 98,
+  "customXp": 550,
+  "customGold": 1100,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "8ab96ad7",
+  "editorTags": []
+}

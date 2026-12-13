@@ -1,0 +1,44 @@
+{
+  "id": "elon-musk",
+  "rarity": "S",
+  "name": "埃隆·马斯克",
+  "originalName": "Elon Musk",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "企业家",
+  "shortBio": "打造电动车与火星飞船的现实钢铁侠",
+  "domainName": "科技",
+  "domainRank": 2,
+  "birthYear": 1971,
+  "deathYear": null,
+  "stats": {
+    "physique": 78,
+    "intellect": 96,
+    "appearance": 72,
+    "wealth": 150,
+    "fame": 98,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "SpaceX",
+      "grade": "S"
+    },
+    {
+      "name": "特斯拉",
+      "grade": "S"
+    },
+    {
+      "name": "X",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 95,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "f87de357",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

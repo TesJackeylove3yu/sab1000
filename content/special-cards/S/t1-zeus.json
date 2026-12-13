@@ -1,0 +1,49 @@
+{
+  "id": "t1-zeus",
+  "rarity": "S",
+  "name": "崔祐齐",
+  "originalName": "Choi Woo-je (Zeus)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "英雄联盟传奇上单选手，以极具统治力的对线与团战操作率领队伍问鼎世界之巅",
+  "domainName": "英雄联盟",
+  "domainRank": 8,
+  "birthYear": 2004,
+  "deathYear": null,
+  "stats": {
+    "physique": 55,
+    "intellect": 95,
+    "appearance": 93,
+    "wealth": 90,
+    "fame": 92,
+    "luck": 78
+  },
+  "talents": [
+    {
+      "name": "雷霆降世",
+      "grade": "S"
+    },
+    {
+      "name": "天选上单",
+      "grade": "S"
+    },
+    {
+      "name": "冠军之心",
+      "grade": "A"
+    },
+    {
+      "name": "寿司",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 93,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "5780d4a9",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

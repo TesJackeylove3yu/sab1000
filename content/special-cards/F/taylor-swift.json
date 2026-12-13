@@ -1,0 +1,42 @@
+{
+  "id": "taylor-swift",
+  "rarity": "F",
+  "name": "泰勒·斯威夫特",
+  "originalName": "Taylor Swift",
+  "gender": "女",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "歌手",
+  "shortBio": "1989",
+  "birthYear": 1989,
+  "deathYear": null,
+  "stats": {
+    "physique": 72,
+    "intellect": 81,
+    "appearance": 71,
+    "wealth": 88,
+    "fame": 93,
+    "luck": 68
+  },
+  "talents": [
+    {
+      "name": "Love Story",
+      "grade": "S"
+    },
+    {
+      "name": "Cruel Summer",
+      "grade": "A"
+    },
+    {
+      "name": "Style",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 97,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "d5f50d08",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

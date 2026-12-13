@@ -1,0 +1,48 @@
+{
+  "id": "edward-norton",
+  "rarity": "S",
+  "name": "爱德华·诺顿",
+  "originalName": "Edward Norton",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "演员",
+  "shortBio": "搏击俱乐部第一条规则",
+  "domainName": "影视表演",
+  "domainRank": 5,
+  "birthYear": 1969,
+  "deathYear": null,
+  "stats": {
+    "physique": 80,
+    "intellect": 79,
+    "appearance": 97,
+    "wealth": 85,
+    "fame": 89,
+    "luck": 87
+  },
+  "talents": [
+    {
+      "name": "搏击俱乐部",
+      "grade": "S"
+    },
+    {
+      "name": "一级恐惧",
+      "grade": "A"
+    },
+    {
+      "name": "天国王朝",
+      "grade": "A"
+    },
+    {
+      "name": "偷天换日",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 89,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "3feedc9e",
+  "editorTags": [
+    "tag-mxfmf198"
+  ]
+}

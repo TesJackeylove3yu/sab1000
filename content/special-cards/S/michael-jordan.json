@@ -1,0 +1,36 @@
+{
+  "id": "michael-jordan",
+  "rarity": "S",
+  "name": "迈克尔·乔丹",
+  "originalName": "Michael Jordan",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "篮球运动员",
+  "shortBio": "以遮天蔽日的滞空与偏执的求胜欲统治篮球世界的飞人",
+  "domainName": "篮球",
+  "domainRank": 1,
+  "birthYear": 1963,
+  "deathYear": null,
+  "stats": {
+    "physique": 98,
+    "intellect": 85,
+    "appearance": 80,
+    "wealth": 99,
+    "fame": 99,
+    "luck": 88
+  },
+  "talents": [
+    {
+      "name": "时代印记",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 98,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "50057103",
+  "editorTags": [
+    "tag-mxd8oznn"
+  ]
+}

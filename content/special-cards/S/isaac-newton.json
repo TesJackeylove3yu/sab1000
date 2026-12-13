@@ -1,0 +1,56 @@
+{
+  "id": "isaac-newton",
+  "rarity": "S",
+  "name": "艾萨克·牛顿",
+  "originalName": "Isaac Newton",
+  "gender": "男",
+  "era": "近代",
+  "civilization": "英国",
+  "occupation": "物理学家",
+  "shortBio": "用微积分与万有引力重写宇宙法则的人",
+  "domainName": "物理学",
+  "domainRank": 1,
+  "birthYear": 1643,
+  "deathYear": 1727,
+  "stats": {
+    "physique": 68,
+    "intellect": 105,
+    "appearance": 64,
+    "wealth": 78,
+    "fame": 100,
+    "luck": 74
+  },
+  "talents": [
+    {
+      "name": "万有引力",
+      "grade": "S"
+    },
+    {
+      "name": "微积分奠基",
+      "grade": "S"
+    },
+    {
+      "name": "经典力学",
+      "grade": "A"
+    },
+    {
+      "name": "光学先驱",
+      "grade": "A"
+    },
+    {
+      "name": "皇家造币督办",
+      "grade": "B"
+    },
+    {
+      "name": "孤傲执拗",
+      "grade": "C"
+    }
+  ],
+  "totalScore": 99,
+  "customXp": 600,
+  "customGold": 1200,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "552e11f1",
+  "editorTags": []
+}

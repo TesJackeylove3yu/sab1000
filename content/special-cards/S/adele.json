@@ -1,0 +1,40 @@
+{
+  "id": "adele",
+  "rarity": "S",
+  "name": "阿黛尔",
+  "originalName": "Adele",
+  "gender": "女",
+  "era": "现代",
+  "civilization": "英国",
+  "occupation": "歌手",
+  "shortBio": "用灵魂深处悲伤嗓音震撼全球的巨肺歌后",
+  "domainName": "灵魂乐",
+  "domainRank": 1,
+  "birthYear": 1988,
+  "deathYear": null,
+  "stats": {
+    "physique": 84,
+    "intellect": 75,
+    "appearance": 67,
+    "wealth": 87,
+    "fame": 88,
+    "luck": 83
+  },
+  "talents": [
+    {
+      "name": "巨肺高音",
+      "grade": "S"
+    },
+    {
+      "name": "深情共鸣",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 92,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "825f5022",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

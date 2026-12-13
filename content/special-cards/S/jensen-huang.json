@@ -1,0 +1,52 @@
+{
+  "id": "jensen-huang",
+  "rarity": "S",
+  "name": "黄仁勋",
+  "originalName": "Jensen Huang",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "企业家",
+  "shortBio": "身穿皮衣缔造图形芯片与人工智能时代的硅谷教父",
+  "domainName": "半导体与人工智能",
+  "domainRank": 1,
+  "birthYear": 1963,
+  "deathYear": null,
+  "stats": {
+    "physique": 75,
+    "intellect": 98,
+    "appearance": 83,
+    "wealth": 112,
+    "fame": 92,
+    "luck": 85
+  },
+  "talents": [
+    {
+      "name": "皮衣",
+      "grade": "S"
+    },
+    {
+      "name": "出轨",
+      "grade": "A"
+    },
+    {
+      "name": "间谍",
+      "grade": "B"
+    },
+    {
+      "name": "挤牙膏",
+      "grade": "F"
+    },
+    {
+      "name": "DLSS",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 96,
+  "drawable": true,
+  "addedVersion": "1.4.0",
+  "portraitVersion": "d96ae3fd",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

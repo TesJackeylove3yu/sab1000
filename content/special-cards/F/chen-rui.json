@@ -1,0 +1,48 @@
+{
+  "id": "chen-rui",
+  "rarity": "F",
+  "name": "陈睿",
+  "originalName": "Chen Rui",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "中国",
+  "occupation": "企业家",
+  "shortBio": "b站未来有可能会倒闭，但绝不会变质",
+  "birthYear": 1978,
+  "deathYear": null,
+  "stats": {
+    "physique": 55,
+    "intellect": 82,
+    "appearance": 47,
+    "wealth": 42,
+    "fame": 35,
+    "luck": 73
+  },
+  "talents": [
+    {
+      "name": "陈睿",
+      "grade": "F"
+    },
+    {
+      "name": "你妈",
+      "grade": "F"
+    },
+    {
+      "name": "什么时候",
+      "grade": "F"
+    },
+    {
+      "name": "死啊",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 67,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "6d12a74e",
+  "editorTags": [
+    "tag-mxd8opsn"
+  ]
+}

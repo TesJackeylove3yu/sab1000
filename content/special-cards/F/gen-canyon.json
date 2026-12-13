@@ -1,0 +1,44 @@
+{
+  "id": "gen-canyon",
+  "rarity": "F",
+  "name": "金建敷",
+  "originalName": "Kim Geon-bu (Canyon)",
+  "gender": "男",
+  "era": "当代",
+  "civilization": "韩国",
+  "occupation": "职业选手",
+  "shortBio": "金顺敷",
+  "birthYear": 2001,
+  "deathYear": null,
+  "stats": {
+    "physique": 45,
+    "intellect": 0,
+    "appearance": 8,
+    "wealth": 34,
+    "fame": 21,
+    "luck": 41
+  },
+  "talents": [
+    {
+      "name": "顺",
+      "grade": "F"
+    },
+    {
+      "name": "FMVP荣耀",
+      "grade": "A"
+    },
+    {
+      "name": "极致运营",
+      "grade": "B"
+    }
+  ],
+  "totalScore": 10,
+  "customXp": 300,
+  "customGold": 0,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "5556e73d",
+  "editorTags": [
+    "tag-mxd8p4r3"
+  ]
+}

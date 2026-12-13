@@ -1,0 +1,40 @@
+{
+  "id": "elvis-presley",
+  "rarity": "S",
+  "name": "埃尔维斯·普雷斯利",
+  "originalName": "Elvis Presley",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "美国",
+  "occupation": "歌手",
+  "shortBio": "用狂野摇滚点燃全世界青春热血的猫王",
+  "domainName": "摇滚乐",
+  "domainRank": 1,
+  "birthYear": 1935,
+  "deathYear": 1977,
+  "stats": {
+    "physique": 81,
+    "intellect": 70,
+    "appearance": 92,
+    "wealth": 95,
+    "fame": 97,
+    "luck": 72
+  },
+  "talents": [
+    {
+      "name": "摇滚先驱",
+      "grade": "S"
+    },
+    {
+      "name": "魅惑台风",
+      "grade": "A"
+    }
+  ],
+  "totalScore": 93,
+  "drawable": true,
+  "addedVersion": "1.4.1",
+  "portraitVersion": "d7af6787",
+  "editorTags": [
+    "tag-mxfmfj5f"
+  ]
+}

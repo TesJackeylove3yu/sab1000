@@ -1,0 +1,47 @@
+{
+  "id": "lin-biao",
+  "rarity": "S",
+  "name": "林彪",
+  "originalName": "Lin Biao",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "中国",
+  "occupation": "军事家",
+  "shortBio": "中国人民解放军元帅，杰出的军事家，指挥辽沈、平津两大战役，缔造赫赫战功",
+  "domainName": "军事",
+  "domainRank": 3,
+  "birthYear": 1907,
+  "deathYear": 1971,
+  "stats": {
+    "physique": 85,
+    "intellect": 98,
+    "appearance": 75,
+    "wealth": 80,
+    "fame": 98,
+    "luck": 75
+  },
+  "talents": [
+    {
+      "name": "爱兵如子",
+      "grade": "S"
+    },
+    {
+      "name": "我只要塔山",
+      "grade": "S"
+    },
+    {
+      "name": "总预备队不动",
+      "grade": "A"
+    },
+    {
+      "name": "激情在燃烧",
+      "grade": "S"
+    }
+  ],
+  "totalScore": 96,
+  "customXp": 500,
+  "drawable": true,
+  "addedVersion": "v1.2.4",
+  "portraitVersion": "e90bb98a",
+  "editorTags": []
+}

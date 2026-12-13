@@ -1,0 +1,52 @@
+{
+  "id": "alan-turing",
+  "rarity": "S",
+  "name": "艾伦·图灵",
+  "originalName": "Alan Mathison Turing",
+  "gender": "男",
+  "era": "现代",
+  "civilization": "英国",
+  "occupation": "计算机科学家",
+  "shortBio": "用一条纸带定义了一切可计算的未来",
+  "domainName": "计算机科学",
+  "domainRank": 1,
+  "birthYear": 1912,
+  "deathYear": 1954,
+  "stats": {
+    "physique": 80,
+    "intellect": 100,
+    "appearance": 72,
+    "wealth": 50,
+    "fame": 94,
+    "luck": 30
+  },
+  "talents": [
+    {
+      "name": "通用图灵机",
+      "grade": "S"
+    },
+    {
+      "name": "密码破译",
+      "grade": "S"
+    },
+    {
+      "name": "人工智能之父",
+      "grade": "A"
+    },
+    {
+      "name": "马拉松健将",
+      "grade": "B"
+    },
+    {
+      "name": "时代冤屈",
+      "grade": "F"
+    }
+  ],
+  "totalScore": 95,
+  "customXp": 520,
+  "customGold": 1020,
+  "drawable": true,
+  "addedVersion": "v1.0",
+  "portraitVersion": "4a96783f",
+  "editorTags": []
+}
